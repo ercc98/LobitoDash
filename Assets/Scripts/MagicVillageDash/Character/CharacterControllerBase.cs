@@ -1,3 +1,4 @@
+using System.Collections;
 using ErccDev.Foundation.Audio;
 using MagicVillageDash.Audio;
 using MagicVillageDash.Character.CharacterAnimator;
@@ -22,11 +23,16 @@ namespace MagicVillageDash.Character
         [SerializeField] protected ParticleSystem landingDustParticles;   
         [SerializeField] protected MonoBehaviour gameSpeedProvider;
 
+        [Header("Defend")]
+        [Tooltip("Hold time before the shield actually raises (seconds). Quick taps/swipes won't trigger it.")]
+        [SerializeField] protected float defendChargeTime = 1f;
+
         protected ILaneMover selfLaneMover;
         protected IMovementAnimator selfMovementAnimator;
         protected IDeathAnimator selfDeathAnimator;
         protected IStunnedAnimator selfStunnedAnimator;
         protected IGameSpeedController gameSpeedController;
+        private Coroutine defendChargeRoutine;
 
         protected virtual void Awake()
         {
@@ -49,6 +55,8 @@ namespace MagicVillageDash.Character
             landingDustParticles?.Play();
             //defendParticlesProvider?.Stop();
             defendParticlesProvider?.gameObject.SetActive(false);
+            defendChargeRoutine = null;
+            IsDefending = false;
         }
 
         public virtual void TurnLeft()
@@ -91,10 +99,43 @@ namespace MagicVillageDash.Character
 
         public virtual void Defend(bool isDefending)
         {
-            IsDefending = isDefending;
-            selfMovementAnimator.Defend(isDefending);
-            if (isDefending) defendParticlesProvider?.gameObject.SetActive(true);
-            else defendParticlesProvider?.gameObject.SetActive(false);
+            if (isDefending) BeginDefend();
+            else EndDefend();
+        }
+
+        /// <summary>Start charging; the shield only raises after holding for <see cref="defendChargeTime"/>.</summary>
+        private void BeginDefend()
+        {
+            if (IsDefending || defendChargeRoutine != null) return; // already up or already charging
+            defendChargeRoutine = StartCoroutine(ChargeDefend());
+        }
+
+        private IEnumerator ChargeDefend()
+        {
+            yield return new WaitForSeconds(defendChargeTime);
+            defendChargeRoutine = null;
+            RaiseShield();
+        }
+
+        private void RaiseShield()
+        {
+            IsDefending = true;
+            selfMovementAnimator.Defend(true);
+            defendParticlesProvider?.gameObject.SetActive(true);
+            AudioManager.Instance?.Play(SfxId.Bounce);
+        }
+
+        /// <summary>Released — cancel a pending charge, or drop the shield if it was already up.</summary>
+        private void EndDefend()
+        {
+            if (defendChargeRoutine != null)
+            {
+                StopCoroutine(defendChargeRoutine);
+                defendChargeRoutine = null;
+            }
+            IsDefending = false;
+            selfMovementAnimator.Defend(false);
+            defendParticlesProvider?.gameObject.SetActive(false);
         }
         public virtual void Idle()
         {
