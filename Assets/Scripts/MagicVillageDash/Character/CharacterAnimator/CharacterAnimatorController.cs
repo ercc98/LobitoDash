@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MagicVillageDash.Character.CharacterAnimator
 {
-    public class CharacterAnimatorController : MonoBehaviour, IMovementAnimator, IDeathAnimator, IExpressionAnimator
+    public class CharacterAnimatorController : MonoBehaviour, IMovementAnimator, IDeathAnimator, IExpressionAnimator, IStunnedAnimator
     {
         [SerializeField] private Animator animatorController;
         public Animator AnimatorController { private get => animatorController; set => animatorController = value; }
@@ -127,6 +127,11 @@ namespace MagicVillageDash.Character.CharacterAnimator
         public void Sleep(bool value)
         {
             animatorController.SetBool("Sleep", value);
+        }
+
+        public void Stunned(bool isStunned)
+        {
+            animatorController.SetBool("Stunned", isStunned);
         }
     }
 }

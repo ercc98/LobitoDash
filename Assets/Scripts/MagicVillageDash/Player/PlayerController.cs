@@ -9,6 +9,7 @@ namespace MagicVillageDash.Player
     {
         protected override void OnHazardHitInternal(Vector3 hazardHitPosition)
         {
+            selfStunnedAnimator.Stunned(true);
             GameEvents.RaiseGameOver();
         }
     }

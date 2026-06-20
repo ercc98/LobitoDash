@@ -8,11 +8,15 @@ using UnityEngine;
 
 namespace MagicVillageDash.Character
 {
-    public abstract class CharacterControllerBase : MonoBehaviour, IMovementController, IHazardReceiver
+    public abstract class CharacterControllerBase : MonoBehaviour, IMovementController, IHazardReceiver, IDefender
     {
+        /// <summary>True while braced (holding the defend input) — used to resist lane displacement.</summary>
+        public bool IsDefending { get; private set; }
+
         [Header("References")]
-        [SerializeField] protected CharacterAnimatorController selfAnimatorControllerProvider; 
+        [SerializeField] protected CharacterAnimatorController selfAnimatorControllerProvider;
         [SerializeField] protected ParticleSystem hitHazardParticlesProvider;
+        [SerializeField] protected ParticleSystem defendParticlesProvider;
         [SerializeField] protected ParticleSystem turnRightParticles;
         [SerializeField] protected ParticleSystem turnLeftParticles;     
         [SerializeField] protected ParticleSystem landingDustParticles;   
@@ -21,6 +25,7 @@ namespace MagicVillageDash.Character
         protected ILaneMover selfLaneMover;
         protected IMovementAnimator selfMovementAnimator;
         protected IDeathAnimator selfDeathAnimator;
+        protected IStunnedAnimator selfStunnedAnimator;
         protected IGameSpeedController gameSpeedController;
 
         protected virtual void Awake()
@@ -28,6 +33,7 @@ namespace MagicVillageDash.Character
             selfLaneMover = GetComponent<ILaneMover>();
             selfMovementAnimator = selfAnimatorControllerProvider;
             selfDeathAnimator = selfAnimatorControllerProvider;
+            selfStunnedAnimator = selfAnimatorControllerProvider;
             gameSpeedController = gameSpeedProvider as IGameSpeedController
                 ?? FindAnyObjectByType<GameSpeedController>(FindObjectsInactive.Exclude);
 
@@ -39,8 +45,10 @@ namespace MagicVillageDash.Character
         protected virtual void OnEnable()
         {
             selfMovementAnimator.Walk(true);
-            landingDustParticles.transform.position = transform.position + Vector3.up * -0.5f; 
+            landingDustParticles.transform.position = transform.position + Vector3.up * -0.5f;
             landingDustParticles?.Play();
+            //defendParticlesProvider?.Stop();
+            defendParticlesProvider?.gameObject.SetActive(false);
         }
 
         public virtual void TurnLeft()
@@ -83,7 +91,10 @@ namespace MagicVillageDash.Character
 
         public virtual void Defend(bool isDefending)
         {
+            IsDefending = isDefending;
             selfMovementAnimator.Defend(isDefending);
+            if (isDefending) defendParticlesProvider?.gameObject.SetActive(true);
+            else defendParticlesProvider?.gameObject.SetActive(false);
         }
         public virtual void Idle()
         {

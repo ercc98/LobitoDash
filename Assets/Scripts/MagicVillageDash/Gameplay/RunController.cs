@@ -239,6 +239,8 @@ namespace MagicVillageDash.Runner
         private void OnEnemySpawnedAttempt(int to)
         {
             if (to != playerLaneMover.CurrentLane) return;
+            // Braced: a spawning enemy can't shove the player off their lane either.
+            if (playerMovementController is IDefender d && d.IsDefending) return;
             if (oneReactionAtATime && reactionRoutine != null) return;
             DoYield(enemyLaneMover, playerLaneMover, playerMovementController, to, to);
         }
@@ -257,14 +259,26 @@ namespace MagicVillageDash.Runner
         {
             if (reactDelay > 0f) yield return new WaitForSeconds(reactDelay);
 
-            switch (behavior)
-            {
-                case LaneBehavior.Block: DoBlock(mover, other, otherController, from, to); break;
-                case LaneBehavior.Yield: DoYield(mover, other, otherController, from, to); break;
-                case LaneBehavior.Swap:  DoSwap(mover, other, otherController, from, to);  break;
-            }
+            // If the one about to be displaced is bracing, it holds its lane and repels the intruder.
+            if (otherController is IDefender defender && defender.IsDefending)
+                DoDefended(mover, other, from);
+            else
+                switch (behavior)
+                {
+                    case LaneBehavior.Block: DoBlock(mover, other, otherController, from, to); break;
+                    case LaneBehavior.Yield: DoYield(mover, other, otherController, from, to); break;
+                    case LaneBehavior.Swap:  DoSwap(mover, other, otherController, from, to);  break;
+                }
 
             reactionRoutine = null;
+        }
+
+        /// <summary>Defender stands its ground; the intruder is shoved back to the lane it came from.</summary>
+        private void DoDefended(ILaneMover mover, ILaneMover other, int from)
+        {
+            mover.SnapToLane(from);                 // intruder repelled, defender untouched
+            cameraShaker?.Shake(1.0f, 1.0f, 0.25f); // clash feedback
+            SpawnHitVfx(mover, other);
         }
 
         private void DoYield(ILaneMover mover, ILaneMover other, IMovementController otherController, int from, int to)
