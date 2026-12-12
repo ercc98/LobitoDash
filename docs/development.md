@@ -1,0 +1,90 @@
+# Development guide
+
+Rules and steps for changing Lobito Dash. Setup is in the [README](../README.md), and
+[architecture.md](architecture.md) explains how the parts connect.
+
+## Saved data
+
+`GameDataService.BuildObjects()` returns the ScriptableObjects stored in `playerdata.json`.
+
+- **Entries are matched by key**: asset name plus full type name. Renaming the asset, its class or its namespace changes
+  the key, and that data is lost unless you convert the key before loading.
+- **Keep the list order and only append.** Files written before Foundation 1.5 have no keys and load by position.
+- **Delete saves with `SaveService.Delete`**, never `File.Delete`. Foundation restores a missing file from its `.bak`.
+- A file that cannot be read is copied to `playerdata.json.corrupt`.
+
+To start from zero in the Editor, stop Play Mode and use **MagicVillageDash → Test → Reset Save Data**. It clears the
+assets and the file. Both are needed, because the game saves the values in the assets.
+
+## UI and touches
+
+Swipes, den panning and pinches ignore any touch that starts on a graphic with **Raycast Target** on.
+
+- In the HUD, leave Raycast Target on only for interactive controls. `RunnerHudTests` checks this in `RunnerScene`.
+- For an overlay that only shows information, turn off `blocksRaycasts` on its `CanvasGroup`, as `NotificationToastView`
+  does.
+- A `PhysicsRaycaster` in the scene would make its colliders count as UI.
+
+## Adding content
+
+**Obstacle.** Add a trigger collider and `ObstacleHazard` to a prefab, and spawn it through an `ObstacleFactory`.
+
+**Biome**
+1. Create a **MagicVillageDash → Biomes → Biome Definition** and assign its start and loop chunk factories.
+2. Add a transition to it from an existing biome.
+3. Add it to the `ChunkFactoryInstaller` list in `RunnerScene`. Without this its chunks cannot spawn.
+
+**Den structure**
+1. Create a **MagicVillageDash → Collection → Model Entry** with a unique `entryId`, an icon and the model prefab.
+2. Add it to `CollectionCatalog`.
+3. Make it obtainable, through a relic or an achievement reward.
+
+**Achievement**
+1. Create a condition, the achievement and its rewards. To unlock a structure, use **ErccDev → Collection → Rewards →
+   Unlock Collection Entry**.
+2. Add the achievement to `AchievementCatalog`, which the gallery reads, and to the `AchievementManager` in
+   `RunnerScene`, which unlocks it.
+
+**MagicVillageDash → Create Sample Rewards & Achievements** shows the full wiring, and **Generate Reward Icons** bakes the
+missing thumbnails. **ErccDev → Foundation → Validate Catalogs and Achievements** finds duplicate ids.
+
+**Tutorial step.** Create the step and its condition, add the step to `TutorialManager` in `RunnerScene`, and place a
+`TutorialTriggerStep` where it should start. The game stays paused until the condition completes. Conditions run on a
+copy, so read `CurrentCondition` instead of the asset.
+
+**Tuning.** Speed is on `GameSpeedController` and scoring on `RunScoreSystem`.
+
+## Tests
+
+Run them from **Window → General → Test Runner → EditMode**.
+
+| Fixture | Covers |
+| ------- | ------ |
+| `FoundationMigrationTests` | Legacy saves load, deleting a save leaves no backup, data assets keep their types, the tutorial pauses only during a step |
+| `RunnerHudTests` | Only interactive HUD graphics catch touches |
+
+There is no CI, so run them before opening a pull request. Touch gestures also need a check on a device.
+
+## Updating Foundation
+
+The manifest points to the Foundation repository without a version, so the commit in `Packages/packages-lock.json`
+decides what you get.
+
+1. Update the package in the Package Manager.
+2. Read `CHANGELOG.md` and `MIGRATION.md` in the package.
+3. Fix the asmdef references if a module moved. `MagicVillageDash`, `MagicVillageDash.Editor` and
+   `MagicVillageDash.Tests.EditMode` each list the Foundation assemblies they use.
+4. Run the tests, then play the tutorial, a full run and the den.
+5. Commit `packages-lock.json` with the code changes, and update the version in `CLAUDE.md` and the changelog.
+
+Cinemachine and Addressables must stay in the version ranges Foundation supports. Outside them, its Cameras, Loader and
+Bootstrap modules are left out with no warning, and the game stops compiling with "type not found" errors.
+
+## Releasing
+
+1. Raise `bundleVersion` and `AndroidBundleVersionCode`.
+2. Move the **Unreleased** notes in `CHANGELOG.md` to the new version.
+3. Check that [privacy.html](privacy.html) matches the SDKs in use.
+4. Check the ad unit id on the `Interstitial` in `IntroScene` and `RunnerScene`. The script default is Google's test id.
+5. Build, and test on a device.
+6. Open a pull request from `develop` to `main`. Merging it also publishes `docs/` on GitHub Pages.

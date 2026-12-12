@@ -114,12 +114,12 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     `DenInventory` (the single "tray = owned − placed" query, shared with `DenEntryButton`). Reward-agnostic
     and read-only against the collection; placement persists via `DenPlacementData`.
   - `Notifications/` — `NotificationManager` + `NotificationToastView` (game toasts on Foundation's
-    `NotificationManagerBase`/`NotificationViewBase`), `NotificationTester` (dev-only harness). Achievement/Collection
+    `NotificationManagerBase`/`NotificationViewBase`; toasts never block raycasts), `NotificationTester` (dev-only harness). Achievement/Collection
     toasts come via Foundation's source bridges. Tintable toast art lives in `Assets/Images/Notifications/`.
   - `AdMobScripts/` — `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
     Google's test id, the production id is a scene override). `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
-- `Assets/Tests/EditMode/` — `FoundationMigrationTests` (legacy save loading, data assets keep their types, tutorial
-  pausing). Run them from the Test Runner.
+- `Assets/Tests/EditMode/` — `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
+  tutorial pausing) and `RunnerHudTests` (only interactive HUD graphics catch touches). Run them from the Test Runner.
 - `Assets/Scenes/` — enabled in the build: `IntroScene` (splash) → `MainMenuScene` (hub) → `RunnerScene` (gameplay),
   `DenScene` (meta-progression den, see below) and `CollectionScene` (gallery). `SampleScene` is listed but disabled;
   `DenScene_backup` is not in the build.
@@ -127,6 +127,8 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   `Assets/Data/` — the saved SOs and chunk spawn configs.
 - `docs/privacy.html` — the store privacy policy, served by GitHub Pages from **`main:/docs`**: edits only go live
   with a release. Keep it in step with the SDKs in use.
+- `docs/architecture.md` (how the parts connect), `docs/development.md` (save rules, UI and touches, adding content,
+  updating Foundation, releasing) and `CHANGELOG.md`. Update them in the same PR as the change they describe.
 - `Assets/IgnoreFolder/` — gitignored; holds **licensed third-party asset packs** not in the repo
   (wolf pack, low-poly environment, ambient effects, Easy Transition, UI sound packs). The project won't fully open
   without these placed manually (see commit `a35daf4`). `Assets/Feel/`, `Assets/GoogleMobileAds/` and the
@@ -143,8 +145,9 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
 - Namespaces follow the folder path under `MagicVillageDash`.
 
 ## Save rules
-`GameDataService` persists a **list of ScriptableObjects by index** (`BuildObjects()` order) in `playerdata.json`.
-Never reorder that list (append only). Foundation keeps the previous good file as `.bak` and restores it when the main one
+`GameDataService` persists a list of ScriptableObjects (`BuildObjects()`) in `playerdata.json`, matched **by key** (asset
+name + full type name). Files from before Foundation 1.5 have no keys and load by index, so never reorder that list
+(append only). Foundation keeps the previous good file as `.bak` and restores it when the main one
 is missing, so delete saves with `SaveService.Delete`, never `File.Delete`. Renaming a saved SO, its class or its namespace changes its save key
 in Foundation 2.x, so a rename needs a conversion step or the player's data is silently lost.
 
