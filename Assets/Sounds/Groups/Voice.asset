@@ -15,36 +15,36 @@ MonoBehaviour:
   entries:
   - id: Die
     clip: {fileID: 8300000, guid: 9baf3f4fa8a9143498d4a1c77fc6d929, type: 3}
-    volume: 0.5
+    volume: 0.25
     volumeJitter: 0
     pitchJitter: 0
   - id: Bark
     clip: {fileID: 8300000, guid: 52dbfe4d39ddc7c41b9eb47a6c9e9ab8, type: 3}
-    volume: 0.5
+    volume: 0.25
     volumeJitter: 0
     pitchJitter: 0
   - id: Howl
     clip: {fileID: 8300000, guid: 830844770cd29f94b85b348df9613585, type: 3}
-    volume: 0.5
+    volume: 0.25
     volumeJitter: 0
     pitchJitter: 0
   - id: Scratch
     clip: {fileID: 8300000, guid: 830844770cd29f94b85b348df9613585, type: 3}
-    volume: 0.5
+    volume: 0.25
     volumeJitter: 0
     pitchJitter: 0
   - id: Yawm
     clip: {fileID: 8300000, guid: 830844770cd29f94b85b348df9613585, type: 3}
-    volume: 0.5
+    volume: 0.25
     volumeJitter: 0
     pitchJitter: 0
   - id: Dig
     clip: {fileID: 8300000, guid: 830844770cd29f94b85b348df9613585, type: 3}
-    volume: 0.5
+    volume: 0.25
     volumeJitter: 0
     pitchJitter: 0
   - id: Celebration
     clip: {fileID: 8300000, guid: ff1100e6c46bc3443a0264aefeb71f10, type: 3}
-    volume: 0.5
+    volume: 0.25
     volumeJitter: 0
     pitchJitter: 0

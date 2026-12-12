@@ -1,5 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
+using ErccDev.Foundation.Core.Services;
 using MagicVillageDash.Score;
 
 namespace MagicVillageDash.Achievements.Conditions
@@ -12,7 +13,7 @@ namespace MagicVillageDash.Achievements.Conditions
 
         private IRunScoreSystem _score;
 
-        public override void Initialize(IAchievementContext context) => context?.TryGet(out _score);
+        public override void Initialize(IServiceContext context) => context?.TryGet(out _score);
 
         public override bool IsCompleted() => _score != null && _score.CurrentScore >= targetScore;
 

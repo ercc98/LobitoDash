@@ -1,5 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Tutorial;
+using ErccDev.Foundation.Core.Services;
 using ErccDev.Foundation.Input.Swipe;
 using MagicVillageDash.Character;
 using MagicVillageDash.Player;
@@ -16,7 +17,7 @@ namespace MagicVillageDash.Tutorial
         [Header("Optional Auto-Find (fallback)")]
         [SerializeField] private bool autoFindIfMissing = true;
 
-        public ITutorialContext Build()
+        public IServiceContext Build()
         {
             var swipe = swipeInputProvider as ISwipeInput;
             var touch = swipeInputProvider as ITouchInput;
@@ -52,7 +53,7 @@ namespace MagicVillageDash.Tutorial
                 Debug.LogWarning("[TutorialContextBuilder] Missing IMovementController (assign movementControllerProvider).", this);
 #endif
 
-            return new TutorialContext()
+            return new GameContext()
                 .Add<ITouchInput>(touch)
                 .Add<ISwipeInput>(swipe)
                 .Add<IMovementController>(move);

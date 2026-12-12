@@ -1,4 +1,4 @@
-using ErccDev.Foundation.Data;
+using MagicVillageDash.Data;
 
 namespace MagicVillageDash.Settings
 {

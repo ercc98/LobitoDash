@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using ErccDev.Foundation.Data;
+using MagicVillageDash.Data;
 using MagicVillageDash.Settings;
 using MagicVillageDash.Audio;
 

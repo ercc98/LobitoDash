@@ -2,7 +2,7 @@ using UnityEngine;
 using ErccDev.Foundation.Input.Swipe;
 using MagicVillageDash.Character;
 using MagicVillageDash.Player;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using System;
 using MagicVillageDash.Runner;
 using ErccDev.Foundation.Input;

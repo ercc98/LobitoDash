@@ -1,6 +1,6 @@
 using System;
 using System.Collections;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using MagicVillageDash.Character;
 using MagicVillageDash.Runner;
 using MagicVillageDash.World;

@@ -1,5 +1,5 @@
 using UnityEngine;
-using ErccDev.Foundation.Pause;
+using ErccDev.Foundation.Core.Pause;
 using System;
 using MagicVillageDash.Audio;
 
