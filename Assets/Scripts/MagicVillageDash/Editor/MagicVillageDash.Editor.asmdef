@@ -4,6 +4,7 @@
     "references": [
         "MagicVillageDash",
         "ErccDev.Foundation",
+        "ErccDev.Foundation.Save",
         "Unity.TextMeshPro",
         "Unity.InputSystem"
     ],

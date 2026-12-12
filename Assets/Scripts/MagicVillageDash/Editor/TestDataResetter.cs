@@ -1,7 +1,7 @@
-using System.IO;
 using UnityEditor;
 using UnityEngine;
 using ErccDev.Foundation.Core.Collection;
+using ErccDev.Foundation.Core.Save;
 using MagicVillageDash.Data;
 
 namespace MagicVillageDash.EditorTools
@@ -47,20 +47,16 @@ namespace MagicVillageDash.EditorTools
             Debug.Log("[TestDataResetter] SO assets reset.");
         }
 
-        /// <summary>Delete only the persisted playerdata.json (next load starts fresh).</summary>
+        /// <summary>
+        /// Delete only the persisted playerdata.json (next load starts fresh). Goes through SaveService so its
+        /// .bak goes too: otherwise the next load would restore the old save from it.
+        /// </summary>
         [MenuItem("MagicVillageDash/Test/Delete playerdata.json Only")]
         public static void DeleteSaveFile()
         {
-            string path = Path.Combine(Application.persistentDataPath, SaveFileName);
-            if (File.Exists(path))
-            {
-                File.Delete(path);
-                Debug.Log($"[TestDataResetter] Deleted save file: {path}");
-            }
-            else
-            {
-                Debug.Log($"[TestDataResetter] No save file at: {path}");
-            }
+            Debug.Log(SaveService.Delete(SaveFileName)
+                ? $"[TestDataResetter] Deleted save file: {SaveFileName}"
+                : $"[TestDataResetter] No save file: {SaveFileName}");
         }
 
         private static System.Collections.Generic.IEnumerable<T> LoadAll<T>() where T : ScriptableObject

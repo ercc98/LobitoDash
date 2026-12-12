@@ -5,7 +5,10 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "MagicVillageDash",
-        "ErccDev.Foundation"
+        "MagicVillageDash.Editor",
+        "ErccDev.Foundation",
+        "ErccDev.Foundation.Save",
+        "ErccDev.Foundation.Tutorial"
     ],
     "includePlatforms": [
         "Editor"
