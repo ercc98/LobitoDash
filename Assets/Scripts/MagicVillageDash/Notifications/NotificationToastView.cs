@@ -80,8 +80,8 @@ namespace MagicVillageDash.Notifications
         {
             if (!group) return;
             group.alpha          = show ? 1f : 0f;
-            group.blocksRaycasts = show;
-            group.interactable   = show;
+            group.blocksRaycasts = false;   // display only: a toast must not swallow swipes mid-run
+            group.interactable   = false;
         }
     }
 }
