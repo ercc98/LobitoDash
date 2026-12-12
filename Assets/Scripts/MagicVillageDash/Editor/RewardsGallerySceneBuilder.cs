@@ -343,8 +343,8 @@ namespace MagicVillageDash.Editor
             t.fontSize = fontSize;
             t.alignment = TextAlignmentOptions.Center;
             t.color = color;
-            t.enableWordWrapping = true;
-            t.overflowMode = TextOverflowModes.Ellipsis;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.overflowMode = TextOverflowModes.Truncate;
             if (font != null) t.font = font;
             return t;
         }

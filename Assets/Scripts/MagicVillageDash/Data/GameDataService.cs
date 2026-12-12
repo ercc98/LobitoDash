@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
-using ErccDev.Foundation.Services;
-using ErccDev.Foundation.Data;
+using ErccDev.Foundation.Core.Save;
 using ErccDev.Foundation.Core.Collection;
 
 namespace MagicVillageDash.Data

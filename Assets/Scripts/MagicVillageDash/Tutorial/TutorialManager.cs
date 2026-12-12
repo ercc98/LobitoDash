@@ -3,27 +3,36 @@ using UnityEngine;
 
 namespace MagicVillageDash.Tutorial
 {
-    public class TutorialManager : TutorialManagerBase, ITutorialManager, ITutorialManagerConfig
+    /// <summary>
+    /// Trigger-gated tutorial (each step starts on <see cref="TutorialRunnerBase.NextStep"/>) that freezes
+    /// the game only while a step is active.
+    /// </summary>
+    public class TutorialManager : TutorialRunnerBase
     {
-
         protected override void Awake()
         {
             base.Awake();
             ui ??= FindAnyObjectByType<TutorialOverlayUI>(FindObjectsInactive.Exclude);
-            
         }
+
         protected override void StartStep()
         {
             base.StartStep();
-            Time.timeScale = 0f; // Pause game during tutorial
+            if (currentStep != null) Time.timeScale = 0f; // Pause game during a tutorial step
         }
 
-        protected override void CompleteStep()
+        protected override void Update()
         {
-            Time.timeScale = 1f; // Resume game after tutorial step
-            base.CompleteStep();
+            var before = currentStep;
+            base.Update();
+            // Step completed and no other one started (gated: waiting for the next trigger) -> resume
+            if (before != null && currentStep == null) Time.timeScale = 1f;
         }
 
-        
+        protected override void EndTutorial()
+        {
+            Time.timeScale = 1f; // before OnTutorialEnded so listeners already see the game running
+            base.EndTutorial();
+        }
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using MagicVillageDash.Score;
 using TMPro;
 using System.Collections;

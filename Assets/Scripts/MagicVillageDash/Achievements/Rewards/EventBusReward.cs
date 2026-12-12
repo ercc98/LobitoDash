@@ -1,5 +1,7 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
+using ErccDev.Foundation.Core.Rewards;
+using ErccDev.Foundation.Core.Services;
 using ErccDev.Foundation.Core.Events;
 
 namespace MagicVillageDash.Achievements.Rewards
@@ -14,7 +16,7 @@ namespace MagicVillageDash.Achievements.Rewards
         [SerializeField] private string eventName = "achievementReward";
         [SerializeField] private int    amount    = 0;
 
-        public override void Grant(IAchievementContext context)
+        public override void Grant(IServiceContext context)
         {
             EventBus.Trigger(eventName, new()
             {

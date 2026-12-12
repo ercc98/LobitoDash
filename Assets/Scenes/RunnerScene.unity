@@ -18762,8 +18762,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6d68e860366ebdb42a5495c764b36732, type: 2}
   - {fileID: 11400000, guid: 9898c43155a54844dbcbcb01a4eec458, type: 2}
   - {fileID: 11400000, guid: 4cd79e136e1b13b48bfa90e75232ccd9, type: 2}
-  uiProvider: {fileID: 12038403}
-  tutorialMoverPrefab: {fileID: 816155849237179288}
+  uiProvider: {fileID: 12038407}
+  autoStart: 0
+  stepsWaitForNextStep: 1
+  tutorialMover: {fileID: 816155849237179288}
+  disableOnEnd: 1
+  endDisableDelay: 6
+  saveKey: 
 --- !u!4 &555422359
 Transform:
   m_ObjectHideFlags: 0

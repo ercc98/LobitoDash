@@ -1,5 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
+using ErccDev.Foundation.Core.Services;
 using MagicVillageDash.Score;
 
 namespace MagicVillageDash.Achievements.Conditions
@@ -12,7 +13,7 @@ namespace MagicVillageDash.Achievements.Conditions
 
         private IDistanceTracker _distance;
 
-        public override void Initialize(IAchievementContext context) => context?.TryGet(out _distance);
+        public override void Initialize(IServiceContext context) => context?.TryGet(out _distance);
 
         public override bool IsCompleted() => _distance != null && _distance.CurrentDistance >= targetMeters;
 

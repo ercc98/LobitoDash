@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Audio;
 using MagicVillageDash.Collections;

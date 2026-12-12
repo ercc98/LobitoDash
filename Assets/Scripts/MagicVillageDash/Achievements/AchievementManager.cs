@@ -1,6 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using MagicVillageDash.Data;
 using MagicVillageDash.Score;
 
@@ -24,7 +24,7 @@ namespace MagicVillageDash.Achievements
 
         protected override void Awake()
         {
-            // Feed the base its live context: the builder doubles as an IAchievementContext.
+            // Feed the base its live context: the builder doubles as an IServiceContext.
             contextProvider ??= FindAnyObjectByType<AchievementContextBuilder>(FindObjectsInactive.Exclude);
             base.Awake();   // base.Awake() calls LoadProgress() below
 

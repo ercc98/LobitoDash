@@ -3,17 +3,30 @@ using UnityEngine;
 
 namespace MagicVillageDash.Tutorial
 {
+    /// <summary>Trigger zone that starts the next tutorial step when the player enters it.</summary>
     [RequireComponent(typeof(Collider))]
-    public sealed class TutorialTriggerStep : TutorialTriggerStepBase
+    public sealed class TutorialTriggerStep : MonoBehaviour
     {
-        protected override void Awake()
+        [SerializeField] private MonoBehaviour tutorialManagerProvider;   // ITutorialManager
+        [SerializeField] private bool triggerOnce = true;
+        [SerializeField] private string requiredTag = "Player";
+
+        private ITutorialManager _manager;
+        private bool _fired;
+
+        private void Awake()
         {
-            base.Awake();
+            _manager = tutorialManagerProvider as ITutorialManager;
+            if (_manager == null)
+                Debug.LogWarning("[TutorialTriggerStep] tutorialManagerProvider must implement ITutorialManager.", this);
         }
 
-        protected override void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other)
         {
-            base.OnTriggerEnter(other);
+            if (_manager == null || (triggerOnce && _fired)) return;
+            if (!string.IsNullOrEmpty(requiredTag) && !other.CompareTag(requiredTag)) return;
+            _fired = true;
+            _manager.NextStep();
         }
     }
 }

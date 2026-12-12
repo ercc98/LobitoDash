@@ -27,7 +27,11 @@ namespace MagicVillageDash.Notifications
             OnNotification += HandleShown;
         }
 
-        private void OnDisable() => OnNotification -= HandleShown;
+        protected override void OnDisable()
+        {
+            OnNotification -= HandleShown;
+            base.OnDisable();         // unregisters from the NotificationService facade
+        }
 
         // ---------- Hooks ----------
 

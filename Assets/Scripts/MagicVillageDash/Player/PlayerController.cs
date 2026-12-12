@@ -1,4 +1,4 @@
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using MagicVillageDash.Character;
 using UnityEngine;
 

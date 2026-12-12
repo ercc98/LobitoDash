@@ -1,10 +1,9 @@
 using UnityEngine;
 using UnityEngine.UI;
-using ErccDev.Foundation.Pause;
+using ErccDev.Foundation.Core.Pause;
 using ErccDev.Foundation.Loader;
-using ErccDev.Foundation.Data;
-using MagicVillageDash.Audio;
 using MagicVillageDash.Data;
+using MagicVillageDash.Audio;
 using ErccDev.Foundation.Audio;
 
 namespace MagicVillageDash.UI

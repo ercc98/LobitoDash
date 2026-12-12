@@ -1,6 +1,6 @@
 using UnityEngine;
 using GoogleMobileAds.Api;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 
 namespace MagicVillageDash.AdMobScripts
 {

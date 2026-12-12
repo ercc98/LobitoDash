@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using MagicVillageDash.Enemy;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using System;
 using MagicVillageDash.Audio;
 using ErccDev.Foundation.Audio;

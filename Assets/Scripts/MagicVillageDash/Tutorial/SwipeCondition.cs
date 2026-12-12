@@ -1,4 +1,5 @@
 using ErccDev.Foundation.Core.Tutorial;
+using ErccDev.Foundation.Core.Services;
 using ErccDev.Foundation.Input;
 using ErccDev.Foundation.Input.Swipe;
 using MagicVillageDash.Character;
@@ -17,7 +18,7 @@ namespace MagicVillageDash.Tutorial
         private IMovementController movementController;
         private bool completed;
         
-        public override void Initialize(ITutorialContext context)
+        public override void Initialize(IServiceContext context)
         {
             completed = false;
 

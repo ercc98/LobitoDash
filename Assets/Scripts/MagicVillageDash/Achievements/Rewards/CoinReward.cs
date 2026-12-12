@@ -1,5 +1,7 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
+using ErccDev.Foundation.Core.Rewards;
+using ErccDev.Foundation.Core.Services;
 using MagicVillageDash.Score;
 
 namespace MagicVillageDash.Achievements.Rewards
@@ -14,7 +16,7 @@ namespace MagicVillageDash.Achievements.Rewards
     {
         [SerializeField] private int amount = 25;
 
-        public override void Grant(IAchievementContext context)
+        public override void Grant(IServiceContext context)
         {
             if (context != null && context.TryGet<ICoinCounter>(out var coins))
                 coins.Add(amount);

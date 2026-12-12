@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using ErccDev.Foundation.Audio;
-using ErccDev.Foundation.Core.Gameplay;
+using MagicVillageDash.Gameplay;
 using MagicVillageDash.Audio;
 using MagicVillageDash.Character;
 using MagicVillageDash.Character.CharacterAnimator;

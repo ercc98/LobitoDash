@@ -18,12 +18,18 @@ Game code depends on the Foundation package via UPM git URL:
 ```
 Foundation provides the reusable base (EventBus, SaveService, audio toolkit, swipe/touch input, scene
 loader, camera shaker, pause, tutorial, pooling/factories). Game scripts subclass/wire those bases.
+Currently on **Foundation 2.0.1**: modules are split into asmdefs (`ErccDev.Foundation`, `.Cameras`, `.Loader`,
+`.Bootstrap`) and `MagicVillageDash.asmdef` references all four. Types Foundation 2.0 dropped now live in the game,
+**keeping their old script GUIDs** so assets/scenes stay linked: `Data/SettingsData` and `Data/PlayerProfileData`
+(GUIDs `24a43b12…` / `053226bf…`), `Collectibles/ICollectible`, `Gameplay/GameEvents` (static `GameStarted`/`GameOver`).
+Achievement/tutorial contexts use Foundation's `GameContext`. `TutorialManager` is a `TutorialRunnerBase` in
+trigger-gated mode (pauses `timeScale` only while a step is active).
 When a game feature needs a generic capability, prefer adding it to Foundation and consuming it here.
 There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now comes from the package.
 
 ## Key dependencies
 - `com.unity.addressables` 2.8.0
-- `com.unity.cinemachine` 3.1.5
+- `com.unity.cinemachine` 3.1.6 (3.1.5 silently drops Foundation's Cameras module)
 - `com.unity.inputsystem` 1.18.0 (new Input System; `ISwipeInput` abstraction from Foundation)
 - `com.unity.localization` 1.5.9
 - **Firebase** (analytics) and **Google AdMob** (interstitial ads)
@@ -105,6 +111,11 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   pause and tutorial bases from the package rather than duplicating them here.
 - **Factory + rail/generator pattern** for streamed content (coins, obstacles, chunks, enemies).
 - Namespaces follow the folder path under `MagicVillageDash`.
+
+## Save rules
+`GameDataService` persists a **list of ScriptableObjects by index** (`BuildObjects()` order) in `playerdata.json`.
+Never reorder that list (append only). Renaming a saved SO, its class or its namespace changes its save key
+in Foundation 2.x, so a rename needs a conversion step or the player's data is silently lost.
 
 ## Gameplay loop
 1. Player spawns centered on the lane grid (`IntroScene` → `RunnerScene`).
