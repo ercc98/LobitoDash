@@ -1,0 +1,75 @@
+# Architecture
+
+How the parts of Lobito Dash connect. For step-by-step tasks, see the [development guide](development.md).
+
+## Layers
+
+| Layer | Where | Role |
+| ----- | ----- | ---- |
+| Foundation | `com.erccdev.foundation` package | Reusable bases: save, audio, input, tutorial, pooling, achievements, collection, notifications, loader |
+| Game | `Assets/Scripts/MagicVillageDash/` | Subclasses and wires those bases; holds all game rules |
+| Content | `Assets/Settings/`, `Assets/Data/`, `Assets/Prefabs/` | ScriptableObjects and prefabs that tune and feed the game |
+
+Components depend on interfaces (`ILaneMover`, `IRunScoreSystem`, `IBiomeDirector`...). The Inspector slot is usually a
+`MonoBehaviour` named `...Provider`, cast to the interface in `Awake`, often with a `FindAnyObjectByType` fallback.
+
+## Scenes and services
+
+`IntroScene` → `MainMenuScene` → `RunnerScene`, `DenScene` or `CollectionScene`.
+
+`GameDataService`, `AudioManager`, the scene loader, analytics, settings and pause are prefabs placed in every scene
+except `CollectionScene`. In the Editor, reach the gallery from `MainMenuScene`, or those services will be missing.
+`AchievementManager` and `CollectionManager` exist in `RunnerScene` and `CollectionScene`.
+
+Change scenes with `SceneLoader.Instance.LoadSceneAsync(name)`, which plays the transition.
+
+## A run, from start to finish
+
+1. `SimpleGameMenus.OnPressStart` raises `GameEvents.GameStarted`.
+2. `RunController` resets the counters and starts `ChunkSpawner`. If the tutorial is pending it starts `TutorialManager`;
+   otherwise it spawns the enemy and activates the player's input.
+3. `PlayerController` raises `GameEvents.GameOver` when the player hits an `ObstacleHazard`.
+4. `RunController` stops the world, and `RunScoreSystem.CommitIfBest` saves new records. `AchievementManager` evaluates
+   its conditions and `Interstitial` counts the finished run.
+5. `SimpleGameMenus` offers the interstitial, then opens the game-over panel.
+
+When the player and the enemy want the same lane, `RunController` resolves it: they swap, or a defending character
+repels the intruder.
+
+## World streaming
+
+- `GameSpeedController` owns the speed, and the rest of the world reads it from there.
+- `ChunkSpawner` keeps a number of chunks ahead of the player (`ChunkSpawnConfig`) and recycles the ones behind.
+- `BiomeDirector` picks the next chunk: connectors first, then one start chunk, then a block of loop chunks, then a
+  weighted transition to another biome.
+- `ChunkFactoryInstaller` creates one pooled factory per prefab, only for the biomes in its list.
+- Each chunk is filled in order: obstacles, coins, relics. Coins need the safe lanes that obstacles leave.
+
+## Input
+
+```
+SwipeInputSystem (Foundation) → RunnerSwipeController → IMovementController (player)
+                              → SwipeCondition (while a tutorial step is active)
+SteeringTouchInputSystem + PinchInputSystem → DenCameraController
+```
+
+The configs in `Assets/Settings/InputSystem/` use `ignorePressOverUI`: a touch that starts on UI is ignored until it is
+released. See [UI and touches](development.md#ui-and-touches) before adding UI to the runner or the den.
+
+## Rewards and the den
+
+```
+Achievement unlocked ─┐
+                      ├→ CollectionProgressData (owned) ─┐
+Relic picked up ──────┘                                  ├→ den tray = owned − placed
+                         DenPlacementData (placed) ──────┘
+```
+
+Discovering a `ModelCollectionEntry` makes it owned. `DenPlacementData` only records which entry is in which slot.
+`CollectionCatalog` and `AchievementCatalog` list everything that exists, so the gallery can show locked items too.
+
+## Saving
+
+`GameDataService` writes six ScriptableObjects to one file, `playerdata.json`, in `Application.persistentDataPath`.
+Achievements, the collection and the den all save through it. The rules to keep player data safe are in
+[Saved data](development.md#saved-data).

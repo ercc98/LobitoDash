@@ -12,7 +12,7 @@ Lobito Dash is a stylized three-lane endless runner for mobile, built with Unity
 - **Collectible economy** – Coins spawn on automatic rails or on predefined `CoinSegment` lines, and feed `CoinCounter` and `RunScoreSystem`.
 - **Collections & achievements** – Achievement unlocks and relic pickups discover entries in a shared `CollectionCatalog`, shown in the collection gallery.
 - **Den meta-progression** – Structures earned in a run are placed in a forest clearing (`DenScene`) and persist between sessions.
-- **Persistence** – `GameDataService` saves records, settings, achievements, collection and den to `playerdata.json`.
+- **Persistence** – `GameDataService` saves records, settings, achievements, collection and den to `playerdata.json`, with an automatic backup.
 - **Localization** – English, Spanish, Portuguese, French and German.
 
 ## Repository Structure
@@ -29,12 +29,12 @@ Assets/
     MagicVillageDash/  Game-specific scripts, organized by module.
   Settings/            Biomes, achievements, collection, tutorial, input and URP assets.
   Tests/EditMode/      Edit mode tests.
-docs/                  Privacy policy, published with GitHub Pages from `main`.
+docs/                  Architecture, development guide and privacy policy. GitHub Pages serves it from `main`.
 Packages/              Unity package manifest and lock file.
 ProjectSettings/       Project-wide Unity configuration.
 ```
 
-Shared, reusable systems (EventBus, `SaveService`, audio toolkit, swipe input, scene loader, pause/tutorial bases, pooling/factories) live in the [`com.erccdev.foundation`](https://github.com/ercc98/Foundation) package, pulled in via its git URL. Game scripts subclass and wire those bases.
+Shared, reusable systems (EventBus, `SaveService`, audio toolkit, touch input, scene loader, pause/tutorial bases, pooling/factories) live in the [`com.erccdev.foundation`](https://github.com/ercc98/Foundation) package, pulled in via its git URL. Game scripts subclass and wire those bases.
 
 ### Scenes
 
@@ -68,7 +68,7 @@ Shared, reusable systems (EventBus, `SaveService`, audio toolkit, swipe input, s
    ```
 2. **Add the third-party assets** listed above, keeping their `.meta` files so references stay linked.
 3. **Open the folder in Unity Hub** with the editor version above. Unity resolves the packages in `Packages/manifest.json`.
-4. **Open a scene**: `IntroScene` for the full flow, or `RunnerScene` to iterate on gameplay.
+4. **Open a scene**: `IntroScene` for the full flow, or `RunnerScene` to iterate on gameplay. Reach the gallery from `MainMenuScene`, because `CollectionScene` does not include the shared services.
 5. **Enter Play Mode.**
 
 ## Controls
@@ -81,7 +81,9 @@ Input goes through Foundation's `SwipeInputSystem`, wired to the player by `Runn
 | Jump | Swipe up |
 | Crouch | Swipe down |
 | Defend | Touch and hold; the shield rises after a short charge |
-| Den camera | Drag to pan, pinch to zoom (mouse wheel in the editor) |
+| Den camera | Drag to pan, pinch to zoom |
+
+A touch that starts on a button or the den tray does not move the player or the camera. In the editor, zoom the den with the mouse wheel, or pinch with left Alt + left mouse button.
 
 ## Gameplay Loop
 
@@ -99,17 +101,15 @@ Input goes through Foundation's `SwipeInputSystem`, wired to the player by `Runn
 
 ## Tests
 
-Run the edit mode tests from **Window → General → Test Runner**. They cover loading legacy saves, the saved data assets, and tutorial pausing.
+Run the edit mode tests from **Window → General → Test Runner**. They cover saves, the saved data assets, tutorial pausing and the runner HUD. Details are in the [development guide](docs/development.md#tests).
 
-## Extending the Project
+## Documentation
 
-- **Obstacles**: add a trigger collider and the `ObstacleHazard` component to a prefab, then spawn it through an `ObstacleFactory`.
-- **Biomes**: create a `BiomeDefinition` (**Create → MagicVillageDash → Biomes**) and wire its chunk factories and transitions.
-- **Rewards and achievements**: create the entry, condition and achievement assets, and list them in `CollectionCatalog` and `AchievementCatalog`.
-- **Scoring**: tweak `pointsPerMeter` and `pointsPerCoin` on `RunScoreSystem`.
-- **Saved data**: only append to `GameDataService.BuildObjects()`. Reordering the list or renaming a saved type can lose player data.
-
-The **MagicVillageDash** editor menu generates reward icons and sample rewards. **MagicVillageDash → Test → Reset Save Data** clears the saved progress; run it with Play Mode stopped.
+| Document | Contents |
+| -------- | -------- |
+| [Architecture](docs/architecture.md) | How scenes, the run, streaming, input, rewards and saves connect |
+| [Development guide](docs/development.md) | Save rules, UI and touches, adding content, updating Foundation, releasing |
+| [Changelog](CHANGELOG.md) | Changes by version |
 
 ## Branches and Releases
 
