@@ -58,3 +58,8 @@ MonoBehaviour:
     volume: 0.75
     volumeJitter: 0
     pitchJitter: 0
+  - id: Bounce
+    clip: {fileID: 8300000, guid: ca77d13bf4f3b7442b324e68259c72e1, type: 3}
+    volume: 0.75
+    volumeJitter: 0
+    pitchJitter: 0

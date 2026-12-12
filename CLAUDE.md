@@ -37,8 +37,9 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `World/` — procedural streaming: `ChunkSpawner`, `ChunkFactory`, `ChunkRoot`, `WorldMover`,
     shared `GameSpeedController`, plus `Biomes/` (`BiomeDirector`, `BiomeDefinition`,
     `BiomeTransitionOption`, `ChunkFactoryInstaller`) and `WorldReward3D`.
-  - `Enemy/` — `EnemyAI`, `EnemyController`, `EnemySensors`, `EnemySpawnManager`, `EnemyFactory`,
-    `EnemyDeathReward`, spawn-permission gating (`IEnemySpawnPermission`).
+  - `Enemy/` — `EnemyAI` (the "Hunter": chases the player's lane with telegraphed moves; one forward
+    SphereCast handles all hazard look-ahead → jump/dodge/eat), `EnemyController` (+`IEnemyCrashSource`),
+    `EnemySpawnManager`, `EnemyFactory`, `EnemyDeathReward`, spawn-permission gating (`IEnemySpawnPermission`).
   - `Collectibles/` — `CoinFactory`, `CoinRailGenerator/Filler`, `CoinCollectible`, collected-coin variants.
   - `Obstacles/` — `ObstacleHazard`, `ObstacleFactory`, rail generators, `IHazardReceiver`.
   - `Score/` — `CoinCounter`, `DistanceTracker`, `RunScoreSystem` (persists high score/distance/coins

@@ -8,160 +8,316 @@ using UnityEngine;
 
 namespace MagicVillageDash.Enemy
 {
+    /// <summary>
+    /// "The Hunter" — a rival that pressures the player by chasing their lane with
+    /// readable, telegraphed, single-lane steps. The telegraph doubles as the player's
+    /// juke window: direction is locked the moment the arrow shows, so a quick
+    /// change-and-back leaves the Hunter committing the wrong way (the relief beat).
+    /// A single forward SphereCast handles all hazard look-ahead: it decides once per
+    /// hazard whether to jump, dodge, or (imperfectly) eat it, then releases that action
+    /// on time-to-impact so the timing holds at any game speed.
+    /// </summary>
     public class EnemyAI : MonoBehaviour
     {
         [Header("Dependencies")]
-        [SerializeField] private EnemySensors nearSensor;
-        [SerializeField] private EnemySensors midSensor;
-        [SerializeField] private EnemySensors farSensor;
         [SerializeField] private MonoBehaviour characterControllerProvider;
+        [Tooltip("Who to hunt. Optional — falls back to EnemyController.player on the same object.")]
+        [SerializeField] private MonoBehaviour playerLaneMoverProvider;
         [SerializeField] protected MonoBehaviour gameSpeedProvider;
         [SerializeField] private GameObject Arrows;
+
         IMovementController movementController;
         ILaneMover laneMovement;
+        ILaneMover playerLane;
         IGameSpeedController gameSpeedController;
+        IEnemyCrashSource crashSource;
 
-        [Header("Decision")]
+        [Header("Hunt")]
         [SerializeField] private float startDelay = 2.0f;
-        [SerializeField] private float adviceTime = 0.20f;
-        [SerializeField] private float changeNearSensorPorcentaje = 0.3f;
-        [SerializeField] private float changeFarSensorPorcentaje = 0.7f;
-        [Tooltip("How often to think (seconds). 0.15 - 0.30 is a good range.")]
+        [Tooltip("How often the Hunter re-reads the player's lane (seconds). 0.15 - 0.30 feels good.")]
         [SerializeField] private float thinkInterval = 0.2f;
+        [Tooltip("Warning time the arrow shows before a committed lane change. THIS IS THE JUKE WINDOW: " +
+                 "longer = sluggish/easy to shake, shorter = relentless/scary.")]
+        [SerializeField] private float telegraphTime = 0.25f;
+        [Tooltip("Minimum time between committed lane changes (anti-jitter + breathing room).")]
+        [SerializeField] private float moveCooldown = 0.35f;
 
-        [Tooltip("Minimum time between lane changes (anti-jitter).")]
-        [SerializeField] private float moveCooldown = 0.25f;
-        [SerializeField] private float timeWithoutCoins = 1.0f;
+        [Header("Difficulty")]
+        [Tooltip("When on, the Hunter sharpens (shorter telegraph + cooldown) as the run speeds up.")]
+        [SerializeField] private bool sharpenWithSpeed = true;
+        [Tooltip("Telegraph/cooldown multiplier at max game speed (smaller = sharper).")]
+        [Range(0.1f, 1f)][SerializeField] private float maxSpeedSharpness = 0.55f;
 
-        private float nextThinkTime;
+        [Header("Hazard reaction")]
+        [Tooltip("Chance the Hunter actually reacts to a hazard. Below 1 it sometimes fails and crashes " +
+                 "(rewarding the player) — this is the 'imperfection' knob that keeps it from feeling robotic/unfair.")]
+        [Range(0f, 1f)][SerializeField] private float reactionChance = 0.8f;
+        [Tooltip("When it reacts: chance to JUMP the hazard (stay in lane) vs DODGE to a safer lane.")]
+        [Range(0f, 1f)][SerializeField] private float jumpChance = 0.5f;
+        [Tooltip("Launch a JUMP this many seconds before impact. ~half the jump air-time so the apex meets " +
+                 "the hazard. With LaneRunner's 8/-30, ~0.27 is a good start.")]
+        [Range(0.05f, 0.6f)][SerializeField] private float jumpLeadTime = 0.27f;
+        [Tooltip("Start a DODGE this many seconds before impact. Dodges skip the telegraph, so this only covers the lane shift " +
+                 "(~0.6 is safe).")]
+        [Range(0.1f, 1.5f)][SerializeField] private float dodgeLeadTime = 0.6f;
+
+        [Header("Hazard look-ahead (SphereCast)")]
+        [Tooltip("Where the scan starts and which way it points (its blue/forward axis). " +
+                 "Falls back to self position + transform.forward if unset.")]
+        [SerializeField] private Transform hazardRayOrigin;
+        [Tooltip("How far ahead to look for hazards.")]
+        [SerializeField] private float hazardScanDistance = 14f;
+        [Tooltip("Cast radius — size it to the lane/character width so it catches in-lane hazards " +
+                 "without grabbing neighbours.")]
+        [SerializeField] private float hazardScanRadius = 0.4f;
+        [Tooltip("Layers the scan may hit — set this to your obstacle/hazard layer to avoid false hits.")]
+        [SerializeField] private LayerMask hazardMask = ~0;
+        [Tooltip("Draw the scan ray in the Scene view (green = clear, red = hazard ahead). Debugging only.")]
+        [SerializeField] private bool debugRay;
+
+        private enum HazardResponse { Undecided, Jump, Dodge, Eat, Done }
+
         private float nextMoveAllowedTime;
-        private float nextMoveNoCoinsTime;
+        private float nextThinkTime;
+        private bool committing;
+        private bool hunting;
+        private bool warnedNoPlayer;
+        private Collider hazardTarget;          // the hazard we've already decided about
+        private HazardResponse hazardResponse;
         private Action TurnMethod;
 
         void Awake()
         {
             movementController = characterControllerProvider as IMovementController ?? GetComponent<IMovementController>();
             laneMovement = characterControllerProvider as ILaneMover ?? GetComponent<ILaneMover>();
+            playerLane = ResolvePlayerLane();
+            crashSource = characterControllerProvider as IEnemyCrashSource ?? GetComponent<IEnemyCrashSource>();
             gameSpeedController = gameSpeedProvider as IGameSpeedController ?? FindAnyObjectByType<GameSpeedController>(FindObjectsInactive.Exclude);
-            if (movementController == null) Debug.LogError("EnemyAI: Missing IMovementController.", this);
 
-            nextThinkTime       = Time.time + thinkInterval     +   startDelay;
-            nextMoveAllowedTime = Time.time + moveCooldown      +   startDelay;
-            nextMoveNoCoinsTime = Time.time + timeWithoutCoins  +   startDelay;
-            
+            if (movementController == null) Debug.LogError("EnemyAI: Missing IMovementController.", this);
+            if (laneMovement == null) Debug.LogError("EnemyAI: Missing ILaneMover (self).", this);
+        }
+
+        private ILaneMover ResolvePlayerLane()
+        {
+            return playerLaneMoverProvider as ILaneMover
+                ?? (playerLaneMoverProvider != null ? playerLaneMoverProvider.GetComponent<ILaneMover>() : null)
+                ?? GetComponent<EnemyController>()?.player;
         }
 
         void OnEnable()
         {
-            nearSensor.OnTriggerHit += OnTriggetHit;
-            GameEvents.GameOver += OnGameOver;
+            committing = false;
+            hunting = true;
+            hazardTarget = null;
+            hazardResponse = HazardResponse.Undecided;
+            nextMoveAllowedTime = Time.time + moveCooldown + startDelay;
+            nextThinkTime = Time.time + thinkInterval + startDelay;
+
+            if (playerLane == null) playerLane = ResolvePlayerLane();
+            if (playerLane == null && !warnedNoPlayer)
+            {
+                warnedNoPlayer = true;
+                Debug.LogWarning("EnemyAI: no player ILaneMover found — the Hunter won't chase. " +
+                                 "Wire 'playerLaneMoverProvider' or ensure EnemyController.player is set.", this);
+            }
 
             Arrows.SetActive(false);
 
-            if (gameSpeedController.CurrentSpeed < gameSpeedController.MaxSpeed * changeNearSensorPorcentaje)
-            {
-                //Debug.Log("Near");
-                nearSensor.gameObject.SetActive(true);
-                farSensor.gameObject.SetActive(false);
-                midSensor.gameObject.SetActive(false);
-
-                nearSensor.OnTriggerHit += OnTriggetHit;
-            }
-            else if (gameSpeedController.CurrentSpeed > gameSpeedController.MaxSpeed * changeFarSensorPorcentaje)
-            {
-                //Debug.Log("farSensor");
-                farSensor.gameObject.SetActive(true);
-                nearSensor.gameObject.SetActive(false);
-                midSensor.gameObject.SetActive(false);
-
-                farSensor.OnTriggerHit += OnTriggetHit;
-            }
-            else
-            {
-                //Debug.Log("midSensor");
-                midSensor.gameObject.SetActive(true);
-                farSensor.gameObject.SetActive(false);
-                nearSensor.gameObject.SetActive(false);
-                
-                midSensor.OnTriggerHit += OnTriggetHit;
-
-            }
+            GameEvents.GameOver += OnGameOver;
+            if (crashSource != null) crashSource.OnCrashed += OnCrashed;
         }
 
         void OnDisable()
         {
-            if (nearSensor != null) nearSensor.OnTriggerHit -= OnTriggetHit;
-            if (farSensor != null) farSensor.OnTriggerHit -= OnTriggetHit;
+            if (crashSource != null) crashSource.OnCrashed -= OnCrashed;
             GameEvents.GameOver -= OnGameOver;
+            StandDown();
+        }
+
+        /// <summary>The body crashed — stand down for the death sequence. Observer, not commanded (DIP).</summary>
+        private void OnCrashed() => StandDown();
+
+        /// <summary>Stop hunting now: no thinking, no in-flight telegraph, no leftover arrow.</summary>
+        private void StandDown()
+        {
+            hunting = false;
+            committing = false;
+            hazardTarget = null;
+            hazardResponse = HazardResponse.Undecided;
+            StopAllCoroutines();
+            if (Arrows != null) Arrows.SetActive(false);
+        }
+
+        void Update()
+        {
+            if (debugRay) DrawHazardRay();
+            if (!hunting) return;
+
+            ScanAndAvoidHazards(); // every frame: detection + precise jump/dodge timing
+
+            if (committing) return;
+            if (Time.time < nextThinkTime) return;
+            nextThinkTime = Time.time + thinkInterval;
+
+            Hunt();
+        }
+
+        /// <summary>Step one lane toward the player. Direction is never random — always toward you.</summary>
+        private void Hunt()
+        {
+            if (Time.time < nextMoveAllowedTime) return;
+            if (playerLane == null || laneMovement == null) return;
+
+            int diff = playerLane.CurrentLane - laneMovement.CurrentLane;
+            if (diff == 0) return; // already on the player's lane — hold and apply pressure
+
+            CommitMove(diff > 0 ? +1 : -1);
+        }
+
+        /// <summary>
+        /// One forward SphereCast feeds the whole hazard loop: decide once per hazard (jump / dodge / eat),
+        /// then release that action on time-to-impact — distance / world speed, so it's speed-proof.
+        /// </summary>
+        private void ScanAndAvoidHazards()
+        {
+            if (!HazardAhead(out RaycastHit hit, out float tti))
+            {
+                hazardTarget = null;
+                hazardResponse = HazardResponse.Undecided;
+                return;
+            }
+
+            if (hit.collider != hazardTarget) // a new hazard — roll the decision a single time
+            {
+                hazardTarget = hit.collider;
+                hazardResponse = DecideHazardResponse();
+            }
+
+            switch (hazardResponse)
+            {
+                case HazardResponse.Jump when tti <= jumpLeadTime:
+                    movementController.Jump(); // self-guards on grounded
+                    nextMoveAllowedTime = Time.time + moveCooldown;
+                    hazardResponse = HazardResponse.Done;
+                    break;
+
+                case HazardResponse.Dodge when tti <= dodgeLeadTime && !committing:
+                {
+                    int dir = DodgeDirection();
+                    if (dir != 0) CommitMove(dir, bypassCooldown: true, skipTelegraph: true); // survival overrides cooldown + juke window
+                    hazardResponse = HazardResponse.Done;
+                    break;
+                }
+            }
+        }
+
+        /// <summary>Decide how to treat a freshly spotted hazard. A failed reaction roll = take the hit (imperfection).</summary>
+        private HazardResponse DecideHazardResponse()
+        {
+            if (UnityEngine.Random.value > reactionChance) return HazardResponse.Eat;
+            return UnityEngine.Random.value <= jumpChance ? HazardResponse.Jump : HazardResponse.Dodge;
+        }
+
+        /// <summary>SphereCast ahead for a hazard and convert its distance to seconds-until-impact at current speed.</summary>
+        private bool HazardAhead(out RaycastHit hit, out float tti)
+        {
+            hit = default;
+            tti = 0f;
+            float speed = gameSpeedController != null ? gameSpeedController.CurrentSpeed : 0f;
+            if (speed <= 0.01f) return false;
+
+            GetHazardRay(out Vector3 origin, out Vector3 dir);
+            if (Physics.SphereCast(origin, hazardScanRadius, dir, out hit, hazardScanDistance, hazardMask, QueryTriggerInteraction.Collide)
+                && hit.collider.CompareTag("Hazard"))
+            {
+                tti = hit.distance / speed;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Single source of truth for the scan ray so the gizmo and the real check never diverge.</summary>
+        private void GetHazardRay(out Vector3 origin, out Vector3 dir)
+        {
+            origin = hazardRayOrigin ? hazardRayOrigin.position : transform.position + Vector3.up * 0.5f;
+            dir = hazardRayOrigin ? hazardRayOrigin.forward : transform.forward;
+        }
+
+        /// <summary>Scene-view debug: green ray when clear, red when a hazard is in range.</summary>
+        private void DrawHazardRay()
+        {
+            GetHazardRay(out Vector3 origin, out Vector3 dir);
+            bool hazardAhead = Physics.SphereCast(origin, hazardScanRadius, dir, out RaycastHit hit, hazardScanDistance, hazardMask, QueryTriggerInteraction.Collide)
+                               && hit.collider.CompareTag("Hazard");
+            Debug.DrawRay(origin, dir * hazardScanDistance, hazardAhead ? Color.red : Color.green);
+        }
+
+        /// <summary>Pick the safer adjacent lane when a hazard is dead ahead, leaning toward the player.</summary>
+        private int DodgeDirection()
+        {
+            int lane = laneMovement.CurrentLane;
+            int lastLane = laneMovement.LaneCount - 1;
+
+            if (lane <= 0) return +1;        // pinned left, only one way out
+            if (lane >= lastLane) return -1; // pinned right, only one way out
+
+            // free in the middle — dodge toward the player if possible, else just step right
+            if (playerLane != null)
+            {
+                int toward = playerLane.CurrentLane - lane;
+                if (toward != 0) return toward > 0 ? +1 : -1;
+            }
+            return +1;
+        }
+
+        private void CommitMove(int dir, bool bypassCooldown = false, bool skipTelegraph = false)
+        {
+            if (committing) return;
+            if (!bypassCooldown && Time.time < nextMoveAllowedTime) return;
+
+            // Clamp against the edges so we never telegraph a move that can't happen.
+            int target = laneMovement.CurrentLane + dir;
+            if (target < 0 || target > laneMovement.LaneCount - 1) return;
+
+            TurnMethod = dir > 0 ? movementController.TurnRight : movementController.TurnLeft;
+            Arrows.transform.localScale = new Vector3(
+                dir > 0 ? 1 : -1,
+                Arrows.transform.localScale.y,
+                Arrows.transform.localScale.z);
+
+            StartCoroutine(TelegraphThenMove(skipTelegraph));
+        }
+
+        /// <summary>Telegraph → commit → cooldown. Direction is frozen the moment the arrow shows: the juke window.</summary>
+        IEnumerator TelegraphThenMove(bool skipTelegraph)
+        {
+            committing = true;
+            float sharpness = SpeedSharpness();
+
+            Arrows.SetActive(true);
+            if (!skipTelegraph) yield return new WaitForSeconds(telegraphTime * sharpness); // hazard dodges can't afford the warning
+
+            TurnMethod?.Invoke();
+            nextMoveAllowedTime = Time.time + moveCooldown * sharpness;
+
+            yield return new WaitForSeconds(0.1f);
+            Arrows.SetActive(false);
+            committing = false;
+        }
+
+        /// <summary>1 at base speed → maxSpeedSharpness at max speed (when enabled): the Hunter tightens up over a run.</summary>
+        private float SpeedSharpness()
+        {
+            if (!sharpenWithSpeed || gameSpeedController == null || gameSpeedController.MaxSpeed <= 0f) return 1f;
+            float ratio = Mathf.Clamp01(gameSpeedController.CurrentSpeed / gameSpeedController.MaxSpeed);
+            return Mathf.Lerp(1f, maxSpeedSharpness, ratio);
         }
 
         private void OnGameOver()
         {
+            StandDown();
             gameObject.SetActive(false);
-        }
-        void Update()
-        {
-            if (Time.time < nextThinkTime) return;
-            nextThinkTime = Time.time + thinkInterval;
-            if (Time.time < nextMoveNoCoinsTime) return;
-            //FindCoins();
-        }
-
-        private void OnTriggetHit(string tag)
-        {
-            switch (tag)
-            {
-                case "Coin": Stay(); break;
-                case "Hazard": Dodge(); break;
-            }
-        }
-        private void FindCoins()
-        {
-            nextMoveNoCoinsTime = Time.time + timeWithoutCoins;
-            Dodge();
-        }
-
-        private void Stay()
-        {
-            nextMoveNoCoinsTime = Time.time + timeWithoutCoins;
-        }
-
-        private void Dodge()
-        {
-            if (laneMovement.CurrentLane == 0)
-                TryMoveRight();
-            else if (laneMovement.CurrentLane == 2)
-                TryMoveLeft();
-            else if (UnityEngine.Random.Range(0, 2) == 0)
-                TryMoveRight();
-            else
-                TryMoveLeft();
-        }
-
-        private void TryMoveLeft()
-        {
-            if (Time.time < nextMoveAllowedTime) return;
-            TurnMethod = movementController.TurnLeft;
-            Arrows.transform.localScale = new Vector3(-1, Arrows.transform.localScale.y, Arrows.transform.localScale.z);           
-            StartCoroutine(WaitForTurned());
-        }
-
-        private void TryMoveRight()
-        {
-            if (Time.time < nextMoveAllowedTime) return;
-            TurnMethod = movementController.TurnRight;
-            Arrows.transform.localScale = new Vector3(1, Arrows.transform.localScale.y, Arrows.transform.localScale.z);
-            StartCoroutine(WaitForTurned());
-        }
-        
-        IEnumerator WaitForTurned()
-        {            
-            Arrows.SetActive(true);
-            yield return new WaitForSeconds(adviceTime);
-            TurnMethod();
-            nextMoveAllowedTime = Time.time + moveCooldown;
-            yield return new WaitForSeconds(0.1f);
-            Arrows.SetActive(false);
         }
     }
 }

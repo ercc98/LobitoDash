@@ -78,6 +78,7 @@ namespace MagicVillageDash.Input
             //swipeInput.Tap -= OnTap;
             touchInput.StartTouch -= OnStartTouch;
             touchInput.EndTouch -= OnEndTouch;
+            movementController?.Defend(false); // don't leave the player braced into the next run
             active = false;
         }
 

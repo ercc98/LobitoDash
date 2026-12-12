@@ -100,7 +100,6 @@ namespace MagicVillageDash.Runner
 
             if (playerLaneMover != null) playerLaneMover.OnLaneChangeAttempt += OnPlayerAttempt;
             if (enemySpawner != null) enemySpawner.OnSpawnedEnemy += OnEnemySpawned;
-            if (enemySpawner != null) enemySpawner.OnStartSpawnEnemy += OnEnemySpawnedAttempt;
             if (tutorialManager != null) tutorialManager.OnTutorialEnded += OnTutorialEnded;
             if (chunkSpawnerConfig != null)
             {
@@ -118,7 +117,6 @@ namespace MagicVillageDash.Runner
             if (chunkSpawnerRunner != null) chunkSpawnerRunner.OnSpawnedChunk -= OnChunkSpawned;
             if (playerLaneMover != null) playerLaneMover.OnLaneChangeAttempt -= OnPlayerAttempt;
             if (enemySpawner != null) enemySpawner.OnSpawnedEnemy -= OnEnemySpawned;
-            if (enemySpawner != null) enemySpawner.OnStartSpawnEnemy -= OnEnemySpawnedAttempt;
 
             if (enemyLaneMover != null) enemyLaneMover.OnLaneChangeAttempt -= OnEnemyAttempt;
 
@@ -201,6 +199,22 @@ namespace MagicVillageDash.Runner
             enemyLaneMover = enemy.SelfLaneMover;
             enemyMovementController = enemy;
             enemyLaneMover.OnLaneChangeAttempt += OnEnemyAttempt;
+
+            // Spawned on top of the player → step the enemy aside instead of shoving the player.
+            if (playerLaneMover != null && enemyLaneMover.CurrentLane == playerLaneMover.CurrentLane)
+                MoveEnemyAside();
+        }
+
+        /// <summary>Slide the freshly spawned enemy one lane off the player's lane (toward open space).</summary>
+        private void MoveEnemyAside()
+        {
+            int lane = enemyLaneMover.CurrentLane;
+            int last = enemyLaneMover.LaneCount - 1;
+
+            if (lane <= 0) enemyMovementController.TurnRight();
+            else if (lane >= last) enemyMovementController.TurnLeft();
+            else if (UnityEngine.Random.Range(0, 2) == 0) enemyMovementController.TurnLeft();
+            else enemyMovementController.TurnRight();
         }
 
         private void OnEnemyDespawned(EnemyController enemy)
@@ -236,12 +250,6 @@ namespace MagicVillageDash.Runner
         #region Reaction Methods
         private void OnEnemyAttempt(int from, int to) => HandleAttempt(enemyLaneMover, playerLaneMover, playerMovementController, from, to);
         private void OnPlayerAttempt(int from, int to) => HandleAttempt(playerLaneMover, enemyLaneMover, enemyMovementController, from, to);
-        private void OnEnemySpawnedAttempt(int to)
-        {
-            if (to != playerLaneMover.CurrentLane) return;
-            if (oneReactionAtATime && reactionRoutine != null) return;
-            DoYield(enemyLaneMover, playerLaneMover, playerMovementController, to, to);
-        }
 
         private void HandleAttempt(ILaneMover mover, ILaneMover other, IMovementController otherController, int from, int to)
         {
@@ -257,14 +265,26 @@ namespace MagicVillageDash.Runner
         {
             if (reactDelay > 0f) yield return new WaitForSeconds(reactDelay);
 
-            switch (behavior)
-            {
-                case LaneBehavior.Block: DoBlock(mover, other, otherController, from, to); break;
-                case LaneBehavior.Yield: DoYield(mover, other, otherController, from, to); break;
-                case LaneBehavior.Swap:  DoSwap(mover, other, otherController, from, to);  break;
-            }
+            // If the one about to be displaced is bracing, it holds its lane and repels the intruder.
+            if (otherController is IDefender defender && defender.IsDefending)
+                DoDefended(mover, other, from);
+            else
+                switch (behavior)
+                {
+                    case LaneBehavior.Block: DoBlock(mover, other, otherController, from, to); break;
+                    case LaneBehavior.Yield: DoYield(mover, other, otherController, from, to); break;
+                    case LaneBehavior.Swap:  DoSwap(mover, other, otherController, from, to);  break;
+                }
 
             reactionRoutine = null;
+        }
+
+        /// <summary>Defender stands its ground; the intruder is shoved back to the lane it came from.</summary>
+        private void DoDefended(ILaneMover mover, ILaneMover other, int from)
+        {
+            mover.SnapToLane(from);                 // intruder repelled, defender untouched
+            cameraShaker?.Shake(1.0f, 1.0f, 0.25f); // clash feedback
+            SpawnHitVfx(mover, other);
         }
 
         private void DoYield(ILaneMover mover, ILaneMover other, IMovementController otherController, int from, int to)

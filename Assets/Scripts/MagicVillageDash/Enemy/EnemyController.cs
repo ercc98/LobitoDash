@@ -13,7 +13,7 @@ using UnityEngine;
 namespace MagicVillageDash.Enemy
 {
     [DisallowMultipleComponent]
-    public class EnemyController : CharacterControllerBase
+    public class EnemyController : CharacterControllerBase, IEnemyCrashSource
     {
         [Header("References")]
         [SerializeField] private MonoBehaviour playerLaneMoverProvider;
@@ -38,7 +38,9 @@ namespace MagicVillageDash.Enemy
 
         /// <summary>Raised when the enemy is death. Factory listens and recycles.</summary>
         public event Action<EnemyController> Ondied;
-        public event Action<int, Vector3> OnReward; 
+        public event Action<int, Vector3> OnReward;
+        /// <summary>Raised on hazard impact, before the death sequence — observers stand down (see <see cref="IEnemyCrashSource"/>).</summary>
+        public event Action OnCrashed;
 
         protected override void Awake()
         {
@@ -119,7 +121,8 @@ namespace MagicVillageDash.Enemy
 
         protected override void OnHazardHitInternal(Vector3 hazardHitPosition)
         {
-            OnReward?.Invoke(coinsOnDeath, transform.position + rewardOffset);            
+            OnCrashed?.Invoke(); // brain observes this and stands down — body doesn't know it exists
+            OnReward?.Invoke(coinsOnDeath, transform.position + rewardOffset);
             StartCoroutine(WaitForDie(0.5f));
         }
 
