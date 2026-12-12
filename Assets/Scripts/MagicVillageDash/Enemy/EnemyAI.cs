@@ -57,8 +57,8 @@ namespace MagicVillageDash.Enemy
         [Tooltip("Launch a JUMP this many seconds before impact. ~half the jump air-time so the apex meets " +
                  "the hazard. With LaneRunner's 8/-30, ~0.27 is a good start.")]
         [Range(0.05f, 0.6f)][SerializeField] private float jumpLeadTime = 0.27f;
-        [Tooltip("Start a DODGE this many seconds before impact. Must cover telegraph + the lane shift, " +
-                 "so keep it well above telegraphTime (~0.6 is safe).")]
+        [Tooltip("Start a DODGE this many seconds before impact. Dodges skip the telegraph, so this only covers the lane shift " +
+                 "(~0.6 is safe).")]
         [Range(0.1f, 1.5f)][SerializeField] private float dodgeLeadTime = 0.6f;
 
         [Header("Hazard look-ahead (SphereCast)")]
@@ -205,7 +205,7 @@ namespace MagicVillageDash.Enemy
                 case HazardResponse.Dodge when tti <= dodgeLeadTime && !committing:
                 {
                     int dir = DodgeDirection();
-                    if (dir != 0) CommitMove(dir, bypassCooldown: true); // survival overrides cooldown
+                    if (dir != 0) CommitMove(dir, bypassCooldown: true, skipTelegraph: true); // survival overrides cooldown + juke window
                     hazardResponse = HazardResponse.Done;
                     break;
                 }
@@ -271,7 +271,7 @@ namespace MagicVillageDash.Enemy
             return +1;
         }
 
-        private void CommitMove(int dir, bool bypassCooldown = false)
+        private void CommitMove(int dir, bool bypassCooldown = false, bool skipTelegraph = false)
         {
             if (committing) return;
             if (!bypassCooldown && Time.time < nextMoveAllowedTime) return;
@@ -286,17 +286,17 @@ namespace MagicVillageDash.Enemy
                 Arrows.transform.localScale.y,
                 Arrows.transform.localScale.z);
 
-            StartCoroutine(TelegraphThenMove());
+            StartCoroutine(TelegraphThenMove(skipTelegraph));
         }
 
         /// <summary>Telegraph → commit → cooldown. Direction is frozen the moment the arrow shows: the juke window.</summary>
-        IEnumerator TelegraphThenMove()
+        IEnumerator TelegraphThenMove(bool skipTelegraph)
         {
             committing = true;
             float sharpness = SpeedSharpness();
 
             Arrows.SetActive(true);
-            yield return new WaitForSeconds(telegraphTime * sharpness);
+            if (!skipTelegraph) yield return new WaitForSeconds(telegraphTime * sharpness); // hazard dodges can't afford the warning
 
             TurnMethod?.Invoke();
             nextMoveAllowedTime = Time.time + moveCooldown * sharpness;
