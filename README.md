@@ -1,104 +1,123 @@
-# Magic Village Dash
+# Lobito Dash
 
-Magic Village Dash is a stylized three-lane endless runner built with Unity. Guide your character through a colorful village, dodge hazards, collect coins, and push for new personal bests while the environment streams endlessly toward the camera.
+Lobito Dash is a stylized three-lane endless runner for mobile, built with Unity 6. Guide a wolf through a village and wild biomes that stream endlessly toward the camera, dodge hazards, hold off a rival hunter, collect coins, and bring structures home to your den.
 
-This repository contains the Unity project and supporting assets required to open, run, and extend the game in the Unity Editor.
+> The project started as **Magic Village Dash**. That name lives on in the code (`MagicVillageDash` namespace, assembly and editor menu).
 
 ## Project Highlights
 
-- **Responsive lane running** – `LaneRunner` combines CharacterController movement with lane snapping, jump, and slide actions for responsive touch-based play.
-- **Procedural world streaming** – The world system continuously spawns and recycles chunks while advancing them using a shared `GameSpeedController` so gameplay feels seamless.
-- **Collectible economy** – Coin prefabs spawn on rails, snap to the runner, and update the run score via the `CoinCounter` and `RunScoreSystem` components.
-- **Persistent best runs** – `RunScoreSystem` saves high scores, farthest distance, and best coin haul using the shared `SaveService` utility so players can chase long-term goals.
-- **Collections & achievements** – Relic pickups and achievement unlocks discover entries in a shared `CollectionCatalog`; ownership persists via `GameDataService`.
-- **Den meta-progression** – A cozy `DenScene` where earned structures are placed into a forest clearing. Earn it in a race → place it in the den; placements persist between sessions. *(In progress.)*
-- **Modular audio** – `AudioManager` provides category-aware playback helpers built on the reusable Foundation audio toolkit.
+- **Responsive lane running** – `LaneRunner` combines CharacterController movement with lane snapping and jumping, driven by swipes.
+- **The Hunter** – `EnemyAI` chases the player's lane with telegraphed moves. Hold the screen to brace and repel it.
+- **Procedural world streaming** – `ChunkSpawner` recycles chunks while a shared `GameSpeedController` sets the pace and `BiomeDirector` handles biome transitions.
+- **Collectible economy** – Coins spawn on automatic rails or on predefined `CoinSegment` lines, and feed `CoinCounter` and `RunScoreSystem`.
+- **Collections & achievements** – Achievement unlocks and relic pickups discover entries in a shared `CollectionCatalog`, shown in the collection gallery.
+- **Den meta-progression** – Structures earned in a run are placed in a forest clearing (`DenScene`) and persist between sessions.
+- **Persistence** – `GameDataService` saves records, settings, achievements, collection and den to `playerdata.json`.
+- **Localization** – English, Spanish, Portuguese, French and German.
 
 ## Repository Structure
 
 ```
 Assets/
-  Animations/          Animation clips, controllers, and timelines.
-  Images/, Models/,    Art assets for environments, props, and UI.
-  Prefabs/             Player, world chunks, collectibles, and UI prefabs.
-  Scenes/              `IntroScene` (title), `RunnerScene` (core gameplay), `DenScene` (meta-progression den).
+  Animations/, Images/, Models/,   Art, audio and effects.
+  Sounds/, VFX/, Shaders/
+  Data/                Saved ScriptableObjects and chunk spawn configs.
+  Localization/        Locales and string tables.
+  Prefabs/             Chunks, collectibles, rewards, UI and service prefabs.
+  Scenes/              See "Scenes" below.
   Scripts/
-    MagicVillageDash/  Game-specific scripts (runner motor, world, collections, den, UI, etc.),
-                       organized by module under the MagicVillageDash namespace.
+    MagicVillageDash/  Game-specific scripts, organized by module.
+  Settings/            Biomes, achievements, collection, tutorial, input and URP assets.
+  Tests/EditMode/      Edit mode tests.
+docs/                  Privacy policy, published with GitHub Pages from `main`.
 Packages/              Unity package manifest and lock file.
 ProjectSettings/       Project-wide Unity configuration.
 ```
 
-> Shared, reusable systems (EventBus, `SaveService`, audio toolkit, swipe input, scene loader,
-> pause/tutorial bases, pooling/factories) live in the **`com.erccdev.foundation`** package, pulled in
-> via UPM git URL — there is no longer an `Assets/Scripts/ErccDev/` folder. Game scripts subclass and
-> wire those Foundation bases.
+Shared, reusable systems (EventBus, `SaveService`, audio toolkit, swipe input, scene loader, pause/tutorial bases, pooling/factories) live in the [`com.erccdev.foundation`](https://github.com/ercc98/Foundation) package, pulled in via its git URL. Game scripts subclass and wire those bases.
+
+### Scenes
+
+| Scene | Purpose |
+| ----- | ------- |
+| `IntroScene` | Splash screen; first scene in the build |
+| `MainMenuScene` | Hub that leads to the run, the den and the collection |
+| `RunnerScene` | Core gameplay |
+| `DenScene` | Place earned structures |
+| `CollectionScene` | Gallery of achievements and rewards |
 
 ## Requirements
 
-- **Unity Editor**: 6000.2.6f2 (Unity 6) or newer.
-- **Unity Input System** package enabled (already referenced in `Packages/manifest.json`).
-- Tested with URP for rendering (configured via the Universal RP package).
+- **Unity 6000.3.28f1** (see `ProjectSettings/ProjectVersion.txt`), with Android or iOS Build Support to build for a device.
+- **Git** available on the PATH, so Unity can fetch the Foundation package.
+- **Third-party assets that are not in this repository.** They are gitignored because of their licenses or size:
+
+| Asset | Location | Without it |
+| ----- | -------- | ---------- |
+| Feel (More Mountains) | `Assets/Feel/` | Scripts don't compile |
+| Easy Transition (PixeLadder) | `Assets/IgnoreFolder/Easy Transition/` | Scripts don't compile |
+| Google Mobile Ads Unity plugin | `Assets/GoogleMobileAds/` | Scripts don't compile |
+| Art, VFX and sound packs | `Assets/IgnoreFolder/` | Missing models, effects and sounds |
+| Firebase `google-services.json` | `Assets/Settings/FirebaseFiles/` | Analytics is not configured |
 
 ## Getting Started
 
-1. **Clone the repository**
+1. **Clone the repository.** The default branch is `develop`.
    ```bash
-   git clone https://github.com/<your-org>/MagicVillageDash.git
+   git clone https://github.com/ercc98/LobitoDash.git
    ```
-2. **Open in Unity Hub**
-   - Add the cloned folder and select the Unity 6000.2.6f2 editor (or newer 6.x release).
-   - The exact editor version is stored in `ProjectSettings/ProjectVersion.txt` if you need to install it first.
-3. **Install dependencies**
-   - Unity will resolve packages listed in `Packages/manifest.json` automatically, including the `com.erccdev.foundation` package (pulled from its git URL). No manual imports are required for that shared tooling.
-4. **Open a scene**
-   - Start with `Assets/Scenes/IntroScene.unity` for the full title-to-run flow, or jump directly into `RunnerScene.unity` for immediate gameplay iteration.
-5. **Enter Play Mode** and test the game.
-
-> **Note:** The project uses the new Unity Input System. If you see binding errors on first open, let Unity reimport packages, then reopen the scenes.
+2. **Add the third-party assets** listed above, keeping their `.meta` files so references stay linked.
+3. **Open the folder in Unity Hub** with the editor version above. Unity resolves the packages in `Packages/manifest.json`.
+4. **Open a scene**: `IntroScene` for the full flow, or `RunnerScene` to iterate on gameplay.
+5. **Enter Play Mode.**
 
 ## Controls
 
-The project uses the Unity Input System together with the reusable `ISwipeInput` abstraction from the Foundation package.
+Input goes through Foundation's `SwipeInputSystem`, wired to the player by `RunnerSwipeController`. In the editor, use the mouse as the finger.
 
-| Action | Keyboard / Gamepad (in editor) | Touch / Mouse |
-| ------ | ------------------------------ | ------------- |
-| Move left/right | Arrow keys / A-D / gamepad d-pad or stick | Swipe left/right |
-| Jump | Space / South button | Swipe up or tap (if `tapTriggersJump` enabled) |
-| Slide | Left Ctrl / East button | Swipe down |
-
-> **Tip:** Assign a Foundation swipe-input source to the `RunnerSwipeController` component to translate input events into runner commands.
+| Action | Gesture |
+| ------ | ------- |
+| Change lane | Swipe left / right |
+| Jump | Swipe up |
+| Crouch | Swipe down |
+| Defend | Touch and hold; the shield rises after a short charge |
+| Den camera | Drag to pan, pinch to zoom (mouse wheel in the editor) |
 
 ## Gameplay Loop
 
-1. Player spawns centered on the lane grid.
-2. `WorldMover` components translate environment chunks toward the camera while spawn controllers recycle new chunks ahead.
-3. Coins collected update the HUD and contribute to the score; distance traveled adds points over time.
-4. Colliding with `ObstacleHazard` prefabs ends the run; `RunScoreSystem.CommitIfBest()` persists new records.
-5. UI menus (`SimpleGameMenus`) transition between intro, gameplay, and game-over states.
+1. The player starts centered on the lane grid. The first run plays the tutorial.
+2. Chunks move toward the camera and are recycled ahead as the speed increases.
+3. Coins and distance add to the score. The Hunter fights for the player's lane.
+4. Hitting an `ObstacleHazard` ends the run, and `RunScoreSystem.CommitIfBest()` saves new records.
+5. Earned structures wait in the den tray, ready to be placed.
 
 ## Building a Player
 
-1. Open `RunnerScene` and ensure the `IntroScene` is listed first in **File → Build Settings**.
-2. Confirm your target platform (PC, Mac, Linux, Android, or iOS) and click **Switch Platform** if needed.
-3. Press **Build** or **Build And Run**, then choose an output folder.
+1. In **File → Build Profiles**, select Android or iOS and switch to it.
+2. Check that `IntroScene` is the first enabled scene.
+3. Press **Build** or **Build And Run**.
+
+## Tests
+
+Run the edit mode tests from **Window → General → Test Runner**. They cover loading legacy saves, the saved data assets, and tutorial pausing.
 
 ## Extending the Project
 
-- **Add new obstacles**: Create prefabs under `Assets/Prefabs/Obstacles`, implement the `ObstacleHazard` interface, and register them with the `ObstacleFactory` for runtime spawning.
-- **Customize scoring**: Tweak `pointsPerMeter` and `pointsPerCoin` on `RunScoreSystem` or add new score sources via its public API.
-- **Audio & VFX**: Use the audio manager helpers (`Play`, `PlayLoop`, `StopLoop`) to trigger sounds from gameplay scripts, and extend URP materials for additional polish.
+- **Obstacles**: add a trigger collider and the `ObstacleHazard` component to a prefab, then spawn it through an `ObstacleFactory`.
+- **Biomes**: create a `BiomeDefinition` (**Create → MagicVillageDash → Biomes**) and wire its chunk factories and transitions.
+- **Rewards and achievements**: create the entry, condition and achievement assets, and list them in `CollectionCatalog` and `AchievementCatalog`.
+- **Scoring**: tweak `pointsPerMeter` and `pointsPerCoin` on `RunScoreSystem`.
+- **Saved data**: only append to `GameDataService.BuildObjects()`. Reordering the list or renaming a saved type can lose player data.
 
-## Development Tips
+The **MagicVillageDash** editor menu generates reward icons and sample rewards. **MagicVillageDash → Test → Reset Save Data** clears the saved progress; run it with Play Mode stopped.
 
-- Keep scenes lightweight: use prefab variants for obstacles and environment chunks so changes propagate consistently.
-- When iterating on gameplay tuning, adjust `GameSpeedController` parameters and the runner acceleration curve to balance difficulty.
-- The `SaveService` writes player records to persistent data; clear it between test sessions if you need a clean slate.
+## Branches and Releases
+
+- `develop` is the default branch. Create feature branches from it and open pull requests against it.
+- `main` holds releases only. It is protected, and changes reach it through a pull request from `develop`.
 
 ## Licensing
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for the full text. Art assets and third-party packages remain subject to their respective licenses; verify terms before redistributing them outside this repository.
 
----
-
-Magic Village Dash is a great starting point for building mobile-friendly endless runners with modular systems you can adapt to new themes and mechanics. Have fun experimenting!
+[Privacy policy](https://ercc98.github.io/LobitoDash/privacy.html)

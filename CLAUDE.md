@@ -1,4 +1,7 @@
-# Magic Village Dash
+# Lobito Dash (MagicVillageDash)
+
+> **Lobito Dash** is the product/store name; `MagicVillageDash` is the original project name and still the
+> local folder, namespace, asmdef and editor-menu name. Don't rename those to match.
 
 ## Purpose
 A stylized **three-lane endless runner** for mobile, built in Unity 6. The player guides a character
@@ -6,9 +9,10 @@ A stylized **three-lane endless runner** for mobile, built in Unity 6. The playe
 fighting/avoiding enemies, and chasing best runs. This is also the real-world **consumer/testbed** for
 the `com.erccdev.foundation` package — game systems are built on top of that shared library.
 
-- Repo: `https://github.com/ercc98/MagicVillageDash.git` (MIT licensed)
-- Company / Product: **ErccPlay / MagicVillageDash** · `bundleVersion 0.1.1` (pre-release, `AndroidBundleVersionCode 1`)
-- Unity Editor: **6000.2.6f2** (Unity 6) or newer · URP rendering
+- Repo: `https://github.com/ercc98/LobitoDash` (public, MIT licensed; renamed from `MagicVillageDash`)
+- Company / Product: **ErccDev / Lobito Dash** · Android id `com.erccdev.lobitodash` · `bundleVersion 0.1.1`
+  (pre-release, `AndroidBundleVersionCode 2`)
+- Unity Editor: **6000.3.28f1** (Unity 6.3) · URP 17.3 rendering
 - Sole author: Ernesto Refugio Cabrera Cerón
 
 ## Relationship to ErccDev Foundation
@@ -28,39 +32,53 @@ When a game feature needs a generic capability, prefer adding it to Foundation a
 There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now comes from the package.
 
 ## Key dependencies
-- `com.unity.addressables` 2.8.0
+- `com.unity.addressables` 2.10.3
 - `com.unity.cinemachine` 3.1.6 (3.1.5 silently drops Foundation's Cameras module)
-- `com.unity.inputsystem` 1.18.0 (new Input System; `ISwipeInput` abstraction from Foundation)
-- `com.unity.localization` 1.5.9
-- **Firebase** (analytics) and **Google AdMob** (interstitial ads)
+- `com.unity.inputsystem` 1.20.1 (new Input System; `ISwipeInput` abstraction from Foundation)
+- `com.unity.localization` 1.5.9 — locales: en, es, pt, fr, de
+- `com.unity.pipeline` 1.1.0 (drives a running Editor from the command line) · `com.unity.test-framework` 1.6.0
+- **Firebase** Analytics 13.6.0 and **Google AdMob** (interstitial ads)
+- `MagicVillageDash.asmdef` also references **Easy Transition** (`PixeLadder.EasyTransition`, in `Assets/IgnoreFolder/`)
+  and **Feel** (`MoreMountains.Tools`, in `Assets/Feel/`). Both, plus `Assets/GoogleMobileAds/`, are gitignored:
+  without them a fresh clone does **not compile**.
 
 ## Layout
 - `Assets/Scripts/MagicVillageDash/` — all game-specific code, organized by module:
-  - `Runner/` — `LaneRunner` + `ILaneMover` (CharacterController movement, lane snapping, jump/slide/defend).
+  - `Runner/` — `LaneRunner` + `ILaneMover` (CharacterController movement, lane snapping, jump/slide).
   - `Character/` — `CharacterControllerBase`, `IMovementController`, `ShadowMover`, and
-    `CharacterAnimator/` (`CharacterAnimatorController` with `IMovement/IDeath/IExpression` animator interfaces).
+    `CharacterAnimator/` (`CharacterAnimatorController` with `IMovement/IDeath/IExpression/IStunned` animator
+    interfaces, `CharacterSoundEventController` for animation-event sounds). `IDefender` = holding the touch for
+    `defendChargeTime` braces the character; `RunController` then repels a lane intruder instead of swapping lanes.
+    `Interaction/WolfTapReaction` plays tap reactions and idle expressions in menus and the den.
   - `Player/` — `PlayerController`.
   - `World/` — procedural streaming: `ChunkSpawner`, `ChunkFactory`, `ChunkRoot`, `WorldMover`,
     shared `GameSpeedController`, plus `Biomes/` (`BiomeDirector`, `BiomeDefinition`,
-    `BiomeTransitionOption`, `ChunkFactoryInstaller`) and `WorldReward3D`.
+    `BiomeTransitionOption`, `ChunkFactoryInstaller`, and `BiomeAmbienceController` + `BiomeAmbience`, which play
+    the particles of the biome the player is in) and `WorldReward3D`. `ChunkSpawnConfig` SOs switch between the
+    normal and tutorial setups; `DeathDrift` lets a dead object coast away with the world.
   - `Enemy/` — `EnemyAI` (the "Hunter": chases the player's lane with telegraphed moves; one forward
     SphereCast handles all hazard look-ahead → jump/dodge/eat), `EnemyController` (+`IEnemyCrashSource`),
     `EnemySpawnManager`, `EnemyFactory`, `EnemyDeathReward`, spawn-permission gating (`IEnemySpawnPermission`).
   - `Collectibles/` — `CoinFactory`, `CoinRailGenerator/Filler`, `CoinCollectible`, collected-coin variants.
+    `CoinSegment` marks predefined coin lines on a chunk; chunks without one get the automatic full-length rail.
   - `Obstacles/` — `ObstacleHazard`, `ObstacleFactory`, rail generators, `IHazardReceiver`.
   - `Score/` — `CoinCounter`, `DistanceTracker`, `RunScoreSystem` (persists high score/distance/coins
-    via Foundation's `SaveService`).
-  - `Gameplay/` — `RunController`, `IHazardReceiver`.
+    via `GameDataService`). `BestRecordCelebrator` reacts to its new-best events (VFX, sound, optional toasts).
+  - `Gameplay/` — `RunController` (run flow + player/enemy lane-clash reactions), `IHazardReceiver`, `GameEvents`.
   - `Input/` — `RunnerSwipeController` + `IRunnerInputController` (glue to Foundation swipe input).
-  - `Audio/` — `AudioManager` + `IAudioManager`, `SoundIds`.
-  - `Camera/` — `CameraShaker`.
-  - `UI/` — HUD texts (`Coin/Distance/Score`), `SimpleGameMenus`, `PauseMenuUI`, `SettingsMenuUI`, `CoinComboUI`.
-    `UI/Gallery/` — the rewards/achievements gallery (`RewardsGalleryScene`): `RewardsGalleryController`
+  - `Audio/` — `AudioManager` + `IAudioManager`, `SoundIds`, `SceneAudioStarter` (music/ambience for scenes with no run).
+  - `Camera/` — `CameraShaker`, `SpeedCameraFov` (FOV widens with run speed).
+  - `VFX/` — `SpeedEmissionBySpeed` (particle emission ramps with run speed).
+  - `Loader/` — `TransitionSceneLoader` (Foundation's `SceneLoader` + Easy Transition; falls back to a plain load).
+    Always navigate through `SceneLoader.Instance.LoadSceneAsync`.
+  - `UI/` — HUD texts (`Coin/Distance/Score`), `SimpleGameMenus`, `PauseMenuUI`, `SettingsMenuUI`, `CoinComboUI`,
+    `MainMenu`, `DenEntryButton` (game-over → den, badged when structures are unplaced), `DenSceneNav`.
+    `UI/Gallery/` — the rewards/achievements gallery (shipped as `CollectionScene`): `RewardsGalleryController`
     fills a scrollable grid from `AchievementCatalog` + `CollectionCatalog`, asking the live
     `IAchievementService`/`ICollectionService` for owned-vs-locked state (achievements also show 0..1
     progress); `GalleryItemView` is the reused card; `GallerySceneNav` routes in/out. Read-only.
-    Build/regenerate the scene from **MagicVillageDash ▸ Build Rewards Gallery Scene**
-    (`Editor/RewardsGallerySceneBuilder`); the design matches the cozy Wolfland style (parchment cards,
+    **MagicVillageDash ▸ Build Rewards Gallery Scene** (`Editor/RewardsGallerySceneBuilder`) generates a separate
+    `RewardsGalleryScene.unity`, which is not in the build — it does not update `CollectionScene`; the design matches the cozy Wolfland style (parchment cards,
     Fredoka/CherryBombOne fonts, gold earned-frames). **MagicVillageDash ▸ Create Sample Rewards &
     Achievements** (`Editor/SampleRewardsBuilder`) authors new achievement→reward pairs whose 3D payoff
     is an IgnoreFolder prop, wiring them into both catalogs and the RunnerScene `AchievementManager`.
@@ -75,7 +93,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `Tutorial/` — swipe-driven `TutorialManager`, `TutorialOverlayUI`, `TutorialTriggerStep`, context builders.
   - `Pause/` — `PauseApplier`, `PauseServiceBehaviour`.
   - `Settings/` — `GraphicsQualityManager`, `SettingsApplier` + `ISettingsApplier`.
-  - `Data/` — `GameDataService`, `RunStatsData`, `AchievementData`, `DenPlacementData` (slot↔entry
+  - `Data/` — `GameDataService`, `PlayerProfileData`, `SettingsData`, `RunStatsData`, `AchievementData`, `DenPlacementData` (slot↔entry
     placements for the den; ownership lives in the collection, this only records *where* each owned
     structure is built so the den rebuilds identically next session).
   - `Achievements/` — `AchievementManager` (on Foundation's `AchievementManagerBase`), `AchievementContextBuilder`,
@@ -86,21 +104,31 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     `CollectionCatalog` (shared list of every entry); relics (`Collectibles/RelicCollectible`,
     `RelicFactory`, `RelicRailFiller`) and achievements feed discoveries. Discovering an entry makes it
     *owned* (recorded in `CollectionProgressData`); the den reads ownership from here.
+  - `Den/Camera/` — `DenCameraController` (drag to pan, pinch to zoom).
   - `Den/Placement/` — the den's "earn it → place it" loop: `DenPlacementController` (builds the tray as
     owned − placed, runs the tap-item → tap-slot place flow, rebuilds saved placements on load), `DenSlot`
     (a buildable spot tagged `DenSlot`, with a tappable arrow indicator and stable `SlotId`),
-    `DenTrayCarouselUI` + `DenTrayItemView` (swipeable bottom tray of unplaced structures). Reward-agnostic
+    `DenTrayCarouselUI` + `DenTrayItemView` (swipeable bottom tray of unplaced structures),
+    `DenInventory` (the single "tray = owned − placed" query, shared with `DenEntryButton`). Reward-agnostic
     and read-only against the collection; placement persists via `DenPlacementData`.
   - `Notifications/` — `NotificationManager` + `NotificationToastView` (game toasts on Foundation's
     `NotificationManagerBase`/`NotificationViewBase`), `NotificationTester` (dev-only harness). Achievement/Collection
     toasts come via Foundation's source bridges. Tintable toast art lives in `Assets/Images/Notifications/`.
-  - `AdMobScripts/` — `Interstitial`. `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
-- `Assets/Scenes/` — `IntroScene` (title) → `RunnerScene` (core gameplay) → `DenScene` (meta-progression
-  den, see below). All three are in the build settings; `SampleScene` is disabled. Den ↔ Runner navigation
-  was wired on the `ConnectDenWithRunnerScenes` branch (commit `9df1cb1`).
+  - `AdMobScripts/` — `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
+    Google's test id, the production id is a scene override). `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
+- `Assets/Tests/EditMode/` — `FoundationMigrationTests` (legacy save loading, data assets keep their types, tutorial
+  pausing). Run them from the Test Runner.
+- `Assets/Scenes/` — enabled in the build: `IntroScene` (splash) → `MainMenuScene` (hub) → `RunnerScene` (gameplay),
+  `DenScene` (meta-progression den, see below) and `CollectionScene` (gallery). `SampleScene` is listed but disabled;
+  `DenScene_backup` is not in the build.
+- `Assets/Settings/` — tuning SOs (`Biome/`, `Achievements/`, `Collection/`, `Rewards/`, `Tutorial/`, `InputSystem/`).
+  `Assets/Data/` — the saved SOs and chunk spawn configs.
+- `docs/privacy.html` — the store privacy policy, served by GitHub Pages from **`main:/docs`**: edits only go live
+  with a release. Keep it in step with the SDKs in use.
 - `Assets/IgnoreFolder/` — gitignored; holds **licensed third-party asset packs** not in the repo
-  (wolf pack, low-poly environment, ambient effects, UI sound packs). The project won't fully open
-  without these placed manually (see commit `a35daf4`).
+  (wolf pack, low-poly environment, ambient effects, Easy Transition, UI sound packs). The project won't fully open
+  without these placed manually (see commit `a35daf4`). `Assets/Feel/`, `Assets/GoogleMobileAds/` and the
+  `google-services` files are gitignored too.
 
 ## Conventions (match these when adding code)
 - **Interface-driven, SOLID with personality** — mirror the Foundation style: `IThing` interface +
@@ -118,25 +146,25 @@ Never reorder that list (append only). Renaming a saved SO, its class or its nam
 in Foundation 2.x, so a rename needs a conversion step or the player's data is silently lost.
 
 ## Gameplay loop
-1. Player spawns centered on the lane grid (`IntroScene` → `RunnerScene`).
+1. Player spawns centered on the lane grid (`IntroScene` → `MainMenuScene` → `RunnerScene`).
 2. `WorldMover`/`GameSpeedController` advance chunks toward the camera; `ChunkSpawner` recycles new
    chunks ahead, `BiomeDirector` controls biome (e.g. forest/town) transitions.
 3. Coins and enemy/world rewards update the HUD and feed `RunScoreSystem`; distance adds points over time.
-4. Hitting an `ObstacleHazard` (or enemy) ends the run; `RunScoreSystem` commits new records via `SaveService`.
-5. `SimpleGameMenus` / `PauseMenuUI` drive intro ↔ gameplay ↔ game-over ↔ pause states.
+4. Hitting an `ObstacleHazard` ends the run; `RunScoreSystem` commits new records via `GameDataService`.
+   Lane clashes with the enemy swap/repel lanes rather than ending it.
+5. `SimpleGameMenus` / `PauseMenuUI` drive start ↔ gameplay ↔ game-over ↔ pause states.
 
 ## Working in this repo
 - ⚠️ The `unity-mcp` MCP server no longer works — do not rely on it for driving the Unity editor.
-- Current dev happens on feature branches (`ChangingVisuals`, `BiomeImplementation`, `enemyBehavoir`,
-  `Localization`, `MakingTutorial`, `mobilePolish`, `DenSystem`, `game-comfort-fixes`, …); `main` is the
-  integration branch. The den/collection/achievement/notification systems are all merged to `main`;
-  active polish lives on `game-comfort-fixes`.
+- **Branches:** `develop` is the default and integration branch. Branch features from `develop` and open the PR
+  against `develop`. `main` is for releases only: it receives a PR from `develop` when a version ships. A GitHub
+  ruleset (`Protect main`) requires a PR and blocks force pushes and deletion.
 - ⚠️ **Security:** history contains a branch named `GoogleAPIKeyLeaked` — a Google API key was likely
   committed at some point. If still live, rotate/revoke it and scrub it from history; never commit keys.
 - When adding gameplay tuning knobs, expose them on the relevant controller (`GameSpeedController`,
   `RunScoreSystem`) rather than hardcoding.
 
-## Den System (Built — merged to `main`)
+## Den System (Built)
 A cozy meta-progression layer on top of the runner loop. The MVP loop (earn → place) is functional;
 remaining work is content (more structures/slots) and the post-MVP ideas below.
 
@@ -145,7 +173,7 @@ Fixed view of a forest clearing ("Wolfland") that grows as the player earns rewa
 Race → earn a structure drop → place it in the den. No shop or currency conversion — the reward IS
 the structure.
 
-### How it's wired (built, merged to `main`)
+### How it's wired
 The MVP plan's separate "DenResourceData inventory" was folded into the **collection** instead — there's
 one source of ownership, not two:
 - **Ownership = discovery.** Picking up a relic or unlocking an achievement discovers a `ModelCollectionEntry`
@@ -158,9 +186,9 @@ one source of ownership, not two:
   and saves), and rebuilds saved placements on load. `DenTrayCarouselUI`/`DenTrayItemView` are the tray;
   `DenSlot` (tag `DenSlot`) marks each buildable spot.
 - Tapping a built structure with nothing armed tears it down and returns it to the tray (the placement is
-  cleared and re-saved) — `DenPlacementController.TryPickUpAtPointer` (added on `game-comfort-fixes`).
+  cleared and re-saved) — `DenPlacementController.TryPickUpAtPointer`.
 - Persistence rides `GameDataService`'s SO save list (`collectionProgress` + `denPlacement` wired on the
-  `GameDataService` prefab). Structures so far: Campfire, Swing, Tent, Well, OutlookPost.
+  `GameDataService` prefab). `CollectionCatalog` is the source of truth for the structures that exist so far.
 
 ### Post-MVP Ideas
 - Visiting wolves that react to built structures and leave rewards
