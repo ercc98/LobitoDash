@@ -21,3 +21,4 @@ MonoBehaviour:
   maxDragPixelsX: 200
   minDragPixelsY: 10
   maxDragPixelsY: 200
+  ignorePressOverUI: 1

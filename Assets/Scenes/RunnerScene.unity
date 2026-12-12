@@ -18765,6 +18765,7 @@ MonoBehaviour:
   uiProvider: {fileID: 12038407}
   autoStart: 0
   stepsWaitForNextStep: 1
+  cloneConditions: 1
   tutorialMover: {fileID: 816155849237179288}
   disableOnEnd: 1
   endDisableDelay: 6
