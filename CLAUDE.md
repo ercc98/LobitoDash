@@ -22,12 +22,14 @@ Game code depends on the Foundation package via UPM git URL:
 ```
 Foundation provides the reusable base (EventBus, SaveService, audio toolkit, swipe/touch input, scene
 loader, camera shaker, pause, tutorial, pooling/factories). Game scripts subclass/wire those bases.
-Currently on **Foundation 2.0.1**: modules are split into asmdefs (`ErccDev.Foundation`, `.Cameras`, `.Loader`,
-`.Bootstrap`) and `MagicVillageDash.asmdef` references all four. Types Foundation 2.0 dropped now live in the game,
+Currently on **Foundation 2.3.0**: modules are split into asmdefs (`ErccDev.Foundation`, `.Save`, `.Input`, `.Tutorial`,
+`.Cameras`, `.Loader`, `.Bootstrap`) and `MagicVillageDash.asmdef` references all seven. Types Foundation 2.0 dropped now live in the game,
 **keeping their old script GUIDs** so assets/scenes stay linked: `Data/SettingsData` and `Data/PlayerProfileData`
 (GUIDs `24a43b12…` / `053226bf…`), `Collectibles/ICollectible`, `Gameplay/GameEvents` (static `GameStarted`/`GameOver`).
 Achievement/tutorial contexts use Foundation's `GameContext`. `TutorialManager` is a `TutorialRunnerBase` in
-trigger-gated mode (pauses `timeScale` only while a step is active).
+trigger-gated mode (pauses `timeScale` only while a step is active) with `cloneConditions` on: the running condition is
+`CurrentCondition`, not the asset. The touch configs in `Assets/Settings/InputSystem/` use `ignorePressOverUI`, so any
+raycast-target graphic blocks gameplay touches that start on it: keep `raycastTarget` off on decorative HUD art.
 When a game feature needs a generic capability, prefer adding it to Foundation and consuming it here.
 There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now comes from the package.
 
@@ -142,7 +144,8 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
 
 ## Save rules
 `GameDataService` persists a **list of ScriptableObjects by index** (`BuildObjects()` order) in `playerdata.json`.
-Never reorder that list (append only). Renaming a saved SO, its class or its namespace changes its save key
+Never reorder that list (append only). Foundation keeps the previous good file as `.bak` and restores it when the main one
+is missing, so delete saves with `SaveService.Delete`, never `File.Delete`. Renaming a saved SO, its class or its namespace changes its save key
 in Foundation 2.x, so a rename needs a conversion step or the player's data is silently lost.
 
 ## Gameplay loop

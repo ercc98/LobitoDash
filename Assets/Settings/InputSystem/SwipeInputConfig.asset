@@ -17,3 +17,4 @@ MonoBehaviour:
   minSwipePixels: 50
   tapMaxPixels: 20
   tapMaxTime: 0.25
+  ignorePressOverUI: 1

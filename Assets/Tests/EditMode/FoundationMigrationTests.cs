@@ -5,6 +5,7 @@ using ErccDev.Foundation.Core.Save;
 using ErccDev.Foundation.Core.Services;
 using ErccDev.Foundation.Core.Tutorial;
 using MagicVillageDash.Data;
+using MagicVillageDash.EditorTools;
 using MagicVillageDash.Tutorial;
 using NUnit.Framework;
 using UnityEditor;
@@ -89,6 +90,23 @@ namespace MagicVillageDash.Tests
 
             Assert.IsTrue(profile2.TutorialCompleted);
             Assert.AreEqual(0.3f, settings2.MusicVolume, 1e-4f);
+        }
+
+        [Test]
+        public void DeleteSaveFile_LeavesNoBackupToRestore()
+        {
+            // Two saves, so the first one becomes the .bak that Foundation restores automatically.
+            var set = NewSaveSet(out var profile, out _);
+            profile.TutorialCompleted = true;
+            SaveService.SaveAllSO(set, FileName);
+            SaveService.SaveAllSO(set, FileName);
+            Assert.IsTrue(File.Exists(Path.Combine(_tempDir, FileName + ".bak")));
+
+            TestDataResetter.DeleteSaveFile();
+
+            Assert.IsEmpty(Directory.GetFiles(_tempDir));
+            SaveService.LoadAllSO(NewSaveSet(out var reloaded, out _), FileName);
+            Assert.IsFalse(reloaded.TutorialCompleted);
         }
 
         [Test]
