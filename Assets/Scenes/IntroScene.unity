@@ -167,6 +167,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1228654018390257762, guid: 7647e1071f9e1474fb7485e58313466b, type: 3}
+      propertyPath: adUnitId
+      value: ca-app-pub-4843674730516574/9960447191
+      objectReference: {fileID: 0}
     - target: {fileID: 7066326110724417309, guid: 7647e1071f9e1474fb7485e58313466b, type: 3}
       propertyPath: m_Name
       value: Interstitial
