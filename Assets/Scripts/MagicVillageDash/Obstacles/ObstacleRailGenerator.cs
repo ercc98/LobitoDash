@@ -84,7 +84,7 @@ namespace MagicVillageDash.Obstacles
             var hazard = FindHazardClosestToLaneX(parent, idx);
             if (hazard == null) return;
 
-            RecycleHazard(hazard);
+            if (hazard.Source) hazard.Source.Recycle(hazard);
             blocked.Remove(idx);
         }
 
@@ -118,20 +118,6 @@ namespace MagicVillageDash.Obstacles
             }
 
             return best;
-        }
-
-        void RecycleHazard(ObstacleHazard hazard)
-        {
-            if (obstacleFactories == null) return;
-
-            foreach (var obstacleFactory in obstacleFactories)
-            {
-                if (obstacleFactory)
-                {
-                    obstacleFactory.Recycle(hazard);
-                    break;
-                }
-            }
         }
 
         /// <summary>

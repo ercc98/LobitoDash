@@ -62,6 +62,8 @@ Run them from **Window → General → Test Runner → EditMode**.
 | ------- | ------ |
 | `FoundationMigrationTests` | Legacy saves load, deleting a save leaves no backup, data assets keep their types, the tutorial pauses only during a step |
 | `RunnerHudTests` | Only interactive HUD graphics catch touches |
+| `ContentValidationTests` | No shared achievement conditions or rewards, every structure is obtainable, one lane width, only reachable biomes are installed |
+| `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
 
 There is no CI, so run them before opening a pull request. Touch gestures also need a check on a device.
 
@@ -86,5 +88,6 @@ Bootstrap modules are left out with no warning, and the game stops compiling wit
 2. Move the **Unreleased** notes in `CHANGELOG.md` to the new version.
 3. Check that [privacy.html](privacy.html) matches the SDKs in use.
 4. Check the ad unit id on the `Interstitial` in `IntroScene` and `RunnerScene`. The script default is Google's test id.
-5. Build, and test on a device.
-6. Open a pull request from `develop` to `main`. Merging it also publishes `docs/` on GitHub Pages.
+5. Check that the consent message is published in AdMob → **Privacy & messaging**. Without it no form is shown.
+6. Build, and test on a device.
+7. Open a pull request from `develop` to `main`. Merging it also publishes `docs/` on GitHub Pages.

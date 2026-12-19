@@ -65,7 +65,7 @@ namespace MagicVillageDash.Enemy
         [Tooltip("Where the scan starts and which way it points (its blue/forward axis). " +
                  "Falls back to self position + transform.forward if unset.")]
         [SerializeField] private Transform hazardRayOrigin;
-        [Tooltip("How far ahead to look for hazards.")]
+        [Tooltip("Minimum look-ahead. It grows with world speed so hazards are always seen before the reaction lead times.")]
         [SerializeField] private float hazardScanDistance = 14f;
         [Tooltip("Cast radius — size it to the lane/character width so it catches in-lane hazards " +
                  "without grabbing neighbours.")]
@@ -74,6 +74,8 @@ namespace MagicVillageDash.Enemy
         [SerializeField] private LayerMask hazardMask = ~0;
         [Tooltip("Draw the scan ray in the Scene view (green = clear, red = hazard ahead). Debugging only.")]
         [SerializeField] private bool debugRay;
+
+        private const float ScanMarginSeconds = 0.1f; // spare time to decide before the lead time starts
 
         private enum HazardResponse { Undecided, Jump, Dodge, Eat, Done }
 
@@ -228,7 +230,7 @@ namespace MagicVillageDash.Enemy
             if (speed <= 0.01f) return false;
 
             GetHazardRay(out Vector3 origin, out Vector3 dir);
-            if (Physics.SphereCast(origin, hazardScanRadius, dir, out hit, hazardScanDistance, hazardMask, QueryTriggerInteraction.Collide)
+            if (Physics.SphereCast(origin, hazardScanRadius, dir, out hit, CurrentScanDistance(), hazardMask, QueryTriggerInteraction.Collide)
                 && hit.collider.CompareTag("Hazard"))
             {
                 tti = hit.distance / speed;
@@ -236,6 +238,14 @@ namespace MagicVillageDash.Enemy
             }
             return false;
         }
+
+        /// <summary>Look-ahead needed to see a hazard before <paramref name="leadTime"/> at <paramref name="speed"/>.</summary>
+        public static float ScanDistance(float minDistance, float speed, float leadTime)
+            => Mathf.Max(minDistance, speed * (leadTime + ScanMarginSeconds));
+
+        private float CurrentScanDistance()
+            => ScanDistance(hazardScanDistance, gameSpeedController != null ? gameSpeedController.CurrentSpeed : 0f,
+                Mathf.Max(jumpLeadTime, dodgeLeadTime));
 
         /// <summary>Single source of truth for the scan ray so the gizmo and the real check never diverge.</summary>
         private void GetHazardRay(out Vector3 origin, out Vector3 dir)
@@ -248,9 +258,10 @@ namespace MagicVillageDash.Enemy
         private void DrawHazardRay()
         {
             GetHazardRay(out Vector3 origin, out Vector3 dir);
-            bool hazardAhead = Physics.SphereCast(origin, hazardScanRadius, dir, out RaycastHit hit, hazardScanDistance, hazardMask, QueryTriggerInteraction.Collide)
+            float distance = CurrentScanDistance();
+            bool hazardAhead = Physics.SphereCast(origin, hazardScanRadius, dir, out RaycastHit hit, distance, hazardMask, QueryTriggerInteraction.Collide)
                                && hit.collider.CompareTag("Hazard");
-            Debug.DrawRay(origin, dir * hazardScanDistance, hazardAhead ? Color.red : Color.green);
+            Debug.DrawRay(origin, dir * distance, hazardAhead ? Color.red : Color.green);
         }
 
         /// <summary>Pick the safer adjacent lane when a hazard is dead ahead, leaning toward the player.</summary>

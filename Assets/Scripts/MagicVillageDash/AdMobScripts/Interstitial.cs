@@ -8,7 +8,8 @@ namespace MagicVillageDash.AdMobScripts
     /// Loads and shows AdMob interstitials, gated to once every <see cref="gamesPerAd"/> finished runs.
     /// Counts each <see cref="GameEvents.GameOver"/>; the restart flow calls <see cref="TryShow"/>, which
     /// shows an ad (and resets the counter) only when enough games have passed and an ad is ready. A fresh
-    /// ad is preloaded after each show so the next one is ready in time.
+    /// ad is preloaded after each show so the next one is ready in time. No ad is requested until
+    /// <see cref="IAdConsent"/> allows it.
     /// </summary>
     public class Interstitial : MonoBehaviour
     {
@@ -20,6 +21,8 @@ namespace MagicVillageDash.AdMobScripts
         public static Interstitial Instance { get; private set; }
         private InterstitialAd interstitialAd;
         private int gamesSinceAd;
+        private bool sdkInitialized;
+        private readonly IAdConsent consent = new AdConsent();
 
         void Awake()
         {
@@ -39,7 +42,15 @@ namespace MagicVillageDash.AdMobScripts
 
         public void Start()
         {
-            // Initialize the SDK once, then keep an ad warm.
+            // Consent first: the SDK must not start or request ads before it.
+            consent.Gather(InitializeAds);
+        }
+
+        /// <summary>Initialize the SDK once, then keep an ad warm.</summary>
+        private void InitializeAds()
+        {
+            if (sdkInitialized || !consent.CanRequestAds) return;
+            sdkInitialized = true;
             MobileAds.Initialize((InitializationStatus initStatus) => RequestInterstitial());
         }
 
@@ -69,6 +80,9 @@ namespace MagicVillageDash.AdMobScripts
 
         public void RequestInterstitial()
         {
+            if (!consent.CanRequestAds) return;
+            if (!sdkInitialized) { InitializeAds(); return; }   // consent arrived later, from the settings menu
+
             // Drop any stale ad before loading a fresh one.
             if (interstitialAd != null)
             {

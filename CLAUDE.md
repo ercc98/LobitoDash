@@ -116,9 +116,10 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `Notifications/` — `NotificationManager` + `NotificationToastView` (game toasts on Foundation's
     `NotificationManagerBase`/`NotificationViewBase`; toasts never block raycasts), `NotificationTester` (dev-only harness). Achievement/Collection
     toasts come via Foundation's source bridges. Tintable toast art lives in `Assets/Images/Notifications/`.
-  - `AdMobScripts/` — `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
+  - `AdMobScripts/` — `IAdConsent`/`AdConsent` (UMP consent, gathered before any ad request) and `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
     Google's test id, the production id is a scene override). `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
-- `Assets/Tests/EditMode/` — `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
+- `Assets/Tests/EditMode/` — `ContentValidationTests` (achievement/collection/lane/biome wiring), `RunnerLogicTests`,
+  `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing) and `RunnerHudTests` (only interactive HUD graphics catch touches). Run them from the Test Runner.
 - `Assets/Scenes/` — enabled in the build: `IntroScene` (splash) → `MainMenuScene` (hub) → `RunnerScene` (gameplay),
   `DenScene` (meta-progression den, see below) and `CollectionScene` (gallery). `SampleScene` is listed but disabled;

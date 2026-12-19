@@ -7,14 +7,23 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 
 ### Added
 - EditMode tests for the save reset and for HUD graphics that catch touches.
+- Ad consent (Google UMP) before any ad is requested, and a **Privacy options** button in the main menu settings where
+  the law requires it.
+- EditMode tests that validate content: achievements, obtainable structures, lane widths and biomes.
 - This changelog, an architecture overview and a development guide.
 
 ### Changed
 - Updated ErccDev Foundation from 2.0.1 to 2.3.0. Save, Input and Tutorial are now separate assemblies.
 - Saves keep the previous good file as `playerdata.json.bak`, and it is restored if the main file is missing or unreadable.
 - Each tutorial step runs on a copy of its condition asset.
+- The 500 m achievement has a new id (`run_500_meters`), so players who got it early can earn it properly.
 
 ### Fixed
+- The 500 m achievement unlocked at 100 m. It now needs 500 m and gives the Well, which could not be obtained before.
+- The Hunter sees hazards early enough to dodge them at high speed.
+- Obstacles return to the pool of the factory that spawned them.
+- Relics line up with the lanes, and they reach the current scene's collection after a restart.
+- The test biome is no longer loaded in `RunnerScene`.
 - Touching the den tray no longer pans the camera.
 - Touches on the pause button and the menus no longer reach the player.
 - **Reset Save Data** also deletes the backup, so the old save does not come back.
