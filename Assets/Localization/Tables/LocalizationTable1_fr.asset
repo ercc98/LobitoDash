@@ -90,6 +90,10 @@ MonoBehaviour:
     m_Localized: Accepter
     m_Metadata:
       m_Items: []
+  - m_Id: 132292808524206080
+    m_Localized: "Options de confidentialit\xE9"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

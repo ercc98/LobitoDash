@@ -878,7 +878,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 31d5eed18e66a684d9e12b99ea9d6252, type: 2}
   - {fileID: 11400000, guid: 05646046e6e21884699bed387920693b, type: 2}
   - {fileID: 11400000, guid: d804e1789996abf4eabce837480860df, type: 2}
-  - {fileID: 11400000, guid: 1f253cc1f3e2d30468bdc7f6cca14e7a, type: 2}
   factoriesRoot: {fileID: 2055136344}
 --- !u!1001 &46490227
 PrefabInstance:
@@ -17916,6 +17915,7 @@ Terrain:
   m_AllowAutoConnect: 1
   m_EnableHeightmapRayTracing: 1
   m_EnableTreesAndDetailsRayTracing: 0
+  m_EnableHeightmapLODFrustumCulling: 1
   m_TreeMotionVectorModeOverride: 3
 --- !u!4 &479917267
 Transform:
@@ -18763,9 +18763,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9898c43155a54844dbcbcb01a4eec458, type: 2}
   - {fileID: 11400000, guid: 4cd79e136e1b13b48bfa90e75232ccd9, type: 2}
   uiProvider: {fileID: 12038407}
+  tutorialId: 
   autoStart: 0
   stepsWaitForNextStep: 1
   cloneConditions: 1
+  resumeFromSavedStep: 0
   tutorialMover: {fileID: 816155849237179288}
   disableOnEnd: 1
   endDisableDelay: 6
@@ -36033,7 +36035,7 @@ MonoBehaviour:
   spawnChancePerChunk: 0.15
   minChunksBetween: 2
   laneCount: 3
-  laneWidth: 2.5
+  laneWidth: 2.2
   spawnHeight: 1
 --- !u!4 &953940009
 Transform:
