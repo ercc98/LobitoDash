@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using GoogleMobileAds.Api;
 using MagicVillageDash.Gameplay;
@@ -22,7 +23,7 @@ namespace MagicVillageDash.AdMobScripts
         private InterstitialAd interstitialAd;
         private int gamesSinceAd;
         private bool sdkInitialized;
-        private readonly IAdConsent consent = new AdConsent();
+        private IAdConsent consent = new AdConsent();
 
         void Awake()
         {
@@ -40,6 +41,9 @@ namespace MagicVillageDash.AdMobScripts
             GameEvents.GameOver += OnGameOver;
         }
 
+        /// <summary>Replaces the consent source (tests, another CMP). Call before Start.</summary>
+        public void SetConsent(IAdConsent source) => consent = source ?? consent;
+
         public void Start()
         {
             // Consent first: the SDK must not start or request ads before it.
@@ -51,8 +55,12 @@ namespace MagicVillageDash.AdMobScripts
         {
             if (sdkInitialized || !consent.CanRequestAds) return;
             sdkInitialized = true;
-            MobileAds.Initialize((InitializationStatus initStatus) => RequestInterstitial());
+            InitializeSdk(RequestInterstitial);
         }
+
+        // The two calls that reach Google, kept overridable so tests never do.
+        protected virtual void InitializeSdk(Action onReady) => MobileAds.Initialize((InitializationStatus initStatus) => onReady());
+
 
         /// <summary>Each finished run counts toward the next ad.</summary>
         private void OnGameOver() => gamesSinceAd++;
@@ -83,6 +91,11 @@ namespace MagicVillageDash.AdMobScripts
             if (!consent.CanRequestAds) return;
             if (!sdkInitialized) { InitializeAds(); return; }   // consent arrived later, from the settings menu
 
+            LoadAd();
+        }
+
+        protected virtual void LoadAd()
+        {
             // Drop any stale ad before loading a fresh one.
             if (interstitialAd != null)
             {

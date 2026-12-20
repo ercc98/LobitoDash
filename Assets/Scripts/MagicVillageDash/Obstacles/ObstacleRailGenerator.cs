@@ -81,10 +81,7 @@ namespace MagicVillageDash.Obstacles
             if (HasAnySafeLane(blocked)) return;
 
             int idx = Random.Range(0, blocked.Count);
-            var hazard = FindHazardClosestToLaneX(parent, idx);
-            if (hazard == null) return;
-
-            if (hazard.Source) hazard.Source.Recycle(hazard);
+            ClearLane(parent, idx);
             blocked.Remove(idx);
         }
 
@@ -95,29 +92,17 @@ namespace MagicVillageDash.Obstacles
             return false;
         }
 
-        ObstacleHazard FindHazardClosestToLaneX(Transform parent, int laneIndex)
+        /// <summary>Recycles every obstacle in the lane: there can be one per line.</summary>
+        void ClearLane(Transform parent, int laneIndex)
         {
             float x = LaneX(laneIndex);
 
-            float bestSqr = float.PositiveInfinity;
-            ObstacleHazard best = null;
-
-            foreach (Transform child in parent)
+            for (int i = parent.childCount - 1; i >= 0; i--)   // backwards: recycling re-parents the child
             {
-                var hazard = child.GetComponent<ObstacleHazard>();
-                if (hazard == null) continue;
-
-                float dx = child.position.x - x;
-                float sqr = dx * dx;
-
-                if (sqr < bestSqr)
-                {
-                    bestSqr = sqr;
-                    best = hazard;
-                }
+                var hazard = parent.GetChild(i).GetComponent<ObstacleHazard>();
+                if (hazard && hazard.Source && Mathf.Abs(hazard.transform.position.x - x) < laneWidth * 0.5f)
+                    hazard.Source.Recycle(hazard);
             }
-
-            return best;
         }
 
         /// <summary>

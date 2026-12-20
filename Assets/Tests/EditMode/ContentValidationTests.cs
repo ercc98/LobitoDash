@@ -4,6 +4,7 @@ using ErccDev.Foundation.Core.Achievements;
 using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Achievements;
 using MagicVillageDash.Collectibles;
+using MagicVillageDash.Collections;
 using MagicVillageDash.World.Biomes;
 using NUnit.Framework;
 using UnityEditor;
@@ -52,6 +53,10 @@ namespace MagicVillageDash.Tests
             CollectionAssert.IsEmpty(References<CollectionEntryDefinition>(catalog, "entries")
                 .Select(e => e.entryId).Where(id => !obtainable.Contains(id)));
         }
+
+        [Test]
+        public void RunnerScene_HasAnActiveCollection()
+            => Assert.IsTrue(InRunner<CollectionManager>().Single().gameObject.activeInHierarchy, "Relics do not spawn without it.");
 
         [Test]
         public void RunnerScene_UsesOneLaneWidth()

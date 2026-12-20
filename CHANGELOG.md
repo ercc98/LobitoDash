@@ -10,6 +10,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Ad consent (Google UMP) before any ad is requested, and a **Privacy options** button in the main menu settings where
   the law requires it.
 - EditMode tests that validate content: achievements, obtainable structures, lane widths and biomes.
+- EditMode tests for ad consent, save order and the free lane, and PlayMode tests that play `RunnerScene`.
 - This changelog, an architecture overview and a development guide.
 
 ### Changed
@@ -22,7 +23,9 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The 500 m achievement unlocked at 100 m. It now needs 500 m and gives the Well, which could not be obtained before.
 - The Hunter sees hazards early enough to dodge them at high speed.
 - Obstacles return to the pool of the factory that spawned them.
+- Relics spawn again: the collection was switched off in `RunnerScene`, so the Swing could not be obtained.
 - Relics line up with the lanes, and they reach the current scene's collection after a restart.
+- Chunks with several obstacle lines always keep a free lane.
 - The test biome is no longer loaded in `RunnerScene`.
 - Touching the den tray no longer pans the camera.
 - Touches on the pause button and the menus no longer reach the player.

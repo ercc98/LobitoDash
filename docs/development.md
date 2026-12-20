@@ -56,7 +56,7 @@ copy, so read `CurrentCondition` instead of the asset.
 
 ## Tests
 
-Run them from **Window → General → Test Runner → EditMode**.
+Run them from **Window → General → Test Runner**, in both the EditMode and PlayMode tabs.
 
 | Fixture | Covers |
 | ------- | ------ |
@@ -64,6 +64,13 @@ Run them from **Window → General → Test Runner → EditMode**.
 | `RunnerHudTests` | Only interactive HUD graphics catch touches |
 | `ContentValidationTests` | No shared achievement conditions or rewards, every structure is obtainable, one lane width, only reachable biomes are installed |
 | `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
+| `ObstacleSafeLaneTests` | Every chunk keeps a lane without obstacles |
+| `InterstitialConsentTests` | Nothing reaches the ads SDK without consent |
+| `SaveOrderTests` | Saved objects keep their name, type and position |
+| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, game over, and relics after a restart |
+
+PlayMode tests save to a temp folder and restore `Assets/Data`. A new one that loads a game scene must do the same, and
+close the scene before restoring `SaveService`, because the game saves when it closes.
 
 There is no CI, so run them before opening a pull request. Touch gestures also need a check on a device.
 
