@@ -67,9 +67,12 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `ObstacleSafeLaneTests` | Every chunk keeps a lane without obstacles |
 | `InterstitialConsentTests` | Nothing reaches the ads SDK without consent |
 | `SaveOrderTests` | Saved objects keep their name, type and position |
-| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, game over, and relics after a restart |
+| `DenInventoryTests` | The den tray is owned minus placed |
+| `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
+| `LocalizationTests` | Every text has a translation in every locale |
+| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, game over, records, and relics after a restart |
 
-PlayMode tests save to a temp folder and restore `Assets/Data`. A new one that loads a game scene must do the same, and
+PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must do the same, and
 close the scene before restoring `SaveService`, because the game saves when it closes.
 
 There is no CI, so run them before opening a pull request. Touch gestures also need a check on a device.

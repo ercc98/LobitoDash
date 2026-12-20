@@ -119,7 +119,8 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `AdMobScripts/` — `IAdConsent`/`AdConsent` (UMP consent, gathered before any ad request) and `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
     Google's test id, the production id is a scene override). `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
 - `Assets/Tests/EditMode/` — `ContentValidationTests` (achievement/collection/lane/biome wiring), `RunnerLogicTests`,
-  `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
+  `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `BiomeDirectorTests`,
+  `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing) and `RunnerHudTests` (only interactive HUD graphics catch touches). `Assets/Tests/PlayMode/`
   — `RunnerSceneTests` plays the real `RunnerScene` with a temp save folder. Run both from the Test Runner.
 - `Assets/Scenes/` — enabled in the build: `IntroScene` (splash) → `MainMenuScene` (hub) → `RunnerScene` (gameplay),

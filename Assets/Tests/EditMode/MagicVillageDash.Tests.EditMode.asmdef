@@ -9,7 +9,9 @@
         "MagicVillageDash.Editor",
         "ErccDev.Foundation",
         "ErccDev.Foundation.Save",
-        "ErccDev.Foundation.Tutorial"
+        "ErccDev.Foundation.Tutorial",
+        "Unity.Localization",
+        "Unity.Localization.Editor"
     ],
     "includePlatforms": [
         "Editor"
