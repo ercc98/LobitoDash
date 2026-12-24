@@ -74,7 +74,14 @@ namespace MagicVillageDash.AdMobScripts
             if (gamesSinceAd < gamesPerAd)
                 return false;
 
-            if (interstitialAd == null || !interstitialAd.CanShowAd())
+            // Consent can be withdrawn from the settings menu after an ad was already loaded.
+            if (!consent.CanRequestAds)
+            {
+                DropAd();
+                return false;
+            }
+
+            if (!AdReady)
             {
                 // Not ready yet — don't make the player wait; just make sure one is loading for next time.
                 RequestInterstitial();
@@ -82,8 +89,18 @@ namespace MagicVillageDash.AdMobScripts
             }
 
             gamesSinceAd = 0;
-            interstitialAd.Show();
+            ShowAd();
             return true;
+        }
+
+        protected virtual bool AdReady => interstitialAd != null && interstitialAd.CanShowAd();
+
+        protected virtual void ShowAd() => interstitialAd.Show();
+
+        protected virtual void DropAd()
+        {
+            interstitialAd?.Destroy();
+            interstitialAd = null;
         }
 
         public void RequestInterstitial()
@@ -96,12 +113,7 @@ namespace MagicVillageDash.AdMobScripts
 
         protected virtual void LoadAd()
         {
-            // Drop any stale ad before loading a fresh one.
-            if (interstitialAd != null)
-            {
-                interstitialAd.Destroy();
-                interstitialAd = null;
-            }
+            DropAd();   // a stale ad never outlives the next load
 
             var adRequest = new AdRequest();
             InterstitialAd.Load(adUnitId, adRequest, (InterstitialAd ad, LoadAdError error) =>
