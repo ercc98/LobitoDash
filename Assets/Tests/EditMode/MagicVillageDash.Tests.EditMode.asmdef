@@ -8,6 +8,7 @@
         "MagicVillageDash",
         "MagicVillageDash.Editor",
         "ErccDev.Foundation",
+        "ErccDev.Foundation.Shared",
         "ErccDev.Foundation.Save",
         "ErccDev.Foundation.Tutorial",
         "Unity.Localization",
