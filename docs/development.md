@@ -56,12 +56,24 @@ copy, so read `CurrentCondition` instead of the asset.
 
 ## Tests
 
-Run them from **Window → General → Test Runner → EditMode**.
+Run them from **Window → General → Test Runner**, in both the EditMode and PlayMode tabs.
 
 | Fixture | Covers |
 | ------- | ------ |
 | `FoundationMigrationTests` | Legacy saves load, deleting a save leaves no backup, data assets keep their types, the tutorial pauses only during a step |
 | `RunnerHudTests` | Only interactive HUD graphics catch touches |
+| `ContentValidationTests` | No shared achievement conditions or rewards, every structure is obtainable, one lane width, only reachable biomes are installed |
+| `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
+| `ObstacleSafeLaneTests` | Every chunk keeps a lane without obstacles |
+| `InterstitialConsentTests` | Nothing reaches the ads SDK without consent |
+| `SaveOrderTests` | Saved objects keep their name, type and position |
+| `DenInventoryTests` | The den tray is owned minus placed |
+| `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
+| `LocalizationTests` | Every text has a translation in every locale |
+| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, game over, records, and relics after a restart |
+
+PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must do the same, and
+close the scene before restoring `SaveService`, because the game saves when it closes.
 
 There is no CI, so run them before opening a pull request. Touch gestures also need a check on a device.
 
@@ -86,5 +98,6 @@ Bootstrap modules are left out with no warning, and the game stops compiling wit
 2. Move the **Unreleased** notes in `CHANGELOG.md` to the new version.
 3. Check that [privacy.html](privacy.html) matches the SDKs in use.
 4. Check the ad unit id on the `Interstitial` in `IntroScene` and `RunnerScene`. The script default is Google's test id.
-5. Build, and test on a device.
-6. Open a pull request from `develop` to `main`. Merging it also publishes `docs/` on GitHub Pages.
+5. Check that the consent message is published in AdMob → **Privacy & messaging**. Without it no form is shown.
+6. Build, and test on a device.
+7. Open a pull request from `develop` to `main`. Merging it also publishes `docs/` on GitHub Pages.

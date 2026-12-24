@@ -20,6 +20,7 @@ namespace MagicVillageDash.Obstacles
             
             var chunk = parent.GetComponentInParent<ChunkRoot>();
             obs.Owner = chunk;
+            obs.Source = this;
             if (chunk) chunk.Register(obs);
 
             obs.Hit += OnHandleHit;
@@ -32,6 +33,14 @@ namespace MagicVillageDash.Obstacles
         public override void Recycle(ObstacleHazard instance)
         {
             if (!instance) return;
+
+            // Chunks hold hazards from several factories but know only one: send each back to its own pool.
+            if (instance.Source && instance.Source != this)
+            {
+                instance.Source.Recycle(instance);
+                return;
+            }
+
             instance.Hit -= OnHandleHit;
 
             var chunk = instance.Owner;

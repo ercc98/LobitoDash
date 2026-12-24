@@ -11,6 +11,9 @@ namespace MagicVillageDash.Obstacles
         [Tooltip("Auto disable on hit to avoid double-trigger; factory will recycle.")]
         public ChunkRoot Owner { get; internal set; }
 
+        /// <summary>Factory that spawned this hazard; the only pool it may return to.</summary>
+        public ObstacleFactory Source { get; internal set; }
+
         public event Action<ObstacleHazard> Hit;
 
         void Reset()

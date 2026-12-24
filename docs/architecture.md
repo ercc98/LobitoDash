@@ -68,6 +68,11 @@ Relic picked up ──────┘                                  ├→ de
 Discovering a `ModelCollectionEntry` makes it owned. `DenPlacementData` only records which entry is in which slot.
 `CollectionCatalog` and `AchievementCatalog` list everything that exists, so the gallery can show locked items too.
 
+## Ads and consent
+
+`Interstitial` asks `IAdConsent` (Google UMP) first, and only starts the ads SDK and requests ads if consent allows it.
+`PrivacyOptionsButton` in the main menu settings reopens the form, and is hidden where it is not required.
+
 ## Saving
 
 `GameDataService` writes six ScriptableObjects to one file, `playerdata.json`, in `Application.persistentDataPath`.

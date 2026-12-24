@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using GoogleMobileAds.Api;
 using MagicVillageDash.Gameplay;
@@ -8,7 +9,8 @@ namespace MagicVillageDash.AdMobScripts
     /// Loads and shows AdMob interstitials, gated to once every <see cref="gamesPerAd"/> finished runs.
     /// Counts each <see cref="GameEvents.GameOver"/>; the restart flow calls <see cref="TryShow"/>, which
     /// shows an ad (and resets the counter) only when enough games have passed and an ad is ready. A fresh
-    /// ad is preloaded after each show so the next one is ready in time.
+    /// ad is preloaded after each show so the next one is ready in time. No ad is requested until
+    /// <see cref="IAdConsent"/> allows it.
     /// </summary>
     public class Interstitial : MonoBehaviour
     {
@@ -20,6 +22,8 @@ namespace MagicVillageDash.AdMobScripts
         public static Interstitial Instance { get; private set; }
         private InterstitialAd interstitialAd;
         private int gamesSinceAd;
+        private bool sdkInitialized;
+        private IAdConsent consent = new AdConsent();
 
         void Awake()
         {
@@ -37,11 +41,26 @@ namespace MagicVillageDash.AdMobScripts
             GameEvents.GameOver += OnGameOver;
         }
 
+        /// <summary>Replaces the consent source (tests, another CMP). Call before Start.</summary>
+        public void SetConsent(IAdConsent source) => consent = source ?? consent;
+
         public void Start()
         {
-            // Initialize the SDK once, then keep an ad warm.
-            MobileAds.Initialize((InitializationStatus initStatus) => RequestInterstitial());
+            // Consent first: the SDK must not start or request ads before it.
+            consent.Gather(InitializeAds);
         }
+
+        /// <summary>Initialize the SDK once, then keep an ad warm.</summary>
+        private void InitializeAds()
+        {
+            if (sdkInitialized || !consent.CanRequestAds) return;
+            sdkInitialized = true;
+            InitializeSdk(RequestInterstitial);
+        }
+
+        // The two calls that reach Google, kept overridable so tests never do.
+        protected virtual void InitializeSdk(Action onReady) => MobileAds.Initialize((InitializationStatus initStatus) => onReady());
+
 
         /// <summary>Each finished run counts toward the next ad.</summary>
         private void OnGameOver() => gamesSinceAd++;
@@ -55,7 +74,14 @@ namespace MagicVillageDash.AdMobScripts
             if (gamesSinceAd < gamesPerAd)
                 return false;
 
-            if (interstitialAd == null || !interstitialAd.CanShowAd())
+            // Consent can be withdrawn from the settings menu after an ad was already loaded.
+            if (!consent.CanRequestAds)
+            {
+                DropAd();
+                return false;
+            }
+
+            if (!AdReady)
             {
                 // Not ready yet — don't make the player wait; just make sure one is loading for next time.
                 RequestInterstitial();
@@ -63,18 +89,31 @@ namespace MagicVillageDash.AdMobScripts
             }
 
             gamesSinceAd = 0;
-            interstitialAd.Show();
+            ShowAd();
             return true;
+        }
+
+        protected virtual bool AdReady => interstitialAd != null && interstitialAd.CanShowAd();
+
+        protected virtual void ShowAd() => interstitialAd.Show();
+
+        protected virtual void DropAd()
+        {
+            interstitialAd?.Destroy();
+            interstitialAd = null;
         }
 
         public void RequestInterstitial()
         {
-            // Drop any stale ad before loading a fresh one.
-            if (interstitialAd != null)
-            {
-                interstitialAd.Destroy();
-                interstitialAd = null;
-            }
+            if (!consent.CanRequestAds) return;
+            if (!sdkInitialized) { InitializeAds(); return; }   // consent arrived later, from the settings menu
+
+            LoadAd();
+        }
+
+        protected virtual void LoadAd()
+        {
+            DropAd();   // a stale ad never outlives the next load
 
             var adRequest = new AdRequest();
             InterstitialAd.Load(adUnitId, adRequest, (InterstitialAd ad, LoadAdError error) =>

@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using MagicVillageDash.Gameplay;
-using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Audio;
 using MagicVillageDash.Collections;
 using MagicVillageDash.World;
@@ -10,7 +9,7 @@ namespace MagicVillageDash.Collectibles
 {
     /// <summary>
     /// A rare relic pickup. Unlike coins, collecting it registers a one-time discovery in the
-    /// Collection compendium (<see cref="ICollectionService.Discover"/>) — re-running over an
+    /// Collection compendium (<see cref="CollectionManager"/>) — re-running over an
     /// already discovered entry grants nothing. The owning <see cref="RelicFactory"/> recycles it
     /// through the <see cref="Collected"/> event.
     /// </summary>
@@ -22,7 +21,8 @@ namespace MagicVillageDash.Collectibles
         [SerializeField] private string playerTag = "Player";
 
         // cached service to avoid Find on every trigger
-        private static ICollectionService cachedCollection;
+        // (concrete type on purpose: an interface would skip Unity's null check and keep the last scene's manager)
+        private static CollectionManager cachedCollection;
         public ChunkRoot Owner { get; internal set; }
 
         /// <summary>Raised when the relic is collected. Factory listens and recycles.</summary>
@@ -52,7 +52,7 @@ namespace MagicVillageDash.Collectibles
         {
             if (collector == null) return false;
 
-            cachedCollection?.Discover(entryId);   // idempotent: true only on first discovery
+            if (cachedCollection) cachedCollection.Discover(entryId);   // idempotent: true only on first discovery
             Collected?.Invoke(this, collector);
 
             AudioManager.Instance?.Play(SfxId.Coin);

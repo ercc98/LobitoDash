@@ -90,6 +90,10 @@ MonoBehaviour:
     m_Localized: Aceitar
     m_Metadata:
       m_Items: []
+  - m_Id: 132292808524206080
+    m_Localized: "Op\xE7\xF5es de privacidade"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
