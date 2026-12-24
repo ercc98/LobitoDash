@@ -10,8 +10,8 @@ fighting/avoiding enemies, and chasing best runs. This is also the real-world **
 the `com.erccdev.foundation` package — game systems are built on top of that shared library.
 
 - Repo: `https://github.com/ercc98/LobitoDash` (public, MIT licensed; renamed from `MagicVillageDash`)
-- Company / Product: **ErccDev / Lobito Dash** · Android id `com.erccdev.lobitodash` · `bundleVersion 0.1.1`
-  (pre-release, `AndroidBundleVersionCode 2`)
+- Company / Product: **ErccDev / Lobito Dash** · Android id `com.erccdev.lobitodash` · `bundleVersion 0.1.2`
+  (pre-release, `AndroidBundleVersionCode 3`)
 - Unity Editor: **6000.3.28f1** (Unity 6.3) · URP 17.3 rendering
 - Sole author: Ernesto Refugio Cabrera Cerón
 

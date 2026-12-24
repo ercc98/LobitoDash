@@ -5,6 +5,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
 ### Added
 - EditMode tests for the save reset and for HUD graphics that catch touches.
 - Ad consent (Google UMP) before any ad is requested, and a **Privacy options** button in the main menu settings where
