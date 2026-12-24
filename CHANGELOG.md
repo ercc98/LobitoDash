@@ -21,6 +21,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The 500 m achievement has a new id (`run_500_meters`), so players who got it early can earn it properly.
 
 ### Fixed
+- Withdrawing ad consent also stops an ad that was already loaded from being shown.
 - The 500 m achievement unlocked at 100 m. It now needs 500 m and gives the Well, which could not be obtained before.
 - The Hunter sees hazards early enough to dodge them at high speed.
 - Obstacles return to the pool of the factory that spawned them.
