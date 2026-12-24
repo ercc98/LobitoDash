@@ -5,6 +5,8 @@
         "Unity.TextMeshPro",
         "Unity.Cinemachine",
         "ErccDev.Foundation",
+        "ErccDev.Foundation.Shared",
+        "ErccDev.Foundation.Audio",
         "ErccDev.Foundation.Save",
         "ErccDev.Foundation.Input",
         "ErccDev.Foundation.Tutorial",
