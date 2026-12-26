@@ -29,6 +29,7 @@ namespace MagicVillageDash.Score
         public int   BestScore          => bestScore;
         public float BestDistance       => bestDistance;
         public int   BestCoins          => bestCoins;
+        public RunResult Result { get; private set; }
 
         public bool HasBestScore => bestScore > 0;
         public bool HasBestDistance => bestDistance > 0f;
@@ -116,31 +117,34 @@ namespace MagicVillageDash.Score
             float dist = distanceTracker != null ? distanceTracker.CurrentDistance : 0f;
             int   c    = coinCounter != null ? coinCounter.Coins : 0;
 
-            bool changed = false;
+            bool newScore    = currentScore > bestScore;
+            bool newDistance = dist > bestDistance;
+            bool newCoins    = c > bestCoins;
 
-            if (currentScore > bestScore)
+            if (newScore)
             {
                 bestScore = currentScore;
-                changed = true;
                 //OnBestScoreChanged?.Invoke(bestScore);
                 
             }
 
-            if (dist > bestDistance)
+            if (newDistance)
             {
                 bestDistance = dist;
-                changed = true;
                 //OnBestDistanceChanged?.Invoke(bestDistance);
             }
 
-            if (c > bestCoins)
+            if (newCoins)
             {
                 bestCoins = c;
-                changed = true;
                 //OnBestCoinsChanged?.Invoke(bestCoins);
             }
 
-            if (changed)
+            // A run may be committed twice: the second time beats nothing, and the records stay.
+            Result = new RunResult(currentScore, bestScore, c, bestCoins, dist, bestDistance,
+                Result.NewBestScore | newScore, Result.NewBestDistance | newDistance, Result.NewBestCoins | newCoins);
+
+            if (newScore || newDistance || newCoins)
             {
                 runStatsData.RegisterRun(bestScore, bestDistance, bestCoins);
                 GameDataService._instance.SaveAll();
@@ -151,6 +155,7 @@ namespace MagicVillageDash.Score
         public void ResetRun()
         {
             currentScore = 0;
+            Result = default;
             OnScoreChanged?.Invoke(currentScore);
             coinCounter?.ResetCoins(0);
             distanceTracker?.ResetDistance();

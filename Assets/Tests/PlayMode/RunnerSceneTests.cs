@@ -3,6 +3,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using ErccDev.Foundation.Loader;
+using ErccDev.Foundation.UI.Screens;
+using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
@@ -15,6 +18,7 @@ using MagicVillageDash.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -74,10 +78,12 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(0f, One<GameSpeedController>().CurrentSpeed);
             float distance = One<DistanceTracker>().CurrentDistance;
 
-            var panel = (GameObject)new SerializedObject(One<SimpleGameMenus>()).FindProperty("gameOverPanel").objectReferenceValue;
-            yield return WaitFor(() => panel.activeInHierarchy, 5f);
+            var results = (ResultScreen)new SerializedObject(One<SimpleGameMenus>()).FindProperty("results").objectReferenceValue;
+            yield return WaitFor(() => results.gameObject.activeInHierarchy, 5f);
 
-            Assert.IsTrue(panel.activeInHierarchy);
+            Assert.IsTrue(results.gameObject.activeInHierarchy);
+            Assert.AreSame(results, One<ScreenNavigator>().Current);
+            Assert.AreEqual(0f, Time.timeScale);
             Assert.AreEqual(distance, One<DistanceTracker>().CurrentDistance);
         }
 
@@ -132,6 +138,67 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(99999, Stats.bestScore);
             Assert.AreEqual(9999f, Stats.bestDistance);
             Assert.AreEqual(999, Stats.bestCoins);
+        }
+
+        [UnityTest]
+        public IEnumerator TheFirstRunEver_BeatsEveryRecord()
+        {
+            StartRun();
+            One<CoinCounter>().Add(3);
+            yield return new WaitForSeconds(0.5f);
+            yield return Crash();
+
+            var score = One<RunScoreSystem>();
+            Assert.AreEqual(3, score.Result.Records);
+            Assert.AreEqual(score.CurrentScore, score.Result.BestScore);
+
+            score.CommitIfBest();   // the end of the session commits again
+            Assert.AreEqual(3, score.Result.Records);
+
+            score.ResetRun();
+            Assert.AreEqual(0, score.Result.Records);
+        }
+
+        [UnityTest]
+        public IEnumerator ARunWithNothing_BeatsNoRecord()
+        {
+            One<RunScoreSystem>().ResetRun();
+            One<RunScoreSystem>().CommitIfBest();
+
+            Assert.AreEqual(0, One<RunScoreSystem>().Result.Records);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator PlayingAgain_KeepsTheWorldStillBehindTheCurtain()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            yield return Crash();
+            var ended = One<SimpleGameMenus>();
+            yield return WaitFor(() => Time.timeScale == 0f, 5f);
+
+            ended.OnPressRestart();
+            for (float end = Time.realtimeSinceStartup + 8f; ended && Time.realtimeSinceStartup < end;)
+            {
+                Assert.AreEqual(0f, Time.timeScale);
+                yield return null;
+            }
+
+            Assert.IsFalse(ended, "The scene did not restart.");
+            Assert.AreEqual(0f, Time.timeScale);   // the start screen waits with the time stopped
+        }
+
+        [UnityTest]
+        public IEnumerator ArrivingFromAStoppedRun_TimeRuns([Values("MainMenuScene", "DenScene")] string scene)
+        {
+            Assert.AreEqual(0f, Time.timeScale);
+
+            SceneLoader.Instance.LoadSceneAsync(scene);
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == scene && !SceneLoader.Instance.IsLoading, 8f);
+
+            Assert.AreEqual(scene, SceneManager.GetActiveScene().name);
+            Assert.AreEqual(1f, Time.timeScale);
         }
 
         // ---------- Helpers ----------

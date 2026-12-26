@@ -99,6 +99,22 @@ MonoBehaviour:
     m_Key: Collection
     m_Metadata:
       m_Items: []
+  - m_Id: 134581623859220480
+    m_Key: New record!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940736
+    m_Key: One star for each record you beat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940737
+    m_Key: Best {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940738
+    m_Key: Menu
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -14,9 +14,11 @@
         "ErccDev.Foundation.Loader",
         "ErccDev.Foundation.Loader.UGUI",
         "ErccDev.Foundation.UI.UGUI",
+        "ErccDev.Foundation.UI.Screens",
         "ErccDev.Foundation.Bootstrap",
         "Unity.InputSystem",
         "Unity.Addressables",
+        "Unity.Localization",
         "MoreMountains.Tools"
     ],
     "includePlatforms": [],

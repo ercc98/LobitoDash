@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using ErccDev.Foundation.Audio;
 using ErccDev.Foundation.Loader;
 using ErccDev.Foundation.Core.Collection;
@@ -28,6 +29,8 @@ namespace MagicVillageDash.UI
         [SerializeField] private Button button;
         [Tooltip("Shown only when there's at least one unplaced structure to go build.")]
         [SerializeField] private GameObject newDropBadge;
+        [Tooltip("Optional: how many structures are waiting.")]
+        [SerializeField] private TMP_Text newDropCount;
         [Tooltip("Optional: hide the whole button until the den has earned its first structure.")]
         [SerializeField] private bool hideWhenNothingToPlace = false;
 
@@ -54,12 +57,12 @@ namespace MagicVillageDash.UI
             bool hasWork = unplaced > 0;
 
             if (newDropBadge != null) newDropBadge.SetActive(hasWork);
+            if (newDropCount != null) newDropCount.text = unplaced.ToString();
             if (hideWhenNothingToPlace && button != null) button.gameObject.SetActive(hasWork);
         }
 
         private void OnClick()
         {
-            AudioManager.Instance?.Play(UIId.Accept);
             AudioManager.Instance?.StopLoop(SoundCategory.Music);
             Time.timeScale = 1f;                 // game-over froze it; clear before leaving the scene
             SceneLoader.Instance.LoadSceneAsync(denSceneName);

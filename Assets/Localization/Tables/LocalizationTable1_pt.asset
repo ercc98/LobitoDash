@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6
-    m_Localized: "Dist\xE2ncia:"
+    m_Localized: "Dist\xE2ncia"
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: "Pontua\xE7\xE3o:"
+    m_Localized: "Pontua\xE7\xE3o"
     m_Metadata:
       m_Items: []
   - m_Id: 8
@@ -100,6 +100,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 134575257539088384
     m_Localized: "Cole\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623859220480
+    m_Localized: Novo recorde!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940736
+    m_Localized: Uma estrela para cada recorde batido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940737
+    m_Localized: Recorde {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940738
+    m_Localized: Menu
     m_Metadata:
       m_Items: []
   references:

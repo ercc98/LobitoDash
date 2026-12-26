@@ -2,10 +2,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Score;
-using TMPro;
 using System.Collections;
 using MagicVillageDash.Audio;
 using ErccDev.Foundation.Loader;
+using ErccDev.Foundation.UI.Screens;
+using ErccDev.Foundation.UI.UGUI;
 
 namespace MagicVillageDash.UI
 {
@@ -13,31 +14,21 @@ namespace MagicVillageDash.UI
     {
         [Header("Panels")]
         [SerializeField] private GameObject startPanel;
-        [SerializeField] private GameObject gameOverPanel;
-        [SerializeField] private TMP_Text coinText;
-        [SerializeField] private TMP_Text recordCoinText;
-        [SerializeField] private CoinCounter coinCounterProvider;
-        [SerializeField] private string format = "{0}";
-        [SerializeField] private TMP_Text distanceText;
-        [SerializeField] private TMP_Text recordDistanceText;
-        [SerializeField] private TMP_Text recordDistanceText2;
-        [SerializeField] private DistanceTracker distanceCounterProvider;
-        [SerializeField] private string distanceFormat = "{0} m"; // e.g., "123 m" 
+        [SerializeField] private ScreenNavigator navigator;
+        [SerializeField] private ResultScreen results;
+        [SerializeField] private RunResultLabels labels = new();
         [SerializeField] private RunScoreSystem runScoreSystemProvider;
         [Tooltip("Plays the new-best particle bursts when the panel opens. Optional.")]
         [SerializeField] private BestRecordCelebrator recordCelebrator;
         bool _started;
         bool _ended;
-        ICoinCounter coinCounter;
         IRunScoreSystem runScoreSystem;
 
         void Awake()
         {
-            coinCounter = coinCounterProvider as ICoinCounter ?? FindAnyObjectByType<CoinCounter>(FindObjectsInactive.Exclude);
             runScoreSystem = runScoreSystemProvider as IRunScoreSystem ?? FindAnyObjectByType<RunScoreSystem>(FindObjectsInactive.Exclude);
 
             SetPanel(startPanel,  true);
-            SetPanel(gameOverPanel, false);
             Time.timeScale = 0f;
 
             _started = false;
@@ -45,7 +36,6 @@ namespace MagicVillageDash.UI
 
             GameEvents.GameOver   += OnGameOver;
             GameEvents.GameStarted += OnGameStarted;
-            recordDistanceText2.SetText(distanceFormat, runScoreSystem.BestDistance);
         }
 
         void OnDestroy()
@@ -69,27 +59,18 @@ namespace MagicVillageDash.UI
 
         public void OnPressRestart()
         {
-            // Restart current scene (use SceneLoader if you prefer)
-            Time.timeScale = 1f;
-            AudioManager.Instance.Play(UIId.Continue);            
+            // The time stays stopped behind the curtain; the new scene takes it from there.
             SceneLoader.Instance.LoadSceneAsync(SceneManager.GetActiveScene().name);
-            //SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex, LoadSceneMode.Single);
-            
         }
+
+        public void OnPressMenu() => SceneLoader.Instance.LoadSceneAsync("MainMenuScene");
 
         // --- Event handlers ---
         void OnGameOver()
         {
             if (_ended) return;
             _ended = true;
-            coinText.SetText(format, coinCounter.Coins);
-            recordCoinText.SetText(format, runScoreSystem.BestCoins);
-
-            distanceText.SetText(distanceFormat, distanceCounterProvider.CurrentDistance);
-            recordDistanceText.SetText(distanceFormat, runScoreSystem.BestDistance);
-            recordDistanceText2.SetText(distanceFormat, runScoreSystem.BestDistance);
             StartCoroutine(WaitToGameOverPanel());
-            
         }
 
         IEnumerator WaitToGameOverPanel()
@@ -98,7 +79,8 @@ namespace MagicVillageDash.UI
             // Every Nth finished game this shows an interstitial; otherwise it's a no-op.
             AdMobScripts.Interstitial.Instance?.TryShow();
             yield return new WaitForSeconds(0.5f);
-            SetPanel(gameOverPanel, true);
+            results.Show(RunResultPresenter.Build(runScoreSystem.Result, labels.Read()));
+            navigator.Push(results);
             Time.timeScale = 0f;
             // Fire the new-best bursts now, with the panel (records were captured at game over).
             if (recordCelebrator != null) recordCelebrator.ShowPendingCelebrations();

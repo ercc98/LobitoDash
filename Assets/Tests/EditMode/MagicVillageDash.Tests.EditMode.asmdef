@@ -13,6 +13,7 @@
         "ErccDev.Foundation.Tutorial",
         "ErccDev.Foundation.Haptics",
         "ErccDev.Foundation.UI.UGUI",
+        "ErccDev.Foundation.UI.Screens",
         "Unity.TextMeshPro",
         "Unity.Localization",
         "Unity.Localization.Editor"

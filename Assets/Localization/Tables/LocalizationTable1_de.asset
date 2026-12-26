@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6
-    m_Localized: 'Distanz:'
+    m_Localized: Distanz
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: 'Punktzahl:'
+    m_Localized: Punktzahl
     m_Metadata:
       m_Items: []
   - m_Id: 8
@@ -100,6 +100,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 134575257539088384
     m_Localized: Sammlung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623859220480
+    m_Localized: Neuer Rekord!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940736
+    m_Localized: "Ein Stern f\xFCr jeden gebrochenen Rekord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940737
+    m_Localized: Rekord {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940738
+    m_Localized: "Men\xFC"
     m_Metadata:
       m_Items: []
   references:
