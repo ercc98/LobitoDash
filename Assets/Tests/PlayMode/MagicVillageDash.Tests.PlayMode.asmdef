@@ -6,7 +6,10 @@
         "UnityEditor.TestRunner",
         "MagicVillageDash",
         "ErccDev.Foundation",
-        "ErccDev.Foundation.Save"
+        "ErccDev.Foundation.Save",
+        "ErccDev.Foundation.Loader",
+        "ErccDev.Foundation.Loader.UGUI",
+        "Unity.Addressables"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -41,7 +41,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 651550051749084419}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2009a6578fe28f14cb5a5ff59230fbb8, type: 3}
+  m_Script: {fileID: 11500000, guid: 53995e6c43c9d9f43b4cd309aa981363, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MagicVillageDash::MagicVillageDash.Loader.TransitionSceneLoader
-  transitionEffect: {fileID: 11400000, guid: 04ff470704f9740469487c33afe3d361, type: 2}
+  m_EditorClassIdentifier: ErccDev.Foundation.Loader.UGUI::ErccDev.Foundation.Loader.UGUI.CurtainSceneLoader
+  curtainOverride: {fileID: 0}

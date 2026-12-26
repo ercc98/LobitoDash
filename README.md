@@ -55,7 +55,6 @@ Shared, reusable systems (EventBus, `SaveService`, audio toolkit, touch input, s
 | Asset | Location | Without it |
 | ----- | -------- | ---------- |
 | Feel (More Mountains) | `Assets/Feel/` | Scripts don't compile |
-| Easy Transition (PixeLadder) | `Assets/IgnoreFolder/Easy Transition/` | Scripts don't compile |
 | Google Mobile Ads Unity plugin | `Assets/GoogleMobileAds/` | Scripts don't compile |
 | Art, VFX and sound packs | `Assets/IgnoreFolder/` | Missing models, effects and sounds |
 | Firebase `google-services.json` | `Assets/Settings/FirebaseFiles/` | Analytics is not configured |

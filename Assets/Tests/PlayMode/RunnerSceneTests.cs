@@ -2,11 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using ErccDev.Foundation.Core.Collection;
-using ErccDev.Foundation.Core.Save;
-using MagicVillageDash.AdMobScripts;
 using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
@@ -19,74 +15,27 @@ using MagicVillageDash.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace MagicVillageDash.Tests
 {
-    /// <summary>Plays the real RunnerScene. Saves go to a temp folder, the data assets are restored and ads stay off.</summary>
-    public sealed class RunnerSceneTests
+    /// <summary>Plays the real RunnerScene.</summary>
+    public sealed class RunnerSceneTests : GameSceneFixture
     {
-        private sealed class NoConsent : IAdConsent
-        {
-            public bool CanRequestAds => false;
-            public bool PrivacyOptionsRequired => false;
-            public void Gather(Action onDone) => onDone?.Invoke();
-            public void ShowPrivacyOptions() { }
-        }
-
-        private readonly Dictionary<ScriptableObject, string> _snapshots = new();
-        private ISaveService _previousSave;
-        private string _tempDir;
         private bool _gameOver;
 
-        [UnitySetUp]
-        public IEnumerator SetUp()
+        protected override string FirstScene => "RunnerScene";
+
+        [SetUp]
+        public void ListenToGameOver()
         {
-            _previousSave = SaveService.Default;
-            _tempDir = Path.Combine(Path.GetTempPath(), "mvd_play_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(_tempDir);
-            SaveService.SetDefault(new JsonFileSaveService(_tempDir));
-
-            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/Data" }))
-            {
-                var data = AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid));
-                _snapshots[data] = JsonUtility.ToJson(data);
-            }
-
-            _snapshots.Keys.OfType<PlayerProfileData>().Single().TutorialCompleted = true;
-            _snapshots.Keys.OfType<CollectionProgressData>().Single().Clear();
-            Stats.ResetAll();
-
             _gameOver = false;
             GameEvents.GameOver += OnGameOver;
-            SceneManager.sceneLoaded += DenyAds;
-            yield return LoadRunner();
         }
 
-        [UnityTearDown]
-        public IEnumerator TearDown()
-        {
-            GameEvents.GameOver -= OnGameOver;
-            SceneManager.sceneLoaded -= DenyAds;
-
-            // The scene and the data service save when they close: let them do it before the real save is back.
-            var empty = SceneManager.CreateScene("Empty" + Guid.NewGuid().ToString("N"));
-            var runner = SceneManager.GetActiveScene();
-            SceneManager.SetActiveScene(empty);
-            yield return SceneManager.UnloadSceneAsync(runner);
-            if (GameDataService._instance) Object.DestroyImmediate(GameDataService._instance.gameObject);
-            if (Interstitial.Instance) Object.DestroyImmediate(Interstitial.Instance.gameObject);
-
-            foreach (var (data, json) in _snapshots) JsonUtility.FromJsonOverwrite(json, data);
-            _snapshots.Keys.OfType<CollectionProgressData>().Single().Invalidate();
-            _snapshots.Clear();
-            Time.timeScale = 1f;
-
-            SaveService.SetDefault(_previousSave);
-            Directory.Delete(_tempDir, true);
-        }
+        [TearDown]
+        public void StopListening() => GameEvents.GameOver -= OnGameOver;
 
         [UnityTest]
         public IEnumerator Run_ReturnsEveryObstacleToItsOwnPool()
@@ -136,7 +85,7 @@ namespace MagicVillageDash.Tests
         public IEnumerator AfterARestart_RelicsReachTheNewCollection()
         {
             SpawnRelic();   // caches the first scene's manager
-            yield return LoadRunner();
+            yield return Load(FirstScene);
 
             string discovered = null;
             One<CollectionManager>().OnDiscovered += entry => discovered = entry.entryId;
@@ -174,7 +123,7 @@ namespace MagicVillageDash.Tests
         {
             Stats.bestScore = 99999; Stats.bestDistance = 9999f; Stats.bestCoins = 999;
             GameDataService._instance.SaveAll();   // the score system loads the file when it wakes
-            yield return LoadRunner();
+            yield return Load(FirstScene);
 
             StartRun();
             One<CoinCounter>().Add(1);
@@ -187,8 +136,6 @@ namespace MagicVillageDash.Tests
 
         // ---------- Helpers ----------
 
-        private RunStatsData Stats => _snapshots.Keys.OfType<RunStatsData>().Single();
-
         private IEnumerator Crash()
         {
             var player = One<PlayerController>().transform;
@@ -199,12 +146,6 @@ namespace MagicVillageDash.Tests
 
         private void OnGameOver() => _gameOver = true;
 
-        // sceneLoaded runs after Awake and before Start, where the ad asks for consent.
-        private static void DenyAds(Scene scene, LoadSceneMode mode)
-        {
-            if (Interstitial.Instance) Interstitial.Instance.SetConsent(new NoConsent());
-        }
-
         private static void StartRun() => One<SimpleGameMenus>().OnPressStart();
 
         private static RelicCollectible SpawnRelic()
@@ -213,18 +154,6 @@ namespace MagicVillageDash.Tests
             var relic = factory.Spawn(Vector3.up * 100f, Quaternion.identity, factory.transform);
             relic.Configure("swing");
             return relic;
-        }
-
-        private static IEnumerator LoadRunner()
-        {
-            Time.timeScale = 1f;
-            yield return SceneManager.LoadSceneAsync("RunnerScene");
-            yield return null;
-        }
-
-        private static IEnumerator WaitFor(Func<bool> condition, float seconds)
-        {
-            for (float end = Time.realtimeSinceStartup + seconds; !condition() && Time.realtimeSinceStartup < end;) yield return null;
         }
 
         private static T[] All<T>() where T : Object => Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None);
