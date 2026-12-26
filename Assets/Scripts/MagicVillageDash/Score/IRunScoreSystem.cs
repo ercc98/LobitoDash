@@ -9,6 +9,9 @@ namespace MagicVillageDash.Score
         int BestScore { get; }
         float BestDistance { get; }
 
+        /// <summary>The run as it was last committed.</summary>
+        RunResult Result { get; }
+
         event Action<int>   OnBestScoreChanged;
         event Action<float> OnBestDistanceChanged;
         event Action<int>   OnBestCoinsChanged;

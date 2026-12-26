@@ -22,9 +22,9 @@ Game code depends on the Foundation package via UPM git URL:
 ```
 Foundation provides the reusable base (EventBus, SaveService, audio toolkit, swipe/touch input, scene
 loader, camera shaker, pause, tutorial, pooling/factories). Game scripts subclass/wire those bases.
-Currently on **Foundation 2.9.0**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the eleven it uses
+Currently on **Foundation 2.9.0**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the twelve it uses
 (`ErccDev.Foundation`, `.Shared` (EventBus, `GameContext`), `.Audio`, `.Save`, `.Input`, `.Tutorial`, `.Cameras`, `.Loader`,
-`.Loader.UGUI`, `.UI.UGUI`, `.Bootstrap`); `.Haptics`, `.UI` and `.UI.Screens` exist but are not referenced. Types Foundation 2.0 dropped now live in the game,
+`.Loader.UGUI`, `.UI.UGUI`, `.UI.Screens`, `.Bootstrap`); `.Haptics` and `.UI` exist but are not referenced. Types Foundation 2.0 dropped now live in the game,
 **keeping their old script GUIDs** so assets/scenes stay linked: `Data/SettingsData` and `Data/PlayerProfileData`
 (GUIDs `24a43b12…` / `053226bf…`), `Collectibles/ICollectible`, `Gameplay/GameEvents` (static `GameStarted`/`GameOver`).
 Achievement/tutorial contexts use Foundation's `GameContext`. `TutorialManager` is a `TutorialRunnerBase` in
@@ -51,7 +51,8 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     `CharacterAnimator/` (`CharacterAnimatorController` with `IMovement/IDeath/IExpression/IStunned` animator
     interfaces, `CharacterSoundEventController` for animation-event sounds). `IDefender` = holding the touch for
     `defendChargeTime` braces the character; `RunController` then repels a lane intruder instead of swapping lanes.
-    `Interaction/WolfTapReaction` plays tap reactions and idle expressions in menus and the den.
+    `Interaction/WolfTapReaction` plays tap reactions and idle expressions in menus and the den
+    (in `RunnerScene`, only on the start screen).
   - `Player/` — `PlayerController`.
   - `World/` — procedural streaming: `ChunkSpawner`, `ChunkFactory`, `ChunkRoot`, `WorldMover`,
     shared `GameSpeedController`, plus `Biomes/` (`BiomeDirector`, `BiomeDefinition`,
@@ -65,7 +66,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     `CoinSegment` marks predefined coin lines on a chunk; chunks without one get the automatic full-length rail.
   - `Obstacles/` — `ObstacleHazard`, `ObstacleFactory`, rail generators, `IHazardReceiver`.
   - `Score/` — `CoinCounter`, `DistanceTracker`, `RunScoreSystem` (persists high score/distance/coins
-    via `GameDataService`). `BestRecordCelebrator` reacts to its new-best events (VFX, sound, optional toasts).
+    via `GameDataService`; `Result` is the finished run and the records it beat). `BestRecordCelebrator` reacts to its new-best events (VFX, sound, optional toasts).
   - `Gameplay/` — `RunController` (run flow + player/enemy lane-clash reactions), `IHazardReceiver`, `GameEvents`.
   - `Input/` — `RunnerSwipeController` + `IRunnerInputController` (glue to Foundation swipe input).
   - `Audio/` — `AudioManager` + `IAudioManager`, `SoundIds`, `SceneAudioStarter` (music/ambience for scenes with no run).
@@ -73,8 +74,12 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `VFX/` — `SpeedEmissionBySpeed` (particle emission ramps with run speed).
   - Scene changes: `Assets/Prefabs/SceneLoader.prefab` holds Foundation's `CurtainSceneLoader`, which ignores a request while
     another change is running. Always navigate through `SceneLoader.Instance.LoadSceneAsync`.
-  - `UI/` — HUD texts (`Coin/Distance/Score`), `SimpleGameMenus`, `PauseMenuUI`, `SettingsMenuUI`, `CoinComboUI`,
-    `HomeScreen` (the records on the main menu), `BackButton` (On Click cannot call `ScreenNavigator.Back`), `DenEntryButton` (game-over → den, badged when structures are unplaced), `DenSceneNav`.
+  - `UI/` — HUD texts (`Coin/Distance/Score`), `SimpleGameMenus` (start and results), `RunResultPresenter` (one star for
+    each record beaten), `PauseMenuUI` (joins `IPauseService` to Foundation's `PauseScreen`), `PauseStats`, `RunQuestion` (asks before a
+    run is lost), `RunningTime` (sets `timeScale` to 1 in scenes reached from a stopped run), `SettingsMenuUI`, `CoinComboUI`,
+    `HomeScreen` (the records on the main menu), `BackButton` (On Click cannot call `ScreenNavigator.Back`), `DenEntryButton` (results and pause → den, badged when structures are unplaced), `DenSceneNav`.
+    In `RunnerScene` one `ScreenNavigator` (`MenusCanvas`) drives `MenusCanvas`, `PauseCanvas` and `SettingsCanvas`. Keep the pause on
+    an overlay canvas: camera effects freeze with the time and bend camera canvases.
     `UI/Gallery/` — the rewards/achievements gallery (shipped as `CollectionScene`): `RewardsGalleryController`
     fills a scrollable grid from `AchievementCatalog` + `CollectionCatalog`, asking the live
     `IAchievementService`/`ICollectionService` for owned-vs-locked state (achievements also show 0..1
@@ -122,7 +127,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `BiomeDirectorTests`,
   `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing), `RunnerHudTests` (only interactive HUD graphics catch touches), `UiThemeTests` (Toy theme, fonts cover every
-  language) and `MainMenuTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests` and `SceneCurtainTests` play
+  language), `MainMenuTests` and `RunResultTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests` and `SceneCurtainTests` play
   the real scenes on `GameSceneFixture` (temp save folder, data assets restored, no ads). Run both from the Test Runner.
 - `Assets/UI/` — the Toy look on Foundation's UI kit: `Resources/UiTheme` (with `UiPalette`, `UiStyle`, `UiArt`) and `Prefabs/`
   (variants of kit prefabs). Change colors, fonts and icons in the theme, not on each object. Fonts: Lilita One and Nunito Bold.
@@ -164,7 +169,7 @@ in Foundation 2.x, so a rename needs a conversion step or the player's data is s
 3. Coins and enemy/world rewards update the HUD and feed `RunScoreSystem`; distance adds points over time.
 4. Hitting an `ObstacleHazard` ends the run; `RunScoreSystem` commits new records via `GameDataService`.
    Lane clashes with the enemy swap/repel lanes rather than ending it.
-5. `SimpleGameMenus` / `PauseMenuUI` drive start ↔ gameplay ↔ game-over ↔ pause states.
+5. `SimpleGameMenus` / `PauseMenuUI` drive start ↔ gameplay ↔ results ↔ pause states.
 
 ## Working in this repo
 - ⚠️ The `unity-mcp` MCP server no longer works — do not rely on it for driving the Unity editor.

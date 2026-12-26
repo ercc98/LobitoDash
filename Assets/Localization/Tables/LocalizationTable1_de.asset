@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6
-    m_Localized: 'Distanz:'
+    m_Localized: Distanz
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: 'Punktzahl:'
+    m_Localized: Punktzahl
     m_Metadata:
       m_Items: []
   - m_Id: 8
@@ -100,6 +100,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 134575257539088384
     m_Localized: Sammlung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623859220480
+    m_Localized: Neuer Rekord!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940736
+    m_Localized: "Ein Stern f\xFCr jeden gebrochenen Rekord"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940737
+    m_Localized: Rekord {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940738
+    m_Localized: "Men\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585015985803264
+    m_Localized: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717824
+    m_Localized: Neu starten?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717825
+    m_Localized: Lauf verlassen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717826
+    m_Localized: Dieser Lauf geht verloren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717827
+    m_Localized: Weiterspielen
     m_Metadata:
       m_Items: []
   references:

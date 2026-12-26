@@ -33,6 +33,11 @@ font or an icon there, not on each object.
 - Use Foundation's kit prefabs as instances, or as variants in `Assets/UI/Prefabs`. Never unpack them.
 - A screen has a `UiScreen` and a `CanvasGroup`, and a `ScreenNavigator` opens it. A button that goes back needs
   `BackButton`, because `ScreenNavigator.Back` returns a value and On Click cannot call it.
+- In `RunnerScene` one `ScreenNavigator`, on `MenusCanvas`, drives the screens of three canvases. The start and the results are
+  on `MenusCanvas`, a camera canvas, so the record particles show over them. The pause, its questions and the settings are on
+  overlay canvases: camera effects such as the enemy's lens distortion freeze with the time and would bend them.
+- Every screen over the HUD needs a full-size graphic that catches touches, or the pause button works under it.
+- `RunQuestion` asks before a run is lost. `RunningTime` starts the time again in a scene that a stopped run can lead to.
 - The fonts are static atlases. After adding a language or a new letter, run `UiThemeTests`. Lilita One has no capital ẞ.
 - Icons and the logo that come from `UiArt` as prefabs only show in Play Mode.
 
@@ -72,7 +77,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | Fixture | Covers |
 | ------- | ------ |
 | `FoundationMigrationTests` | Legacy saves load, deleting a save leaves no backup, data assets keep their types, the tutorial pauses only during a step |
-| `RunnerHudTests` | Only interactive HUD graphics catch touches |
+| `RunnerHudTests` | Only interactive HUD graphics catch touches, menus cover the HUD while open and let touches through while closed |
 | `ContentValidationTests` | No shared achievement conditions or rewards, every structure is obtainable, one lane width, only reachable biomes are installed |
 | `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
 | `ObstacleSafeLaneTests` | Every chunk keeps a lane without obstacles |
@@ -83,9 +88,10 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `LocalizationTests` | Every text has a translation in every locale |
 | `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |
 | `MainMenuTests` | The menu starts at home, its buttons go where they say, and its texts are localized |
+| `RunResultTests` | The stars, numbers and best values of the results |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
-| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, game over, records, and relics after a restart |
+| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, and relics after a restart |
 
 PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must derive from
 `GameSceneFixture`, which does this and closes the scene before restoring `SaveService`, because the game saves when it closes.

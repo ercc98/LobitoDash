@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6
-    m_Localized: 'Distancia:'
+    m_Localized: Distancia
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: "Puntuaci\xF3n:"
+    m_Localized: "Puntuaci\xF3n"
     m_Metadata:
       m_Items: []
   - m_Id: 8
@@ -100,6 +100,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 134575257539088384
     m_Localized: "Colecci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623859220480
+    m_Localized: "\xA1Nuevo r\xE9cord!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940736
+    m_Localized: "Una estrella por cada r\xE9cord que superes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940737
+    m_Localized: "R\xE9cord {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134581623917940738
+    m_Localized: "Men\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585015985803264
+    m_Localized: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717824
+    m_Localized: "\xBFReiniciar?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717825
+    m_Localized: "\xBFSalir de la carrera?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717826
+    m_Localized: "Perder\xE1s esta carrera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717827
+    m_Localized: Seguir jugando
     m_Metadata:
       m_Items: []
   references:

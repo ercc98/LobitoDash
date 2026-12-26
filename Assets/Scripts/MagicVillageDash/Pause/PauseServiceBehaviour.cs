@@ -20,20 +20,18 @@ namespace MagicVillageDash.Pause
 
         public void Pause(string reason = "Pause")
         {
+            if (IsPaused) return;
             service.Pause(reason);
-            AudioManager.Instance.Play(UIId.Accept);
+            AudioManager.Instance?.Play(UIId.Accept);
+        }
 
-        }
-        public void Resume(string reason = "Resume")
-        {
-            service.Resume(reason);
-            AudioManager.Instance.Play(UIId.Accept);
-        }
+        // Silent: the button that resumes plays its own cue.
+        public void Resume(string reason = "Resume") => service.Resume(reason);
+
         public void Toggle(string reason = "Toggle")
         {
-            service.Toggle(reason);
-          AudioManager.Instance.Play(UIId.Accept); 
-
-        } 
+            if (IsPaused) Resume(reason);
+            else Pause(reason);
+        }
     }
 }

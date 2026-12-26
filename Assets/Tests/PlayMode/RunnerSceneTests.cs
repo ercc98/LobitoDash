@@ -3,19 +3,27 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using ErccDev.Foundation.Loader;
+using ErccDev.Foundation.UI.Screens;
+using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Obstacles;
+using MagicVillageDash.Pause;
 using MagicVillageDash.Player;
 using MagicVillageDash.Score;
+using MagicVillageDash.Tutorial;
 using MagicVillageDash.UI;
 using MagicVillageDash.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace MagicVillageDash.Tests
@@ -74,10 +82,12 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(0f, One<GameSpeedController>().CurrentSpeed);
             float distance = One<DistanceTracker>().CurrentDistance;
 
-            var panel = (GameObject)new SerializedObject(One<SimpleGameMenus>()).FindProperty("gameOverPanel").objectReferenceValue;
-            yield return WaitFor(() => panel.activeInHierarchy, 5f);
+            var results = (ResultScreen)new SerializedObject(One<SimpleGameMenus>()).FindProperty("results").objectReferenceValue;
+            yield return WaitFor(() => results.gameObject.activeInHierarchy, 5f);
 
-            Assert.IsTrue(panel.activeInHierarchy);
+            Assert.IsTrue(results.gameObject.activeInHierarchy);
+            Assert.AreSame(results, One<ScreenNavigator>().Current);
+            Assert.AreEqual(0f, Time.timeScale);
             Assert.AreEqual(distance, One<DistanceTracker>().CurrentDistance);
         }
 
@@ -134,7 +144,204 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(999, Stats.bestCoins);
         }
 
+        [UnityTest]
+        public IEnumerator TheFirstRunEver_BeatsEveryRecord()
+        {
+            StartRun();
+            One<CoinCounter>().Add(3);
+            yield return new WaitForSeconds(0.5f);
+            yield return Crash();
+
+            var score = One<RunScoreSystem>();
+            Assert.AreEqual(3, score.Result.Records);
+            Assert.AreEqual(score.CurrentScore, score.Result.BestScore);
+
+            score.CommitIfBest();   // the end of the session commits again
+            Assert.AreEqual(3, score.Result.Records);
+
+            score.ResetRun();
+            Assert.AreEqual(0, score.Result.Records);
+        }
+
+        [UnityTest]
+        public IEnumerator ARunWithNothing_BeatsNoRecord()
+        {
+            One<RunScoreSystem>().ResetRun();
+            One<RunScoreSystem>().CommitIfBest();
+
+            Assert.AreEqual(0, One<RunScoreSystem>().Result.Records);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator PlayingAgain_KeepsTheWorldStillBehindTheCurtain()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            yield return Crash();
+            var ended = One<SimpleGameMenus>();
+            yield return WaitFor(() => Time.timeScale == 0f, 5f);
+
+            ended.OnPressRestart();
+            for (float end = Time.realtimeSinceStartup + 8f; ended && Time.realtimeSinceStartup < end;)
+            {
+                Assert.AreEqual(0f, Time.timeScale);
+                yield return null;
+            }
+
+            Assert.IsFalse(ended, "The scene did not restart.");
+            Assert.AreEqual(0f, Time.timeScale);   // the start screen waits with the time stopped
+        }
+
+        [UnityTest]
+        public IEnumerator ArrivingFromAStoppedRun_TimeRuns([Values("MainMenuScene", "DenScene")] string scene)
+        {
+            Assert.AreEqual(0f, Time.timeScale);
+
+            SceneLoader.Instance.LoadSceneAsync(scene);
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == scene && !SceneLoader.Instance.IsLoading, 8f);
+
+            Assert.AreEqual(scene, SceneManager.GetActiveScene().name);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator BeforeTheRun_TheStartScreenWaits()
+        {
+            Assert.AreEqual("StartScreen", Navigator.Current.name);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsNotEmpty(UiUnder(0.5f, 0.5f));
+
+            Assert.IsFalse(Navigator.Back(), "Back must not close the start screen.");
+            Assert.AreEqual("StartScreen", Navigator.Current.name);
+
+            Click("Start");
+            Assert.IsNull(Navigator.Current);
+            Assert.AreEqual(1f, Time.timeScale);
+            yield break;
+        }
+
+        // SwipeInputConfig ignores touches that start over UI.
+        [UnityTest]
+        public IEnumerator WhileRunning_TouchesReachTheWolf()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.5f);
+
+            foreach (var x in new[] { 0.1f, 0.5f, 0.9f })
+            foreach (var y in new[] { 0.05f, 0.25f, 0.5f, 0.75f })
+                CollectionAssert.IsEmpty(UiUnder(x, y), $"{x}, {y}");
+        }
+
+        [UnityTest]
+        public IEnumerator PausingAndGoingBack_ResumesTheRun()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+
+            Pause.Pause();
+            Assert.IsInstanceOf<PauseScreen>(Navigator.Current);
+            Assert.AreEqual(0f, Time.timeScale);
+
+            Navigator.Back();
+            Assert.IsFalse(Pause.IsPaused);
+            Assert.IsNull(Navigator.Current);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_OpenOverThePauseAndGoBackToIt()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            Pause.Pause();
+
+            Click("Settings");
+            Assert.AreEqual("SettingsMenu", Navigator.Current.name);
+
+            Click("AcceptButton");
+            Assert.IsInstanceOf<PauseScreen>(Navigator.Current);
+            Assert.IsTrue(Pause.IsPaused);
+            Assert.AreEqual(0f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator Back_ClosesTheQuestionBeforeThePause([Values("Restart", "Tutorial", "Den", "Leave")] string button)
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            Pause.Pause();
+
+            Click(button);
+            Assert.IsInstanceOf<UiPopup>(Navigator.Current);
+
+            Navigator.Back();
+            Assert.IsInstanceOf<PauseScreen>(Navigator.Current);
+            Assert.IsTrue(Pause.IsPaused);
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(Asset<PlayerProfileData>().TutorialCompleted);
+        }
+
+        [UnityTest]
+        public IEnumerator AcceptingFromPause_KeepsTheWorldStill([Values("Restart", "Tutorial", "Den", "Leave")] string button)
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            var tracker = One<DistanceTracker>();
+            Pause.Pause();
+            float distance = tracker.CurrentDistance;
+
+            Click(button);
+            Click("Left");
+            for (float end = Time.realtimeSinceStartup + 8f; tracker && Time.realtimeSinceStartup < end;)
+            {
+                Assert.AreEqual(distance, tracker.CurrentDistance);
+                Assert.AreEqual(0f, Time.timeScale);
+                yield return null;
+            }
+
+            Assert.IsFalse(tracker, "The scene did not change.");
+            Assert.IsFalse(_gameOver);
+            string expected = button switch { "Den" => "DenScene", "Leave" => "MainMenuScene", _ => "RunnerScene" };
+            Assert.AreEqual(expected, SceneManager.GetActiveScene().name);
+            Assert.AreEqual(button != "Tutorial", Asset<PlayerProfileData>().TutorialCompleted);
+        }
+
+        [UnityTest]
+        public IEnumerator ResumingInATutorialStep_StaysFrozen()
+        {
+            Asset<PlayerProfileData>().TutorialCompleted = false;
+            GameDataService._instance.SaveAll();
+            yield return Load(FirstScene);
+            StartRun();
+            One<TutorialManager>().NextStep();   // what a trigger on the track does
+            Assert.AreEqual(0f, Time.timeScale);
+
+            Pause.Pause();
+            yield return null;
+            Navigator.Back();
+            yield return null;
+
+            Assert.IsFalse(Pause.IsPaused);
+            Assert.IsNotNull(One<TutorialManager>().CurrentStep);
+            Assert.AreEqual(0f, Time.timeScale);
+        }
+
         // ---------- Helpers ----------
+
+        private static ScreenNavigator Navigator => One<ScreenNavigator>();
+
+        private static PauseServiceBehaviour Pause => One<PauseServiceBehaviour>();
+
+        private static void Click(string button) => All<Button>().Single(b => b.name == button && b.isActiveAndEnabled).onClick.Invoke();
+
+        private static List<string> UiUnder(float x, float y)
+        {
+            var hits = new List<RaycastResult>();
+            var point = new Vector2(Screen.width * x, Screen.height * y);
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = point }, hits);
+            return hits.Select(h => h.gameObject.name).ToList();
+        }
 
         private IEnumerator Crash()
         {

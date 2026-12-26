@@ -32,7 +32,12 @@ Change scenes with `SceneLoader.Instance.LoadSceneAsync(name)`, which covers the
 3. `PlayerController` raises `GameEvents.GameOver` when the player hits an `ObstacleHazard`.
 4. `RunController` stops the world, and `RunScoreSystem.CommitIfBest` saves new records. `AchievementManager` evaluates
    its conditions and `Interstitial` counts the finished run.
-5. `SimpleGameMenus` offers the interstitial, then opens the game-over panel.
+5. `SimpleGameMenus` offers the interstitial, then opens the results. `RunResultPresenter` fills them from
+   `IRunScoreSystem.Result`, with one star for each record beaten.
+
+`PauseMenuUI` joins `IPauseService` to the pause screen. It stops the time and, on resume, puts back the `timeScale` it
+found, which is 0 inside a tutorial step. Leaving a run sets it to 0 until the next scene: `SimpleGameMenus` or
+`RunningTime` takes it from there.
 
 When the player and the enemy want the same lane, `RunController` resolves it: they swap, or a defending character
 repels the intruder.
