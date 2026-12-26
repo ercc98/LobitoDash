@@ -6,7 +6,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 ## [Unreleased]
 
 ### Changed
-- Updated ErccDev Foundation from 2.3.0 to 2.8.1. Audio and the shared events and services are now separate assemblies.
+- Updated ErccDev Foundation from 2.3.0 to 2.9.0. Audio and the shared events and services are now separate assemblies.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
 
 ## [0.1.2] - 2026-12-23

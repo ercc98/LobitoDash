@@ -22,9 +22,9 @@ Game code depends on the Foundation package via UPM git URL:
 ```
 Foundation provides the reusable base (EventBus, SaveService, audio toolkit, swipe/touch input, scene
 loader, camera shaker, pause, tutorial, pooling/factories). Game scripts subclass/wire those bases.
-Currently on **Foundation 2.8.1**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the nine it uses
+Currently on **Foundation 2.9.0**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the nine it uses
 (`ErccDev.Foundation`, `.Shared` (EventBus, `GameContext`), `.Audio`, `.Save`, `.Input`, `.Tutorial`, `.Cameras`, `.Loader`,
-`.Bootstrap`); `.Haptics`, `.UI` and the UGUI ones exist but are not referenced. Types Foundation 2.0 dropped now live in the game,
+`.Bootstrap`); `.Haptics`, `.UI`, `.UI.Screens` and the UGUI ones exist but are not referenced. Types Foundation 2.0 dropped now live in the game,
 **keeping their old script GUIDs** so assets/scenes stay linked: `Data/SettingsData` and `Data/PlayerProfileData`
 (GUIDs `24a43b12…` / `053226bf…`), `Collectibles/ICollectible`, `Gameplay/GameEvents` (static `GameStarted`/`GameOver`).
 Achievement/tutorial contexts use Foundation's `GameContext`. `TutorialManager` is a `TutorialRunnerBase` in
