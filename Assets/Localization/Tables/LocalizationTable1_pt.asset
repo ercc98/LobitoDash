@@ -186,6 +186,26 @@ MonoBehaviour:
     m_Localized: Alta
     m_Metadata:
       m_Items: []
+  - m_Id: 134604664978837504
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586240
+    m_Localized: Conquistados {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586241
+    m_Localized: Continue jogando para descobrir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586242
+    m_Localized: Recompensa ganha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586243
+    m_Localized: "Ainda n\xE3o h\xE1 nada para colocar."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

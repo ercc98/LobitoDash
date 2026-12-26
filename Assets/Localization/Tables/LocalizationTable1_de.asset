@@ -186,6 +186,26 @@ MonoBehaviour:
     m_Localized: Hoch
     m_Metadata:
       m_Items: []
+  - m_Id: 134604664978837504
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586240
+    m_Localized: Erhalten {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586241
+    m_Localized: Spiel weiter, um es zu entdecken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586242
+    m_Localized: Belohnung erhalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586243
+    m_Localized: Noch nichts zu platzieren.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

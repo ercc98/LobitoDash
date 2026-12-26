@@ -186,6 +186,26 @@ MonoBehaviour:
     m_Localized: Haute
     m_Metadata:
       m_Items: []
+  - m_Id: 134604664978837504
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586240
+    m_Localized: Obtenus {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586241
+    m_Localized: "Continue \xE0 jouer pour le d\xE9couvrir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586242
+    m_Localized: "R\xE9compense obtenue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586243
+    m_Localized: "Rien \xE0 placer pour l'instant."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

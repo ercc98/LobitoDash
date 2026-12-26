@@ -3,7 +3,9 @@ using System.Linq;
 using ErccDev.Foundation.UI.Screens;
 using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Character.Interaction;
+using MagicVillageDash.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -81,6 +83,60 @@ namespace MagicVillageDash.Tests
                 .Select(p => p ? p.name : "missing");
 
             CollectionAssert.AreEqual(new[] { "StartScreen" }, names);
+        }
+
+        [TestCase("HUDCanvas")]
+        [TestCase("ToastUICanvas")]
+        public void Hud_UsesTheProjectTheme(string name)
+        {
+            var canvas = Canvas(name);
+            Assert.IsNotNull(canvas.GetComponent<UiThemeProvider>(), "no theme provider");
+
+            var plain = canvas.GetComponentsInChildren<TMP_Text>().Where(t => !t.GetComponent<ThemedText>()).Select(t => $"{t.transform.parent.name}/{t.name}");
+            CollectionAssert.IsEmpty(plain);
+        }
+
+        // The largest numbers a player is likely to reach.
+        [TestCase(typeof(CoinHUDText), 99999f)]
+        [TestCase(typeof(DistanceHUDText), 12345f)]
+        [TestCase(typeof(ScoreHUDText), 99999f)]
+        public void HudNumbers_FitTheirChips(System.Type counter, float value)
+        {
+            var hud = (MonoBehaviour)Canvas("HUDCanvas").GetComponentInChildren(counter, true);
+            hud.gameObject.SetActive(true);
+            var fields = new SerializedObject(hud);
+            var label = (TMP_Text)fields.FindProperty("label").objectReferenceValue;
+            var format = fields.FindProperty("format").stringValue;
+
+            if (counter == typeof(ScoreHUDText)) label.text = string.Format(format, (int)value);
+            else label.SetText(format, value);
+            label.ForceMeshUpdate(true);
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)hud.transform);
+
+            Assert.IsTrue(label.enableAutoSizing, "the number cannot shrink");
+            var shown = label.GetParsedText();
+            label.enableAutoSizing = false;
+            label.fontSize = label.fontSizeMin;
+
+            Assert.LessOrEqual(label.GetPreferredValues(shown).x, label.rectTransform.rect.width, shown);
+        }
+
+        [Test]
+        public void Toasts_NeverCatchTouches()
+        {
+            CollectionAssert.IsEmpty(CatchingTouches("ToastUICanvas").Select(Name));
+        }
+
+        // PauseServiceBehaviour plays the sound: a cue on the button would sound twice.
+        [Test]
+        public void ThePauseButton_PausesAndSoundsOnce()
+        {
+            var button = Canvas("HUDCanvas").GetComponentsInChildren<UiButton>(true).Single();
+
+            Assert.AreEqual(UiCue.None, button.Cue);
+            Assert.AreEqual(1, button.onClick.GetPersistentEventCount());
+            Assert.IsInstanceOf<Pause.PauseServiceBehaviour>(button.onClick.GetPersistentTarget(0));
+            Assert.AreEqual("Toggle", button.onClick.GetPersistentMethodName(0));
         }
 
         // ---------- Helpers ----------

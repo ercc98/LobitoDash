@@ -186,6 +186,26 @@ MonoBehaviour:
     m_Localized: Alta
     m_Metadata:
       m_Items: []
+  - m_Id: 134604664978837504
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586240
+    m_Localized: Conseguidos {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586241
+    m_Localized: Sigue jugando para descubrirlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586242
+    m_Localized: Recompensa ganada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586243
+    m_Localized: "A\xFAn no hay nada que colocar."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
