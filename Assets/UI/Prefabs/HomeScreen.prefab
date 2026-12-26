@@ -22,7 +22,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6319775421016434886, guid: 21a4c0af2cc58c343a86aa8aa369153d, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 92
+      value: 124
       objectReference: {fileID: 0}
     - target: {fileID: 6319775421016434886, guid: 21a4c0af2cc58c343a86aa8aa369153d, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -110,7 +110,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7966452273672688135, guid: 21a4c0af2cc58c343a86aa8aa369153d, type: 3}
       propertyPath: entries.Array.data[0].portrait.size.y
-      value: 92
+      value: 124
       objectReference: {fileID: 0}
     - target: {fileID: 7966452273672688135, guid: 21a4c0af2cc58c343a86aa8aa369153d, type: 3}
       propertyPath: entries.Array.data[0].portrait.position.y
