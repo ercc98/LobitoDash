@@ -20,9 +20,8 @@ namespace MagicVillageDash.Tests
     public sealed class SettingsTests
     {
         private bool _haptics;
-        private float _volume, _lodBias;
-        private int _level, _antiAliasing, _vSync, _mipmapLimit;
-        private ShadowQuality _shadows;
+        private float _volume;
+        private int _level;
         private GameObject _host;
         private SettingsData _data;
 
@@ -32,11 +31,6 @@ namespace MagicVillageDash.Tests
             _haptics      = HapticsService.Enabled;
             _volume       = AudioListener.volume;
             _level        = QualitySettings.GetQualityLevel();
-            _lodBias      = QualitySettings.lodBias;
-            _shadows      = QualitySettings.shadows;
-            _antiAliasing = QualitySettings.antiAliasing;
-            _vSync        = QualitySettings.vSyncCount;
-            _mipmapLimit  = QualitySettings.globalTextureMipmapLimit;
 
             _host = new GameObject("Settings");
             _data = ScriptableObject.CreateInstance<SettingsData>();
@@ -50,12 +44,7 @@ namespace MagicVillageDash.Tests
 
             HapticsService.Enabled = _haptics;
             AudioListener.volume   = _volume;
-            QualitySettings.SetQualityLevel(_level);
-            QualitySettings.lodBias                  = _lodBias;
-            QualitySettings.shadows                  = _shadows;
-            QualitySettings.antiAliasing             = _antiAliasing;
-            QualitySettings.vSyncCount               = _vSync;
-            QualitySettings.globalTextureMipmapLimit = _mipmapLimit;
+            QualitySettings.SetQualityLevel(_level, true);
         }
 
         [Test]
