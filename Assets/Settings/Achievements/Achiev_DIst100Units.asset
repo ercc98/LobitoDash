@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ErccDev.Foundation::ErccDev.Foundation.Core.Achievements.AchievementDefinition
   achievementId: dist_100_units
   hidden: 0
-  title: FIrst Steps
+  title: First Steps
   description: Run First 100 meters
   icon: {fileID: 21300000, guid: e076c149ac474437b64f6ccf8d25e067, type: 3}
   condition: {fileID: 11400000, guid: e9c4f8c2acef0c64499b86393cae3ef3, type: 2}

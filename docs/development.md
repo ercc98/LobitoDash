@@ -100,7 +100,8 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `MainMenuTests` | The menu starts at home, its buttons go where they say, and its texts are localized |
 | `RunResultTests` | The stars, numbers and best values of the results |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
-| `GallerySceneTests` (PlayMode) | The gallery speaks the player's language and its cards stand in columns |
+| `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
+| `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and its bars show the best run |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
 | `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, and relics after a restart |
 
