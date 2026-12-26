@@ -54,8 +54,6 @@ namespace MagicVillageDash.UI
             RefreshUIFromData();
 
             Bind();
-
-            Apply();
         }
 
         private void OnDisable()
