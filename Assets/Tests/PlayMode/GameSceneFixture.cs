@@ -35,7 +35,9 @@ namespace MagicVillageDash.Tests
 
         protected abstract string FirstScene { get; }
 
-        protected RunStatsData Stats => _snapshots.Keys.OfType<RunStatsData>().Single();
+        protected RunStatsData Stats => Asset<RunStatsData>();
+
+        protected T Asset<T>() where T : ScriptableObject => _snapshots.Keys.OfType<T>().Single();
 
         [UnitySetUp]
         public IEnumerator OpenFirstScene()
@@ -51,8 +53,8 @@ namespace MagicVillageDash.Tests
                 _snapshots[data] = JsonUtility.ToJson(data);
             }
 
-            _snapshots.Keys.OfType<PlayerProfileData>().Single().TutorialCompleted = true;
-            _snapshots.Keys.OfType<CollectionProgressData>().Single().Clear();
+            Asset<PlayerProfileData>().TutorialCompleted = true;
+            Asset<CollectionProgressData>().Clear();
             Stats.ResetAll();
 
             SceneManager.sceneLoaded += DenyAds;
@@ -74,7 +76,7 @@ namespace MagicVillageDash.Tests
             if (SceneLoader.Instance) Object.DestroyImmediate(SceneLoader.Instance.gameObject);   // its curtain may still be opening
 
             foreach (var (data, json) in _snapshots) JsonUtility.FromJsonOverwrite(json, data);
-            _snapshots.Keys.OfType<CollectionProgressData>().Single().Invalidate();
+            Asset<CollectionProgressData>().Invalidate();
             _snapshots.Clear();
             Time.timeScale = 1f;
 

@@ -15,8 +15,8 @@ MonoBehaviour:
   fallback: {fileID: 11400000, guid: ac63b0aa0dba8834abd108f571bf07a5, type: 2}
   entries:
   - key: logo
-    sprite: {fileID: 21300000, guid: 19665d618362d844a9b1c2cfe9a3b6d6, type: 3}
-    prefab: {fileID: 0}
+    sprite: {fileID: 0}
+    prefab: {fileID: 2275520148563962781, guid: 252c046c86b8c5f47b368417632a3ba2, type: 3}
     tint: 0
   - key: currency
     sprite: {fileID: 21300000, guid: 8ead93e05db0aa34186439c4204c6b0f, type: 3}
