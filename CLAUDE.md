@@ -77,11 +77,11 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `UI/` — HUD texts (`Coin/Distance/Score`), `SimpleGameMenus` (start and results), `RunResultPresenter` (one star for
     each record beaten), `PauseMenuUI` (joins `IPauseService` to Foundation's `PauseScreen`), `PauseStats`, `RunQuestion` (asks before a
     run is lost), `RunningTime` (sets `timeScale` to 1 in scenes reached from a stopped run), `SettingsMenuUI`, `CoinComboUI`,
-    `HomeScreen` (the records on the main menu), `BackButton` (On Click cannot call `ScreenNavigator.Back`), `DenEntryButton` (results and pause → den, badged when structures are unplaced), `DenSceneNav`.
+    `HomeScreen` (the records on the main menu), the HUD counters (`Assets/UI/Prefabs/HudChip.prefab`), `BackButton` (On Click cannot call `ScreenNavigator.Back`), `DenEntryButton` (results and pause → den, badged when structures are unplaced), `DenSceneNav`.
     In `RunnerScene` one `ScreenNavigator` (`MenusCanvas`) drives `MenusCanvas`, `PauseCanvas` and `SettingsCanvas`. Keep the pause on
     an overlay canvas: camera effects freeze with the time and bend camera canvases.
     `UI/Gallery/` — the rewards/achievements gallery (shipped as `CollectionScene`): `RewardsGalleryController`
-    fills a scrollable grid from `AchievementCatalog` + `CollectionCatalog`, asking the live
+    fills a scrollable `UiColumnGrid` (up to three columns) from `AchievementCatalog` + `CollectionCatalog`, asking the live
     `IAchievementService`/`ICollectionService` for owned-vs-locked state (achievements also show 0..1
     progress); `GalleryItemView` is the reused card; `GallerySceneNav` routes in/out. Read-only.
     **MagicVillageDash ▸ Build Rewards Gallery Scene** (`Editor/RewardsGallerySceneBuilder`) generates a separate
@@ -117,7 +117,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `Den/Placement/` — the den's "earn it → place it" loop: `DenPlacementController` (builds the tray as
     owned − placed, runs the tap-item → tap-slot place flow, rebuilds saved placements on load), `DenSlot`
     (a buildable spot tagged `DenSlot`, with a tappable arrow indicator and stable `SlotId`),
-    `DenTrayCarouselUI` + `DenTrayItemView` (swipeable bottom tray of unplaced structures),
+    `DenTrayCarouselUI` + `DenTrayItemView` (swipeable bottom tray of unplaced structures), `DenTrayEmptyHint` (says when it is empty),
     `DenInventory` (the single "tray = owned − placed" query, shared with `DenEntryButton`). Reward-agnostic
     and read-only against the collection; placement persists via `DenPlacementData`.
   - `Notifications/` — `NotificationManager` + `NotificationToastView` (game toasts on Foundation's
@@ -129,10 +129,11 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `BiomeDirectorTests`,
   `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing), `RunnerHudTests` (only interactive HUD graphics catch touches), `UiThemeTests` (Toy theme, fonts cover every
-  language), `MainMenuTests`, `RunResultTests` and `SettingsTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests` and `SceneCurtainTests` play
+  language), `MainMenuTests`, `RunResultTests`, `SettingsTests`, `ThemedScenesTests` (every built scene) and `DenTrayEmptyHintTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests`, `GallerySceneTests` and `SceneCurtainTests` play
   the real scenes on `GameSceneFixture` (temp save folder, data assets restored, no ads). Run both from the Test Runner.
 - `Assets/UI/` — the Toy look on Foundation's UI kit: `Resources/UiTheme` (with `UiPalette`, `UiStyle`, `UiArt`) and `Prefabs/`
   (variants of kit prefabs). Change colors, fonts and icons in the theme, not on each object. Fonts: Lilita One and Nunito Bold.
+  Text over the world uses the `LilitaOne-Regular SDF Outline` material.
 - `Assets/Scenes/` — enabled in the build: `IntroScene` (splash) → `MainMenuScene` (hub) → `RunnerScene` (gameplay),
   `DenScene` (meta-progression den, see below) and `CollectionScene` (gallery). `SampleScene` is listed but disabled;
   `DenScene_backup` is not in the build.
