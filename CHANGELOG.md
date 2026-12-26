@@ -5,9 +5,20 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 
 ## [Unreleased]
 
+### Added
+- The Toy theme for the interface: Lilita One and Nunito Bold, with its palette, style and art.
+- The main menu shows the best distance and the most coins of a run.
+- EditMode tests for the theme and the main menu, and PlayMode tests for the menu and scene changes.
+
 ### Changed
+- The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings, which keep
+  their old look for now.
+- Foundation's curtain covers scene changes. Easy Transition is no longer needed to open the project.
 - Updated ErccDev Foundation from 2.3.0 to 2.9.0. Audio and the shared events and services are now separate assemblies.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
+
+### Fixed
+- Two Portuguese texts, "Distância:" and "Pontuação:", had broken letters.
 
 ## [0.1.2] - 2026-12-23
 

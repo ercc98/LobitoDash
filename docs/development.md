@@ -25,6 +25,17 @@ Swipes, den panning and pinches ignore any touch that starts on a graphic with *
   does.
 - A `PhysicsRaycaster` in the scene would make its colliders count as UI.
 
+## Theme and screens
+
+The look lives in `Assets/UI/Resources/UiTheme.asset`, which points to `UiPalette`, `UiStyle` and `UiArt`. Change a color, a
+font or an icon there, not on each object.
+
+- Use Foundation's kit prefabs as instances, or as variants in `Assets/UI/Prefabs`. Never unpack them.
+- A screen has a `UiScreen` and a `CanvasGroup`, and a `ScreenNavigator` opens it. A button that goes back needs
+  `BackButton`, because `ScreenNavigator.Back` returns a value and On Click cannot call it.
+- The fonts are static atlases. After adding a language or a new letter, run `UiThemeTests`. Lilita One has no capital ẞ.
+- Icons and the logo that come from `UiArt` as prefabs only show in Play Mode.
+
 ## Adding content
 
 **Obstacle.** Add a trigger collider and `ObstacleHazard` to a prefab, and spawn it through an `ObstacleFactory`.
@@ -70,10 +81,14 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `DenInventoryTests` | The den tray is owned minus placed |
 | `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
 | `LocalizationTests` | Every text has a translation in every locale |
+| `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |
+| `MainMenuTests` | The menu starts at home, its buttons go where they say, and its texts are localized |
+| `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
+| `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
 | `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, game over, records, and relics after a restart |
 
-PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must do the same, and
-close the scene before restoring `SaveService`, because the game saves when it closes.
+PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must derive from
+`GameSceneFixture`, which does this and closes the scene before restoring `SaveService`, because the game saves when it closes.
 
 There is no CI, so run them before opening a pull request. Touch gestures also need a check on a device.
 

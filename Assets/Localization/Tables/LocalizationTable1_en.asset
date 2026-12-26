@@ -94,6 +94,14 @@ MonoBehaviour:
     m_Localized: Privacy options
     m_Metadata:
       m_Items: []
+  - m_Id: 134575257430036480
+    m_Localized: Den
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134575257539088384
+    m_Localized: Collection
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

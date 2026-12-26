@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c6f3eec9f15e194ca5464283c454b31, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: ErccDev.Foundation.UI.UGUI::ErccDev.Foundation.UI.UGUI.UiTheme
+  palette: {fileID: 11400000, guid: 423a081f7aa4cad479981feb5b99d194, type: 2}
+  style: {fileID: 11400000, guid: 9114c2f762f1d9847bbc4d8e3bbf3c1e, type: 2}
+  displayFont: {fileID: 11400000, guid: a55d2e083fb5dae43a45bf9aab9d4316, type: 2}
+  bodyFont: {fileID: 11400000, guid: 18cef86e395d57b4e99fb0d1d4b14583, type: 2}
+  art: {fileID: 11400000, guid: aab8b04251b7e8b42bd570863190ead7, type: 2}
+  motion:
+    press: 0.09
+    release: 0.24
+    refuse: 0.32
+    enter: 0.26
+    exit: 0.14
+    cover: 0.28
+    open: 0.32
+    overshoot: 1.5
+    sharpness: 3
+    step: 0
+    exitScale: 0.93
+    exitSlide: 0
+  curtain: {fileID: 4518150305135385553, guid: 7c426338cfe9b06498c653a66563cc00, type: 3}
+  cues:
+  - cue: 1
+    soundId: Continue
+    vibrate: 0
+    haptic: 0
+  - cue: 2
+    soundId: Back
+    vibrate: 0
+    haptic: 0
+  - cue: 3
+    soundId: Back
+    vibrate: 0
+    haptic: 4
+  - cue: 4
+    soundId: 
+    vibrate: 0
+    haptic: 1
+  - cue: 5
+    soundId: 
+    vibrate: 0
+    haptic: 3

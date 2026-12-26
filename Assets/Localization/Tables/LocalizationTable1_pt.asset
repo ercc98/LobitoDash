@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6
-    m_Localized: "Dist\uFFFDncia:"
+    m_Localized: "Dist\xE2ncia:"
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: "Pontua\uFFFD\uFFFDo:"
+    m_Localized: "Pontua\xE7\xE3o:"
     m_Metadata:
       m_Items: []
   - m_Id: 8
@@ -92,6 +92,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 132292808524206080
     m_Localized: "Op\xE7\xF5es de privacidade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134575257430036480
+    m_Localized: Toca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134575257539088384
+    m_Localized: "Cole\xE7\xE3o"
     m_Metadata:
       m_Items: []
   references:
