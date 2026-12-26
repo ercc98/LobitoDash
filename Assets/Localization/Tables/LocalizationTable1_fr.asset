@@ -138,6 +138,54 @@ MonoBehaviour:
     m_Localized: "Continuer \xE0 jouer"
     m_Metadata:
       m_Items: []
+  - m_Id: 134595962901139456
+    m_Localized: Musique
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471104
+    m_Localized: Ambiance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471105
+    m_Localized: Voix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471106
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471107
+    m_Localized: Effets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471108
+    m_Localized: Graphismes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471109
+    m_Localized: Vibration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471110
+    m_Localized: Oui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471111
+    m_Localized: Non
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471112
+    m_Localized: Basse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471113
+    m_Localized: Moyenne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471114
+    m_Localized: Haute
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -62,7 +62,8 @@ namespace MagicVillageDash.Tests
             CollectionAssert.Contains(texts, "140");
         }
 
-        private static Slider MusicSlider => Object.FindObjectsByType<Slider>(FindObjectsSortMode.None).Single(s => s.transform.parent.name == "Music");
+        private static Slider MusicSlider => Object.FindObjectsByType<Slider>(FindObjectsSortMode.None)
+            .Single(s => s.transform.parent.parent.name == "Music");   // row/column/slider
 
         private static void Click(string button)
             => Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Single(b => b.name == button).onClick.Invoke();

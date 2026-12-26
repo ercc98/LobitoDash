@@ -22,9 +22,9 @@ Game code depends on the Foundation package via UPM git URL:
 ```
 Foundation provides the reusable base (EventBus, SaveService, audio toolkit, swipe/touch input, scene
 loader, camera shaker, pause, tutorial, pooling/factories). Game scripts subclass/wire those bases.
-Currently on **Foundation 2.9.0**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the twelve it uses
+Currently on **Foundation 2.9.0**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the thirteen it uses
 (`ErccDev.Foundation`, `.Shared` (EventBus, `GameContext`), `.Audio`, `.Save`, `.Input`, `.Tutorial`, `.Cameras`, `.Loader`,
-`.Loader.UGUI`, `.UI.UGUI`, `.UI.Screens`, `.Bootstrap`); `.Haptics` and `.UI` exist but are not referenced. Types Foundation 2.0 dropped now live in the game,
+`.Loader.UGUI`, `.UI.UGUI`, `.UI.Screens`, `.Haptics`, `.Bootstrap`); `.UI` exists but is not referenced. Types Foundation 2.0 dropped now live in the game,
 **keeping their old script GUIDs** so assets/scenes stay linked: `Data/SettingsData` and `Data/PlayerProfileData`
 (GUIDs `24a43b12…` / `053226bf…`), `Collectibles/ICollectible`, `Gameplay/GameEvents` (static `GameStarted`/`GameOver`).
 Achievement/tutorial contexts use Foundation's `GameContext`. `TutorialManager` is a `TutorialRunnerBase` in
@@ -99,7 +99,9 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     stopped, or `GameDataService`'s save-on-quit re-writes the file.
   - `Tutorial/` — swipe-driven `TutorialManager`, `TutorialOverlayUI`, `TutorialTriggerStep`, context builders.
   - `Pause/` — `PauseApplier`, `PauseServiceBehaviour`.
-  - `Settings/` — `GraphicsQualityManager`, `SettingsApplier` + `ISettingsApplier`.
+  - `Settings/` — `GraphicsQualityManager`, `SettingsApplier` + `ISettingsApplier`: applies `SettingsData` at boot and after each
+    change, and mirrors the vibration switch into `HapticsService.Enabled`. The screen is `Assets/UI/Prefabs/SettingsScreen.prefab`,
+    shared by the menu and the run. `SettingsData` is the only store: never use the kit's `AudioSettingRow` or `DeviceSettingRow`.
   - `Data/` — `GameDataService`, `PlayerProfileData`, `SettingsData`, `RunStatsData`, `AchievementData`, `DenPlacementData` (slot↔entry
     placements for the den; ownership lives in the collection, this only records *where* each owned
     structure is built so the den rebuilds identically next session).
@@ -127,7 +129,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `BiomeDirectorTests`,
   `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing), `RunnerHudTests` (only interactive HUD graphics catch touches), `UiThemeTests` (Toy theme, fonts cover every
-  language), `MainMenuTests` and `RunResultTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests` and `SceneCurtainTests` play
+  language), `MainMenuTests`, `RunResultTests` and `SettingsTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests` and `SceneCurtainTests` play
   the real scenes on `GameSceneFixture` (temp save folder, data assets restored, no ads). Run both from the Test Runner.
 - `Assets/UI/` — the Toy look on Foundation's UI kit: `Resources/UiTheme` (with `UiPalette`, `UiStyle`, `UiArt`) and `Prefabs/`
   (variants of kit prefabs). Change colors, fonts and icons in the theme, not on each object. Fonts: Lilita One and Nunito Bold.

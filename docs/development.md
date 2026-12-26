@@ -38,6 +38,10 @@ font or an icon there, not on each object.
   overlay canvases: camera effects such as the enemy's lens distortion freeze with the time and would bend them.
 - Every screen over the HUD needs a full-size graphic that catches touches, or the pause button works under it.
 - `RunQuestion` asks before a run is lost. `RunningTime` starts the time again in a scene that a stopped run can lead to.
+- The settings are `Assets/UI/Prefabs/SettingsScreen.prefab`, used by the menu and the run. `SettingsData` is the only
+  store: do not use the kit's `AudioSettingRow` or `DeviceSettingRow`, which save to `PlayerPrefs`. `SettingsApplier`
+  applies it at boot and after each change, and mirrors the vibration switch into `HapticsService.Enabled`.
+- `UiPoseLayout` moves and re-activates what it lists. A piece that code hides must not be in its list.
 - The fonts are static atlases. After adding a language or a new letter, run `UiThemeTests`. Lilita One has no capital ẞ.
 - Icons and the logo that come from `UiArt` as prefabs only show in Play Mode.
 

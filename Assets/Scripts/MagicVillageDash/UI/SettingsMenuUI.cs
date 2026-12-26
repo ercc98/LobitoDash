@@ -1,20 +1,19 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using ErccDev.Foundation.UI.UGUI;
 using TMPro;
 using MagicVillageDash.Data;
 using MagicVillageDash.Settings;
-using MagicVillageDash.Audio;
 
 namespace MagicVillageDash.UI
 {
+    /// <summary>The settings screen: shows <see cref="SettingsData"/> and applies each change. Closing it is the navigator's job.</summary>
     public sealed class SettingsMenuUI : MonoBehaviour
     {
         [SerializeField] private SettingsData settings;
         [SerializeField] private MonoBehaviour settingsApplierProvider; // ISettingsApplier
-
-        [Header("UI")]
-        [SerializeField] private GameObject settingsMenuRoot;
-        [SerializeField] private Button acceptButton;
 
         [Header("Audio")]
         [SerializeField] private Slider masterSlider;
@@ -36,13 +35,20 @@ namespace MagicVillageDash.UI
         [SerializeField] private TMP_Dropdown qualityDropdown;
         [SerializeField] private Toggle vibrationToggle;
 
+        [Header("Texts")]
+        [SerializeField] private LocalizedString onText  = new("LocalizationTable1", "On");
+        [SerializeField] private LocalizedString offText = new("LocalizationTable1", "Off");
+        [SerializeField] private LocalizedString[] qualityNames =
+        {
+            new("LocalizationTable1", "Low"), new("LocalizationTable1", "Medium"), new("LocalizationTable1", "High")
+        };
+
         private ISettingsApplier applier;
         private bool suppressEvents;
 
         private void Awake()
         {
             applier = settingsApplierProvider as ISettingsApplier;
-            if (acceptButton != null) acceptButton.onClick.AddListener(OnCloseButtonClicked);
             if (settings == null) Debug.LogError($"{nameof(SettingsMenuUI)}: SettingsData missing.", this);
             if (applier == null) Debug.LogError($"{nameof(SettingsMenuUI)}: applierProvider must implement ISettingsApplier.", this);
         }
@@ -55,12 +61,25 @@ namespace MagicVillageDash.UI
 
             Bind();
 
-            Apply();
+            LocalizationSettings.SelectedLocaleChanged += Localize;
+            Localize(null);
         }
 
         private void OnDisable()
         {
             Unbind();
+            LocalizationSettings.SelectedLocaleChanged -= Localize;
+        }
+
+        // The switch and the list have words no LocalizeStringEvent can reach.
+        private void Localize(Locale _)
+        {
+            if (vibrationToggle is UiSwitch vibration) vibration.SetTexts(onText.GetLocalizedString(), offText.GetLocalizedString());
+
+            if (!qualityDropdown) return;
+            for (int i = 0; i < qualityDropdown.options.Count && i < qualityNames.Length; i++)
+                qualityDropdown.options[i].text = qualityNames[i].GetLocalizedString();
+            qualityDropdown.RefreshShownValue();
         }
 
         private void RefreshUIFromData()
@@ -145,12 +164,5 @@ namespace MagicVillageDash.UI
         
         private void OnQuality(int idx)         { if (suppressEvents) return; settings.QualityLevel = idx; Apply(); }
         private void OnVibration(bool on) { if (suppressEvents) return; settings.Vibration = on; Apply(); }
-
-        public void OnCloseButtonClicked()
-        {
-            if(settingsMenuRoot != null)
-                settingsMenuRoot.SetActive(false);
-            AudioManager.Instance.Play(UIId.Continue);
-        }
     }
 }

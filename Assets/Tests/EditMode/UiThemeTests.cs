@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using ErccDev.Foundation.Core.Haptics;
 using ErccDev.Foundation.UI.UGUI;
 using NUnit.Framework;
 using TMPro;
@@ -40,12 +41,47 @@ namespace MagicVillageDash.Tests
             }
         }
 
-        // The player cannot turn vibration off yet.
         [Test]
-        public void ProjectTheme_DoesNotVibrateYet()
+        public void ProjectTheme_VibratesOnTap()
         {
-            Assert.IsNotEmpty(_theme.cues);
-            Assert.IsFalse(_theme.cues.Any(c => c.vibrate));
+            var expected = new Dictionary<UiCue, HapticPreset>
+            {
+                { UiCue.Tap, HapticPreset.Light }, { UiCue.Back, HapticPreset.Light }, { UiCue.Locked, HapticPreset.Error },
+                { UiCue.Place, HapticPreset.Medium }, { UiCue.Win, HapticPreset.Success },
+            };
+
+            CollectionAssert.AreEquivalent(expected, _theme.cues.Where(c => c.vibrate).ToDictionary(c => c.cue, c => c.haptic));
+        }
+
+        // The switch of the settings silences the buttons of the kit too.
+        [Test]
+        public void VibrationOff_SilencesTheCues()
+        {
+            var previous = HapticsService.Default;
+            bool enabled = HapticsService.Enabled;
+            var fake = new CountingHaptics();
+            HapticsService.SetDefault(fake);
+            try
+            {
+                HapticsService.Enabled = false;
+                UiFeedback.Play(_theme, UiCue.Tap);
+                Assert.AreEqual(0, fake.Count);
+
+                HapticsService.Enabled = true;
+                UiFeedback.Play(_theme, UiCue.Tap);
+                Assert.AreEqual(1, fake.Count);
+            }
+            finally
+            {
+                HapticsService.Enabled = enabled;
+                HapticsService.SetDefault(previous);
+            }
+        }
+
+        private sealed class CountingHaptics : IHapticsService
+        {
+            public int Count;
+            public void Vibrate() => Count++;
         }
 
         [Test]

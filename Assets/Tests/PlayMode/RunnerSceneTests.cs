@@ -258,6 +258,7 @@ namespace MagicVillageDash.Tests
 
             Click("Settings");
             Assert.AreEqual("SettingsMenu", Navigator.Current.name);
+            Assert.IsFalse(All<Button>().Any(x => x.name == "PrivacyOptionsButton" && x.isActiveAndEnabled), "The ads consent can only be changed from the menu.");
 
             Click("AcceptButton");
             Assert.IsInstanceOf<PauseScreen>(Navigator.Current);

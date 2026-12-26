@@ -16,6 +16,7 @@
         "ErccDev.Foundation.UI.UGUI",
         "ErccDev.Foundation.UI.Screens",
         "ErccDev.Foundation.Bootstrap",
+        "ErccDev.Foundation.Haptics",
         "Unity.InputSystem",
         "Unity.Addressables",
         "Unity.Localization",

@@ -1,5 +1,6 @@
 using MagicVillageDash.Data;
 using MagicVillageDash.Audio;
+using ErccDev.Foundation.Core.Haptics;
 using UnityEngine;
 
 namespace MagicVillageDash.Settings
@@ -51,11 +52,14 @@ namespace MagicVillageDash.Settings
 
             GraphicsQualityManager.Apply(settings.QualityLevel);
 
+            HapticsService.Enabled = settings.Vibration;
+
             if (audioManager == null)
             {
                 audioManager = FindFirstObjectByType<AudioManager>();
             }
-            
+            if (audioManager == null) return;
+
             audioManager.SetMusicVolume(settings.MusicVolume);
             audioManager.SetSfxVolume(settings.SfxVolume);
             audioManager.SetAmbientVolume(settings.AmbientVolume);
@@ -67,9 +71,6 @@ namespace MagicVillageDash.Settings
             audioManager.SetSfxEnabled(settings.SfxEnabled);
             audioManager.SetUiEnabled(settings.UiEnabled);
             audioManager.SetVoiceEnabled(settings.VoiceEnabled);
-
-            // Vibration: apply via your own vibration service if you have one.
-            // Example: VibrationService.Enabled = settings.Vibration;
         }
         
     }

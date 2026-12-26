@@ -34,21 +34,21 @@ MonoBehaviour:
   cues:
   - cue: 1
     soundId: Continue
-    vibrate: 0
+    vibrate: 1
     haptic: 0
   - cue: 2
     soundId: Back
-    vibrate: 0
+    vibrate: 1
     haptic: 0
   - cue: 3
     soundId: Back
-    vibrate: 0
+    vibrate: 1
     haptic: 4
   - cue: 4
     soundId: 
-    vibrate: 0
+    vibrate: 1
     haptic: 1
   - cue: 5
     soundId: 
-    vibrate: 0
+    vibrate: 1
     haptic: 3

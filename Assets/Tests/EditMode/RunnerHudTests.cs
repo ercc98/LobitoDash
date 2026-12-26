@@ -67,7 +67,7 @@ namespace MagicVillageDash.Tests
         [Test]
         public void ThePause_IsDrawnOverTheCameraEffects()
         {
-            foreach (var screen in new UiScreen[] { One<PauseScreen>(), One<UiPopup>() })
+            foreach (var screen in new UiScreen[] { One<PauseScreen>(), One<UiPopup>(), Canvas("SettingsCanvas").GetComponentInChildren<UiScreen>(true) })
                 Assert.AreEqual(RenderMode.ScreenSpaceOverlay, screen.GetComponentInParent<Canvas>(true).renderMode, screen.name);
         }
 
@@ -85,7 +85,7 @@ namespace MagicVillageDash.Tests
 
         // ---------- Helpers ----------
 
-        private static readonly string[] Menus = { "MenusCanvas", "PauseCanvas" };
+        private static readonly string[] Menus = { "MenusCanvas", "PauseCanvas", "SettingsCanvas" };
 
         private T One<T>() where T : Component => _scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).Single();
 
