@@ -15,6 +15,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The den tray says when there is nothing left to place.
 - EditMode tests for the theme, the main menu, the results, the HUD, every themed scene, the empty den tray and the
   graphics levels, and PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
+- The gallery shows the achievements before the structures, with a bar for how close the best run came to each one.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
@@ -27,6 +28,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Each graphics option is now a quality level of its own. High is sharper than before, with smooth edges, more distant
   detail and soft shadows in the den. Medium looks like the old High, and Low renders fewer pixels.
 - New players start at Medium. Saved games keep their option.
+- A new title in toy letters replaces the ribbon in the menu and the start screen, and the app icon is the wolf, with the
+  two layers Android uses to shape it.
 - Foundation's curtain covers scene changes. Easy Transition is no longer needed to open the project.
 - Updated ErccDev Foundation from 2.3.0 to 2.9.0. Audio and the shared events and services are now separate assemblies.
 - Music and ambience come back after an audio device change or an interruption, such as a call.

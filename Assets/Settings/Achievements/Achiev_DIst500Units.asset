@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ErccDev.Foundation::ErccDev.Foundation.Core.Achievements.AchievementDefinition
   achievementId: run_500_meters
   hidden: 0
-  title: FIrst Steps
+  title: First Steps
   description: Run First 500 meters
   icon: {fileID: 21300000, guid: 2a1accb2fb75489d953c026f0cf422ab, type: 3}
   condition: {fileID: 11400000, guid: 02053a5db89107b4badd433b287fc290, type: 2}

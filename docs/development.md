@@ -47,7 +47,9 @@ font or an icon there, not on each object.
 - Text drawn over the world uses the `LilitaOne-Regular SDF Outline` material. Assign it after `ThemedText`, which resets
   the material when it changes the font.
 - The fonts are static atlases. After adding a language or a new letter, run `UiThemeTests`. Lilita One has no capital ẞ.
-- Icons and the logo that come from `UiArt` as prefabs only show in Play Mode.
+- Art that comes from `UiArt` as a prefab only shows in Play Mode.
+- The title and the app icons are the `lobito_*` files in `Assets/Images/Logos/`. The title is the `logo` art of `UiArt`,
+  and the icons are set in the Player settings. The 512 px icon and the feature graphic are for the store listing.
 
 ## Adding content
 
@@ -102,11 +104,13 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
 | `LocalizationTests` | Every text has a translation in every locale |
 | `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |
+| `BrandTests` | The theme has the game title, and the app icon has its Android layers |
 | `MainMenuTests` | The menu starts at home, its buttons go where they say, and its texts are localized |
 | `RunResultTests` | The stars, numbers and best values of the results |
 | `GraphicsQualityTests` | Every graphics option has its own level on a phone and looks better than the one below, new players start at Medium |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
-| `GallerySceneTests` (PlayMode) | The gallery speaks the player's language and its cards stand in columns |
+| `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
+| `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and its bars show the best run |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
 | `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, and relics after a restart |
 

@@ -5,6 +5,7 @@ using ErccDev.Foundation.Core.Achievements;
 using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Achievements;
 using MagicVillageDash.Collections;
+using MagicVillageDash.Data;
 
 namespace MagicVillageDash.UI.Gallery
 {
@@ -14,7 +15,7 @@ namespace MagicVillageDash.UI.Gallery
     /// locked. Read-only — it asks the live services (<see cref="IAchievementService"/> /
     /// <see cref="ICollectionService"/>) for ownership and never mutates progress.
     ///
-    /// Two sections share one prefab: achievements (with live 0..1 progress for in-flight ones) and
+    /// Two sections share one prefab: achievements (with 0..1 progress, taken from the best run) and
     /// collection rewards (owned-or-not). Either catalog can be left empty to show just the other.
     /// </summary>
     public sealed class RewardsGalleryController : MonoBehaviour
@@ -22,6 +23,10 @@ namespace MagicVillageDash.UI.Gallery
         [Header("Catalogs (the authored source of truth)")]
         [SerializeField] private AchievementCatalog achievementCatalog;
         [SerializeField] private CollectionCatalog collectionCatalog;
+
+        [Header("Records")]
+        [Tooltip("Fills the bars of the single-run achievements: no run is in progress here.")]
+        [SerializeField] private RunStatsData runStats;
 
         [Header("Services (resolved at runtime if left empty)")]
         [SerializeField] private MonoBehaviour achievementServiceProvider;   // IAchievementService
@@ -65,9 +70,8 @@ namespace MagicVillageDash.UI.Gallery
                 {
                     if (def == null) continue;
                     bool owned = _achievements != null && _achievements.IsUnlocked(def.achievementId);
-                    float prog = _achievements != null ? _achievements.GetProgress01(def.achievementId) : -1f;
-
-                    Spawn().Bind(def.icon, def.title, def.description, owned, def.hidden, prog);
+                    
+                    Spawn().Bind(def.icon, def.title, def.description, owned, def.hidden, Progress(def));
                     total++; if (owned) earned++;
                 }
 
@@ -83,6 +87,12 @@ namespace MagicVillageDash.UI.Gallery
 
             if (summaryText != null)
                 summaryText.text = summaryFormat.GetLocalizedString(earned, total);
+        }
+
+        private float Progress(AchievementDefinition def)
+        {
+            if (runStats != null && def.condition is IBestRunProgress best) return best.BestProgress01(runStats);
+            return _achievements != null ? _achievements.GetProgress01(def.achievementId) : -1f;
         }
 
         private GalleryItemView Spawn() => Instantiate(itemPrefab, itemContainer);
