@@ -21,7 +21,8 @@ Components depend on interfaces (`ILaneMover`, `IRunScoreSystem`, `IBiomeDirecto
 except `CollectionScene`. In the Editor, reach the gallery from `MainMenuScene`, or those services will be missing.
 `AchievementManager` and `CollectionManager` exist in `RunnerScene` and `CollectionScene`.
 
-Change scenes with `SceneLoader.Instance.LoadSceneAsync(name)`, which plays the transition.
+Change scenes with `SceneLoader.Instance.LoadSceneAsync(name)`, which covers the change with the curtain of
+`UiTheme`. The loader is Foundation's `CurtainSceneLoader`, and it ignores a request while another change is running.
 
 ## A run, from start to finish
 
