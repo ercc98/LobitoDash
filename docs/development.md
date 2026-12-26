@@ -24,6 +24,7 @@ Swipes, den panning and pinches ignore any touch that starts on a graphic with *
 - For an overlay that only shows information, turn off `blocksRaycasts` on its `CanvasGroup`, as `NotificationToastView`
   does.
 - A `PhysicsRaycaster` in the scene would make its colliders count as UI.
+- The den's tray panel catches touches on purpose, so a drag that starts on it does not pan the camera.
 
 ## Theme and screens
 
@@ -42,6 +43,9 @@ font or an icon there, not on each object.
   store: do not use the kit's `AudioSettingRow` or `DeviceSettingRow`, which save to `PlayerPrefs`. `SettingsApplier`
   applies it at boot and after each change, and mirrors the vibration switch into `HapticsService.Enabled`.
 - `UiPoseLayout` moves and re-activates what it lists. A piece that code hides must not be in its list.
+- `Assets/UI/Prefabs/HudChip.prefab` is the chip for a number with an icon.
+- Text drawn over the world uses the `LilitaOne-Regular SDF Outline` material. Assign it after `ThemedText`, which resets
+  the material when it changes the font.
 - The fonts are static atlases. After adding a language or a new letter, run `UiThemeTests`. Lilita One has no capital ẞ.
 - Icons and the logo that come from `UiArt` as prefabs only show in Play Mode.
 
@@ -81,7 +85,9 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | Fixture | Covers |
 | ------- | ------ |
 | `FoundationMigrationTests` | Legacy saves load, deleting a save leaves no backup, data assets keep their types, the tutorial pauses only during a step |
-| `RunnerHudTests` | Only interactive HUD graphics catch touches, menus cover the HUD while open and let touches through while closed |
+| `RunnerHudTests` | Only interactive HUD graphics catch touches, menus cover the HUD while open and let touches through while closed, the HUD and toasts use the theme, large numbers fit their chips, the pause button sounds once |
+| `ThemedScenesTests` | Every canvas and text of the built scenes uses the theme, the gallery card's states, the den tray, the back and collection buttons |
+| `DenTrayEmptyHintTests` | The den tray's hint shows only when it has no cell |
 | `ContentValidationTests` | No shared achievement conditions or rewards, every structure is obtainable, one lane width, only reachable biomes are installed |
 | `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
 | `ObstacleSafeLaneTests` | Every chunk keeps a lane without obstacles |
@@ -94,6 +100,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `MainMenuTests` | The menu starts at home, its buttons go where they say, and its texts are localized |
 | `RunResultTests` | The stars, numbers and best values of the results |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
+| `GallerySceneTests` (PlayMode) | The gallery speaks the player's language and its cards stand in columns |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
 | `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, and relics after a restart |
 

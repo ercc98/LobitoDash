@@ -12,20 +12,25 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The results give one star for each record beaten in the run: distance, coins and score.
 - Restarting, replaying the tutorial, opening the den and quitting from the pause ask before the run is lost.
 - The pause shows the distance and coins of the run, and its den button shows how many structures are waiting.
-- EditMode tests for the theme, the main menu and the results, and PlayMode tests for the menu, scene changes, the start
-  screen and the pause.
+- The den tray says when there is nothing left to place.
+- EditMode tests for the theme, the main menu, the results, the HUD, every themed scene and the empty den tray, and
+  PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
 - The start, pause and results screens are rebuilt with the same kit, and Back works on them. The wolf that reacts to taps
   shows only on the start screen, because the results have their buttons where it stood.
 - The settings are rebuilt with the same kit, translated, and are one screen for the menu and the run.
+- The HUD, the toasts, the gallery and the den use the Toy theme and stay inside the safe area. Coins and distance are
+  chips, and the gallery's cards stand in up to three columns.
+- The gallery's summary and buttons are translated, and the den's tray is titled "Den" instead of "Collection".
 - Foundation's curtain covers scene changes. Easy Transition is no longer needed to open the project.
 - Updated ErccDev Foundation from 2.3.0 to 2.9.0. Audio and the shared events and services are now separate assemblies.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
 
 ### Fixed
 - Pausing during a tutorial step and resuming no longer lets the step run.
+- Earned entries in the gallery show their gold frame.
 - The settings no longer cover their own rows with the Accept button on short and wide screens.
 - Leaving a run no longer lets the world move behind the scene change.
 - The coin combo text no longer stays on top of the pause and the results.
