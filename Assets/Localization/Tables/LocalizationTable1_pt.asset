@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6
-    m_Localized: "Dist\uFFFDncia:"
+    m_Localized: "Dist\xE2ncia:"
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: "Pontua\uFFFD\uFFFDo:"
+    m_Localized: "Pontua\xE7\xE3o:"
     m_Metadata:
       m_Items: []
   - m_Id: 8
