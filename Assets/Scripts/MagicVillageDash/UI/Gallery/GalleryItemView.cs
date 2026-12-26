@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
 using TMPro;
 
 namespace MagicVillageDash.UI.Gallery
@@ -28,6 +29,8 @@ namespace MagicVillageDash.UI.Gallery
         [SerializeField] private Color lockedTint = new(0.15f, 0.15f, 0.15f, 1f);
         [Tooltip("Placeholder sprite shown for hidden/secret entries that aren't earned yet.")]
         [SerializeField] private Sprite hiddenIcon;
+        [Tooltip("Stands in for the description of a hidden entry.")]
+        [SerializeField] private LocalizedString hiddenDescription = new("LocalizationTable1", "Keep playing to discover this one.");
 
         [Header("Progress (achievements)")]
         [Tooltip("Optional fill bar for partially-completed achievements. Hidden when owned or unused.")]
@@ -62,7 +65,7 @@ namespace MagicVillageDash.UI.Gallery
                 titleText.text = reveal ? title : "???";
 
             if (descriptionText != null)
-                descriptionText.text = reveal ? description : "Keep playing to discover this one.";
+                descriptionText.text = reveal ? description : hiddenDescription.GetLocalizedString();
 
             if (earnedFrame != null)
                 earnedFrame.SetActive(owned);

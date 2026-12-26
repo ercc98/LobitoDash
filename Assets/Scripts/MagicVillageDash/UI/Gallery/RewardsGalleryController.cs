@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Localization;
 using TMPro;
 using ErccDev.Foundation.Core.Achievements;
 using ErccDev.Foundation.Core.Collection;
@@ -34,6 +35,7 @@ namespace MagicVillageDash.UI.Gallery
         [Header("Summary (optional)")]
         [Tooltip("e.g. \"Earned 5 / 13\". Counts both sections together.")]
         [SerializeField] private TMP_Text summaryText;
+        [SerializeField] private LocalizedString summaryFormat = new("LocalizationTable1", "Earned {0} / {1}");
 
         private IAchievementService _achievements;
         private ICollectionService  _collection;
@@ -80,7 +82,7 @@ namespace MagicVillageDash.UI.Gallery
                 }
 
             if (summaryText != null)
-                summaryText.text = $"Earned {earned} / {total}";
+                summaryText.text = summaryFormat.GetLocalizedString(earned, total);
         }
 
         private GalleryItemView Spawn() => Instantiate(itemPrefab, itemContainer);
