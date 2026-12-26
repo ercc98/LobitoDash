@@ -183,6 +183,26 @@ MonoBehaviour:
     m_Key: High
     m_Metadata:
       m_Items: []
+  - m_Id: 134604664978837504
+    m_Key: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586240
+    m_Key: Earned {0} / {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586241
+    m_Key: Keep playing to discover this one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586242
+    m_Key: Reward Earned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134604665016586243
+    m_Key: Nothing to place yet.
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
