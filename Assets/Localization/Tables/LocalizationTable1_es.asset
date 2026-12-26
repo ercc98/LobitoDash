@@ -118,6 +118,26 @@ MonoBehaviour:
     m_Localized: "Men\xFA"
     m_Metadata:
       m_Items: []
+  - m_Id: 134585015985803264
+    m_Localized: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717824
+    m_Localized: "\xBFReiniciar?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717825
+    m_Localized: "\xBFSalir de la carrera?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717826
+    m_Localized: "Perder\xE1s esta carrera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717827
+    m_Localized: Seguir jugando
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

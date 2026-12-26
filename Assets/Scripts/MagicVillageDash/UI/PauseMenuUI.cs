@@ -1,34 +1,44 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using ErccDev.Foundation.Audio;
 using ErccDev.Foundation.Core.Pause;
 using ErccDev.Foundation.Loader;
-using MagicVillageDash.Data;
+using ErccDev.Foundation.UI.Screens;
+using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Audio;
-using ErccDev.Foundation.Audio;
+using MagicVillageDash.Data;
 
 namespace MagicVillageDash.UI
 {
+    /// <summary>
+    /// Joins the pause of the game to its <see cref="PauseScreen"/>: stops the time while paused, asks before a run is
+    /// lost, and opens the settings. Leaving keeps the time stopped, so nothing moves behind the curtain.
+    /// </summary>
     public sealed class PauseMenuUI : MonoBehaviour
     {
-        [SerializeField] private MonoBehaviour pauseServiceProvider;
-        
+        [SerializeField] private MonoBehaviour pauseServiceProvider; // IPauseService
 
+        [Header("Screens")]
+        [SerializeField] private ScreenNavigator navigator;
+        [SerializeField] private PauseScreen screen;
+        [SerializeField] private UiPopup popup;
+        [SerializeField] private UiScreen settings;
 
-        [Header("UI")]
-        [SerializeField] private GameObject pauseMenuRoot;
-        [SerializeField] private Button resumeButton;
-        [SerializeField] private Button settingsButton;  
-        [SerializeField] private Button quitButton;
-        [SerializeField] private Button restartButton;
+        [Header("Buttons")]
+        [SerializeField] private Button settingsButton;
         [SerializeField] private Button tutorialButton;
-        [SerializeField] private GameObject settingsMenuGO; // SettingsMenuUI (optional)
+
+        [Header("Questions")]
+        [SerializeField] private RunQuestion restartQuestion = new("Restart?", "Restart");
+        [SerializeField] private RunQuestion leaveQuestion   = new("Leave the run?", "Quit");
 
         [Header("Tutorial reset")]
         [SerializeField] private PlayerProfileData playerProfileData;
 
-        [SerializeField] private bool useTimeScalePause = true;
-
         private IPauseService pause;
+        private float timeScaleBefore = 1f;
 
         private void Awake()
         {
@@ -40,80 +50,76 @@ namespace MagicVillageDash.UI
                 return;
             }
 
-            if (resumeButton != null) resumeButton.onClick.AddListener(OnResumeClicked);
-
-            // Optional buttons
-            if (settingsButton != null) settingsButton.onClick.AddListener(OnSettingsClicked);
-            if (quitButton != null) quitButton.onClick.AddListener(OnQuitClicked);
-            if (restartButton != null) restartButton.onClick.AddListener(OnRestartClicked);
-            if (tutorialButton != null) tutorialButton.onClick.AddListener(OnTutorialClicked);
+            screen.Bind(pause, navigator);
+            screen.onRestart.AddListener(RestartRun);
+            screen.onLeave.AddListener(() => LeaveTo("MainMenuScene"));
+            settingsButton.onClick.AddListener(() => navigator.Push(settings));
+            tutorialButton.onClick.AddListener(() => restartQuestion.Ask(popup, navigator, ReplayTutorial));
         }
-        
 
         private void OnEnable()
         {
-            pause.Changed += OnPauseChanged;
-
-            ApplyPauseState(pause.IsPaused, "Sync");
+            if (pause != null) pause.Changed += OnPauseChanged;
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
         }
 
         private void OnDisable()
         {
-            if (pause != null)
-                pause.Changed -= OnPauseChanged;
+            if (pause != null) pause.Changed -= OnPauseChanged;
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         }
 
         private void OnPauseChanged(bool isPaused, string reason)
         {
-            ApplyPauseState(isPaused, reason);
+            if (!isPaused)
+            {
+                Time.timeScale = timeScaleBefore;   // 0 inside a tutorial step
+                return;
+            }
+
+            timeScaleBefore = Time.timeScale;
+            Time.timeScale  = 0f;
+            FillQuestions();
         }
 
-        private void ApplyPauseState(bool isPaused, string reason)
+        private void OnLocaleChanged(Locale _)
         {
-            if (pauseMenuRoot != null)
-                pauseMenuRoot.SetActive(isPaused);
-
-            if (useTimeScalePause)
-                Time.timeScale = isPaused ? 0f : 1f;
+            if (pause.IsPaused) FillQuestions();
         }
 
-        private void OnResumeClicked()
+        private void FillQuestions()
         {
-            pause.Resume("ResumeButton");            
-        }
-
-        private void OnSettingsClicked()
-        {
-            settingsMenuGO?.SetActive(true);
-            AudioManager.Instance.Play(UIId.Continue);
-        }
-
-        private void OnQuitClicked()
-        {
-            SceneLoader.Instance.LoadSceneAsync("MainMenuScene");
-            AudioManager.Instance.Play(UIId.Back);
-        }
-
-        private void OnRestartClicked()
-        {
-            SceneLoader.Instance.LoadSceneAsync("RunnerScene");
-            AudioManager.Instance.Play(UIId.Back);
-            AudioManager.Instance?.StopLoop(SoundCategory.Music);
+            screen.restartTitle   = restartQuestion.Title;
+            screen.restartBody    = restartQuestion.Body;
+            screen.restartConfirm = restartQuestion.Confirm;
+            screen.leaveTitle     = leaveQuestion.Title;
+            screen.leaveBody      = leaveQuestion.Body;
+            screen.leaveConfirm   = leaveQuestion.Confirm;
+            screen.keepPlaying    = restartQuestion.KeepPlaying;
         }
 
         // Clears the "tutorial seen" flag and restarts the run so the tutorial replays from the top.
-        private void OnTutorialClicked()
+        private void ReplayTutorial()
         {
             if (playerProfileData != null)
             {
                 playerProfileData.TutorialCompleted = false;
                 GameDataService._instance?.SaveAll();
             }
+            RestartRun();
+        }
 
-            pause.Resume("TutorialButton"); // restore timeScale before reloading
-            SceneLoader.Instance.LoadSceneAsync("RunnerScene");
-            AudioManager.Instance.Play(UIId.Back);
+        private void RestartRun()
+        {
             AudioManager.Instance?.StopLoop(SoundCategory.Music);
+            LeaveTo("RunnerScene");
+        }
+
+        // The pause screen resumes before it answers: stop the time again until the next scene takes it.
+        private static void LeaveTo(string scene)
+        {
+            Time.timeScale = 0f;
+            SceneLoader.Instance.LoadSceneAsync(scene);
         }
     }
 }

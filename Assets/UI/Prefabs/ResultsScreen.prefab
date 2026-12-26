@@ -163,13 +163,73 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 24799542598699589, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 24799542598699589, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 774311289572364819, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 774311289572364819, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2682277974963454859, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 2682277974963454859, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2682277974963454859, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3449667798206520285, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 3449667798206520285, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3449667798206520285, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3837252563157890806, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
       propertyPath: m_text
       value: Play Again
       objectReference: {fileID: 0}
+    - target: {fileID: 4872531235440229633, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4872531235440229633, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7653709439150660936, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
       propertyPath: m_Name
       value: ResultsScreen
+      objectReference: {fileID: 0}
+    - target: {fileID: 7789257921374514329, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_fontSizeMin
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 7789257921374514329, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_TextWrappingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7789257921374514329, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -338,7 +398,49 @@ MonoBehaviour:
   newDropBadge: {fileID: 4973515490745488891}
   newDropCount: {fileID: 661883708394712149}
   hideWhenNothingToPlace: 0
+  popup: {fileID: 0}
+  navigator: {fileID: 0}
+  leaveQuestion:
+    title:
+      m_TableReference:
+        m_TableCollectionName: LocalizationTable1
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: Leave the run?
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    body:
+      m_TableReference:
+        m_TableCollectionName: LocalizationTable1
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: This run will be lost.
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    confirm:
+      m_TableReference:
+        m_TableCollectionName: LocalizationTable1
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: Quit
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    keepPlaying:
+      m_TableReference:
+        m_TableCollectionName: LocalizationTable1
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: Keep playing
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
   denSceneName: DenScene
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &4973515490745488891 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2435425419448452294, guid: e8ca28f507599734499e1bbab3d46ba6, type: 3}

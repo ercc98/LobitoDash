@@ -118,6 +118,26 @@ MonoBehaviour:
     m_Localized: "Men\xFC"
     m_Metadata:
       m_Items: []
+  - m_Id: 134585015985803264
+    m_Localized: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717824
+    m_Localized: Neu starten?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717825
+    m_Localized: Lauf verlassen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717826
+    m_Localized: Dieser Lauf geht verloren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717827
+    m_Localized: Weiterspielen
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -115,6 +115,26 @@ MonoBehaviour:
     m_Key: Menu
     m_Metadata:
       m_Items: []
+  - m_Id: 134585015985803264
+    m_Key: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717824
+    m_Key: Restart?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717825
+    m_Key: Leave the run?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717826
+    m_Key: This run will be lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134585016048717827
+    m_Key: Keep playing
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

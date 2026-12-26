@@ -3,7 +3,6 @@ using UnityEngine.SceneManagement;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Score;
 using System.Collections;
-using MagicVillageDash.Audio;
 using ErccDev.Foundation.Loader;
 using ErccDev.Foundation.UI.Screens;
 using ErccDev.Foundation.UI.UGUI;
@@ -12,8 +11,7 @@ namespace MagicVillageDash.UI
 {
     public sealed class SimpleGameMenus : MonoBehaviour
     {
-        [Header("Panels")]
-        [SerializeField] private GameObject startPanel;
+        [Header("Screens")]
         [SerializeField] private ScreenNavigator navigator;
         [SerializeField] private ResultScreen results;
         [SerializeField] private RunResultLabels labels = new();
@@ -28,8 +26,7 @@ namespace MagicVillageDash.UI
         {
             runScoreSystem = runScoreSystemProvider as IRunScoreSystem ?? FindAnyObjectByType<RunScoreSystem>(FindObjectsInactive.Exclude);
 
-            SetPanel(startPanel,  true);
-            Time.timeScale = 0f;
+            Time.timeScale = 0f;   // the start screen, the navigator's first, waits for the player
 
             _started = false;
             _ended   = false;
@@ -50,10 +47,9 @@ namespace MagicVillageDash.UI
             if (_started) return;
             _started = true;
             
-            SetPanel(startPanel, false);
+            navigator.Reset(null);
             Time.timeScale = 1f;
 
-            AudioManager.Instance.Play(UIId.Accept);
             GameEvents.RaiseGameStarted();
         }
 
@@ -87,10 +83,5 @@ namespace MagicVillageDash.UI
         }
 
         void OnGameStarted() {  }
-
-        static void SetPanel(GameObject go, bool on)
-        {
-            if (go && go.activeSelf != on) go.SetActive(on);
-        }
     }
 }

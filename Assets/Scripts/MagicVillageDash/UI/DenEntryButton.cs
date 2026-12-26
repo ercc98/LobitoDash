@@ -4,6 +4,7 @@ using TMPro;
 using ErccDev.Foundation.Audio;
 using ErccDev.Foundation.Loader;
 using ErccDev.Foundation.Core.Collection;
+using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Audio;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
@@ -12,10 +13,10 @@ using MagicVillageDash.Den.Placement;
 namespace MagicVillageDash.UI
 {
     /// <summary>
-    /// The doorway from a finished run into the den. Lives on the game-over panel: when that panel
-    /// activates, <see cref="OnEnable"/> badges the button if the run left any owned-but-unplaced
-    /// structures waiting (tray = owned − placed), and tapping it loads the den. Read-only against the
-    /// collection — discoveries happen during the run; this only reflects and routes.
+    /// The doorway from a run into the den, on the results and on the pause. When its screen activates,
+    /// <see cref="OnEnable"/> badges the button if there are owned-but-unplaced structures waiting
+    /// (tray = owned − placed), and tapping it loads the den, asking first when a run would be lost.
+    /// Read-only against the collection — discoveries happen during the run; this only reflects and routes.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DenEntryButton : MonoBehaviour
@@ -33,6 +34,12 @@ namespace MagicVillageDash.UI
         [SerializeField] private TMP_Text newDropCount;
         [Tooltip("Optional: hide the whole button until the den has earned its first structure.")]
         [SerializeField] private bool hideWhenNothingToPlace = false;
+
+        [Header("Question (only while a run is on)")]
+        [Tooltip("Empty: the den opens at once.")]
+        [SerializeField] private UiPopup popup;
+        [SerializeField] private ScreenNavigator navigator;
+        [SerializeField] private RunQuestion leaveQuestion = new("Leave the run?", "Quit");
 
         [Header("Scene")]
         [SerializeField] private string denSceneName = "DenScene";
@@ -63,8 +70,14 @@ namespace MagicVillageDash.UI
 
         private void OnClick()
         {
+            if (popup && navigator) leaveQuestion.Ask(popup, navigator, OpenDen);
+            else OpenDen();
+        }
+
+        private void OpenDen()
+        {
             AudioManager.Instance?.StopLoop(SoundCategory.Music);
-            Time.timeScale = 1f;                 // game-over froze it; clear before leaving the scene
+            Time.timeScale = 0f;                 // nothing moves behind the curtain; the den's RunningTime restores it
             SceneLoader.Instance.LoadSceneAsync(denSceneName);
         }
     }
