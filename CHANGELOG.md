@@ -24,6 +24,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The HUD, the toasts, the gallery and the den use the Toy theme and stay inside the safe area. Coins and distance are
   chips, and the gallery's cards stand in up to three columns.
 - The gallery's summary and buttons are translated, and the den's tray is titled "Den" instead of "Collection".
+- A new title in toy letters replaces the ribbon in the menu and the start screen, and the app icon is the wolf, with the
+  two layers Android uses to shape it.
 - Foundation's curtain covers scene changes. Easy Transition is no longer needed to open the project.
 - Updated ErccDev Foundation from 2.3.0 to 2.9.0. Audio and the shared events and services are now separate assemblies.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
