@@ -7,6 +7,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 
 ### Added
 - The Toy theme for the interface: Lilita One and Nunito Bold, with its palette, style and art.
+- Vibration on the buttons, with a switch for it in the settings.
 - The main menu shows the best distance and the most coins of a run.
 - The results give one star for each record beaten in the run: distance, coins and score.
 - Restarting, replaying the tutorial, opening the den and quitting from the pause ask before the run is lost.
@@ -15,16 +16,17 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   screen and the pause.
 
 ### Changed
-- The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings, which keep
-  their old look for now.
+- The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
 - The start, pause and results screens are rebuilt with the same kit, and Back works on them. The wolf that reacts to taps
   shows only on the start screen, because the results have their buttons where it stood.
+- The settings are rebuilt with the same kit, translated, and are one screen for the menu and the run.
 - Foundation's curtain covers scene changes. Easy Transition is no longer needed to open the project.
 - Updated ErccDev Foundation from 2.3.0 to 2.9.0. Audio and the shared events and services are now separate assemblies.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
 
 ### Fixed
 - Pausing during a tutorial step and resuming no longer lets the step run.
+- The settings no longer cover their own rows with the Accept button on short and wide screens.
 - Leaving a run no longer lets the world move behind the scene change.
 - The coin combo text no longer stays on top of the pause and the results.
 - Two Portuguese texts, "Distância:" and "Pontuação:", had broken letters.

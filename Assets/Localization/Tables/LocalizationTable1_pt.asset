@@ -138,6 +138,54 @@ MonoBehaviour:
     m_Localized: Continuar jogando
     m_Metadata:
       m_Items: []
+  - m_Id: 134595962901139456
+    m_Localized: "M\xFAsica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471104
+    m_Localized: Ambiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471105
+    m_Localized: Vozes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471106
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471107
+    m_Localized: Efeitos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471108
+    m_Localized: "Gr\xE1ficos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471109
+    m_Localized: "Vibra\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471110
+    m_Localized: Sim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471111
+    m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471112
+    m_Localized: Baixa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471113
+    m_Localized: "M\xE9dia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134595962951471114
+    m_Localized: Alta
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

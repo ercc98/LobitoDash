@@ -1,14 +1,19 @@
+using System;
 using System.Linq;
 using System.Reflection;
 using ErccDev.Foundation.Core.Haptics;
+using ErccDev.Foundation.UI.Screens;
+using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Data;
 using MagicVillageDash.Settings;
 using MagicVillageDash.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 namespace MagicVillageDash.Tests
 {
@@ -101,19 +106,63 @@ namespace MagicVillageDash.Tests
             Assert.IsTrue(HapticsService.Enabled, "Opening the menu applied the settings.");
         }
 
+        [TestCase("MainMenuScene")]
+        [TestCase("RunnerScene")]
+        public void BothScenes_UseTheSharedSettings(string scene) => InScene(scene, roots =>
+        {
+            var screen = OpenedBySettings(roots);
+            Assert.AreEqual("Assets/UI/Prefabs/SettingsScreen.prefab", PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(screen.gameObject));
+
+            var menu = new SerializedObject(screen.GetComponent<SettingsMenuUI>());
+            Assert.IsNotNull(Value(menu, "settings"));
+            Assert.IsInstanceOf<ISettingsApplier>(Value(menu, "settingsApplierProvider"));
+            foreach (var slider in new[] { "musicSlider", "ambientSlider", "voiceSlider", "sfxSlider", "uiSlider" })
+                Assert.IsNotNull(Value(menu, slider), slider);
+            Assert.IsInstanceOf<UiSwitch>(Value(menu, "vibrationToggle"));
+            Assert.AreEqual(3, ((TMP_Dropdown)Value(menu, "qualityDropdown")).options.Count, "The saved value is the index.");
+
+            // The ads consent can only be changed from the menu.
+            Assert.AreEqual(scene == "MainMenuScene", screen.GetComponent<PrivacyOptionsButton>().enabled);
+        });
+
+        // They save to PlayerPrefs, a second place that would disagree with SettingsData.
+        [TestCase("MainMenuScene")]
+        [TestCase("RunnerScene")]
+        public void Settings_NeverUseThePlayerPrefsRows(string scene) => InScene(scene, roots =>
+        {
+            CollectionAssert.IsEmpty(roots.SelectMany(r => r.GetComponentsInChildren<AudioSettingRow>(true)));
+            CollectionAssert.IsEmpty(roots.SelectMany(r => r.GetComponentsInChildren<DeviceSettingRow>(true)));
+        });
+
         // The one that survives the scene changes applies the saved settings at boot.
         [TestCase("MainMenuScene")]
         [TestCase("RunnerScene")]
-        public void TheScenes_ApplyTheSavedSettingsAtBoot(string scene)
+        public void TheScenes_ApplyTheSavedSettingsAtBoot(string scene) => InScene(scene, roots =>
+        {
+            var applier = roots.SelectMany(r => r.GetComponentsInChildren<SettingsApplier>(true)).Single();
+            Assert.IsNotNull(Value(new SerializedObject(applier), "settings"));
+        });
+
+        // ---------- Helpers ----------
+
+        private static void InScene(string scene, Action<GameObject[]> check)
         {
             var preview = EditorSceneManager.OpenPreviewScene($"Assets/Scenes/{scene}.unity");
-            try
-            {
-                var applier = preview.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SettingsApplier>(true)).Single();
-                Assert.IsNotNull(new SerializedObject(applier).FindProperty("settings").objectReferenceValue);
-            }
+            try { check(preview.GetRootGameObjects()); }
             finally { EditorSceneManager.ClosePreviewScene(preview); }
         }
+
+        // The menu pushes it with its Settings button, the run from the pause.
+        private static UiScreen OpenedBySettings(GameObject[] roots)
+        {
+            var pause = roots.SelectMany(r => r.GetComponentsInChildren<PauseMenuUI>(true)).SingleOrDefault();
+            if (pause) return (UiScreen)Value(new SerializedObject(pause), "settings");
+
+            var button = roots.SelectMany(r => r.GetComponentsInChildren<Button>(true)).Single(b => b.name == "Settings");
+            return (UiScreen)new SerializedObject(button).FindProperty("m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument").objectReferenceValue;
+        }
+
+        private static Object Value(SerializedObject target, string field) => target.FindProperty(field).objectReferenceValue;
 
         // Awake and OnEnable do not run in EditMode.
         private static void Send(MonoBehaviour target, string message)
