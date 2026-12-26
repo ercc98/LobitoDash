@@ -13,6 +13,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Restarting, replaying the tutorial, opening the den and quitting from the pause ask before the run is lost.
 - The pause shows the distance and coins of the run, and its den button shows how many structures are waiting.
 - The den tray says when there is nothing left to place.
+- The gallery shows the achievements before the structures, with a bar for how close the best run came to each one.
 - EditMode tests for the theme, the main menu, the results, the HUD, every themed scene and the empty den tray, and
   PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
 

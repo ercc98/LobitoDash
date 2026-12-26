@@ -38,6 +38,24 @@ namespace MagicVillageDash.Tests
             }
         }
 
+        // No run is in progress here, so the bars tell how close the best one came.
+        [UnityTest]
+        public IEnumerator Achievements_ShowTheBestRun()
+        {
+            Stats.RegisterRun(score: 0, distanceMeters: 0f, coins: 50);
+            yield return Load(FirstScene);
+            yield return null;
+
+            var cards = Object.FindObjectsByType<GalleryItemView>(FindObjectsSortMode.None);
+            string Progress(int index) => cards.Single(c => c.transform.GetSiblingIndex() == index)
+                .GetComponentsInChildren<TMP_Text>().Single(t => t.name == "ProgressText").text;
+
+            Assert.AreEqual(15, cards.Length, "Seven achievements and eight structures.");
+            Assert.AreEqual("50%", Progress(0));   // 100 coins
+            Assert.AreEqual("10%", Progress(1));   // 500 coins
+            Assert.AreEqual("0%", Progress(3));    // 100 meters
+        }
+
         // The grid once shrank to one column.
         [UnityTest]
         public IEnumerator TheCards_StandInColumns()
