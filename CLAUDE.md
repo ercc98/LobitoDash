@@ -22,9 +22,9 @@ Game code depends on the Foundation package via UPM git URL:
 ```
 Foundation provides the reusable base (EventBus, SaveService, audio toolkit, swipe/touch input, scene
 loader, camera shaker, pause, tutorial, pooling/factories). Game scripts subclass/wire those bases.
-Currently on **Foundation 2.9.0**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the nine it uses
+Currently on **Foundation 2.9.0**: modules are split into asmdefs and `MagicVillageDash.asmdef` references the eleven it uses
 (`ErccDev.Foundation`, `.Shared` (EventBus, `GameContext`), `.Audio`, `.Save`, `.Input`, `.Tutorial`, `.Cameras`, `.Loader`,
-`.Bootstrap`); `.Haptics`, `.UI`, `.UI.Screens` and the UGUI ones exist but are not referenced. Types Foundation 2.0 dropped now live in the game,
+`.Loader.UGUI`, `.UI.UGUI`, `.Bootstrap`); `.Haptics`, `.UI` and `.UI.Screens` exist but are not referenced. Types Foundation 2.0 dropped now live in the game,
 **keeping their old script GUIDs** so assets/scenes stay linked: `Data/SettingsData` and `Data/PlayerProfileData`
 (GUIDs `24a43b12…` / `053226bf…`), `Collectibles/ICollectible`, `Gameplay/GameEvents` (static `GameStarted`/`GameOver`).
 Achievement/tutorial contexts use Foundation's `GameContext`. `TutorialManager` is a `TutorialRunnerBase` in
@@ -41,9 +41,8 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
 - `com.unity.localization` 1.5.9 — locales: en, es, pt, fr, de
 - `com.unity.pipeline` 1.1.0 (drives a running Editor from the command line) · `com.unity.test-framework` 1.6.0
 - **Firebase** Analytics 13.6.0 and **Google AdMob** (interstitial ads)
-- `MagicVillageDash.asmdef` also references **Easy Transition** (`PixeLadder.EasyTransition`, in `Assets/IgnoreFolder/`)
-  and **Feel** (`MoreMountains.Tools`, in `Assets/Feel/`). Both, plus `Assets/GoogleMobileAds/`, are gitignored:
-  without them a fresh clone does **not compile**.
+- `MagicVillageDash.asmdef` also references **Feel** (`MoreMountains.Tools`, in `Assets/Feel/`). It and
+  `Assets/GoogleMobileAds/` are gitignored: without them a fresh clone does **not compile**.
 
 ## Layout
 - `Assets/Scripts/MagicVillageDash/` — all game-specific code, organized by module:
@@ -72,10 +71,10 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `Audio/` — `AudioManager` + `IAudioManager`, `SoundIds`, `SceneAudioStarter` (music/ambience for scenes with no run).
   - `Camera/` — `CameraShaker`, `SpeedCameraFov` (FOV widens with run speed).
   - `VFX/` — `SpeedEmissionBySpeed` (particle emission ramps with run speed).
-  - `Loader/` — `TransitionSceneLoader` (Foundation's `SceneLoader` + Easy Transition; falls back to a plain load).
-    Always navigate through `SceneLoader.Instance.LoadSceneAsync`.
+  - Scene changes: `Assets/Prefabs/SceneLoader.prefab` holds Foundation's `CurtainSceneLoader`, which ignores a request while
+    another change is running. Always navigate through `SceneLoader.Instance.LoadSceneAsync`.
   - `UI/` — HUD texts (`Coin/Distance/Score`), `SimpleGameMenus`, `PauseMenuUI`, `SettingsMenuUI`, `CoinComboUI`,
-    `MainMenu`, `DenEntryButton` (game-over → den, badged when structures are unplaced), `DenSceneNav`.
+    `HomeScreen` (the records on the main menu), `BackButton` (On Click cannot call `ScreenNavigator.Back`), `DenEntryButton` (game-over → den, badged when structures are unplaced), `DenSceneNav`.
     `UI/Gallery/` — the rewards/achievements gallery (shipped as `CollectionScene`): `RewardsGalleryController`
     fills a scrollable grid from `AchievementCatalog` + `CollectionCatalog`, asking the live
     `IAchievementService`/`ICollectionService` for owned-vs-locked state (achievements also show 0..1
@@ -122,8 +121,11 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
 - `Assets/Tests/EditMode/` — `ContentValidationTests` (achievement/collection/lane/biome wiring), `RunnerLogicTests`,
   `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `BiomeDirectorTests`,
   `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
-  tutorial pausing) and `RunnerHudTests` (only interactive HUD graphics catch touches). `Assets/Tests/PlayMode/`
-  — `RunnerSceneTests` plays the real `RunnerScene` with a temp save folder. Run both from the Test Runner.
+  tutorial pausing), `RunnerHudTests` (only interactive HUD graphics catch touches), `UiThemeTests` (Toy theme, fonts cover every
+  language) and `MainMenuTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests` and `SceneCurtainTests` play
+  the real scenes on `GameSceneFixture` (temp save folder, data assets restored, no ads). Run both from the Test Runner.
+- `Assets/UI/` — the Toy look on Foundation's UI kit: `Resources/UiTheme` (with `UiPalette`, `UiStyle`, `UiArt`) and `Prefabs/`
+  (variants of kit prefabs). Change colors, fonts and icons in the theme, not on each object. Fonts: Lilita One and Nunito Bold.
 - `Assets/Scenes/` — enabled in the build: `IntroScene` (splash) → `MainMenuScene` (hub) → `RunnerScene` (gameplay),
   `DenScene` (meta-progression den, see below) and `CollectionScene` (gallery). `SampleScene` is listed but disabled;
   `DenScene_backup` is not in the build.
@@ -134,7 +136,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
 - `docs/architecture.md` (how the parts connect), `docs/development.md` (save rules, UI and touches, adding content,
   updating Foundation, releasing) and `CHANGELOG.md`. Update them in the same PR as the change they describe.
 - `Assets/IgnoreFolder/` — gitignored; holds **licensed third-party asset packs** not in the repo
-  (wolf pack, low-poly environment, ambient effects, Easy Transition, UI sound packs). The project won't fully open
+  (wolf pack, low-poly environment, ambient effects, UI sound packs). The project won't fully open
   without these placed manually (see commit `a35daf4`). `Assets/Feel/`, `Assets/GoogleMobileAds/` and the
   `google-services` files are gitignored too.
 
