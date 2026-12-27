@@ -47,6 +47,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Leaving a run no longer lets the world move behind the scene change.
 - The coin combo text no longer stays on top of the pause and the results.
 - Two Portuguese texts, "Distância:" and "Pontuação:", had broken letters.
+- The Android build works again with the Gradle version of Unity 6000.3.28, also from a folder with spaces in its path.
 
 ## [0.1.2] - 2026-12-23
 
