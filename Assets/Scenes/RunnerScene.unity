@@ -36900,6 +36900,7 @@ GameObject:
   - component: {fileID: 1335652204}
   - component: {fileID: 1335652201}
   - component: {fileID: 1335652202}
+  - component: {fileID: 1335652205}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -37018,6 +37019,24 @@ MonoBehaviour:
   howlStateProvider: {fileID: 1646653028}
   cameraShakerProvider: {fileID: 723328616}
   smashShake: {x: 0.6, y: 1, z: 0.12}
+--- !u!114 &1335652205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1335652195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 582be6ccfc9283849ade769fa9b3b2da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MagicVillageDash::MagicVillageDash.Howl.CoinMagnet
+  howlStateProvider: {fileID: 1646653028}
+  gameSpeedProvider: {fileID: 576670881}
+  coinMask:
+    serializedVersion: 2
+    m_Bits: 128
+  pullSpeed: 2
 --- !u!1001 &1345688200
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -44097,6 +44116,7 @@ MonoBehaviour:
   characterControllerProvider: {fileID: 1526459270}
   playerLaneMoverProvider: {fileID: 1335652202}
   gameSpeedProvider: {fileID: 576670881}
+  howlStateProvider: {fileID: 1646653028}
   Arrows: {fileID: 1140752035}
   startDelay: 0.5
   thinkInterval: 1

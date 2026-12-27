@@ -620,6 +620,96 @@ namespace MagicVillageDash.Tests
             Assert.IsFalse(wolf.IsDefending);
         }
 
+        [UnityTest]
+        public IEnumerator Magnet_CollectsCoinsOfOtherLanesOnlyWhileHowling()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            One<GameSpeedController>().SetSpeed(12f);
+            Player.SnapToLane(2);
+
+            var coin = SpawnCoin(lane: 0, ahead: 6f);
+            yield return WaitOnAnEmptyTrack(() => !coin.isActiveAndEnabled || coin.transform.position.z < -6f, 3f);
+            Assert.IsTrue(coin.isActiveAndEnabled, "A coin of another lane was collected with no Howl.");
+
+            StartHowl();
+            coin = SpawnCoin(lane: 0, ahead: 6f);
+            GameObject collector = null;
+            coin.Collected += (_, by) => collector = by;
+            yield return WaitOnAnEmptyTrack(() => collector, 3f);
+
+            Assert.AreSame(One<PlayerController>().gameObject, collector);
+            Assert.IsTrue(Howl.IsHowling);
+        }
+
+        [UnityTest]
+        public IEnumerator CoinPulledFromARecycledChunk_ReturnsToItsPool()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            Player.SnapToLane(2);
+            StartHowl();
+
+            var chunks = One<ChunkFactoryInstaller>().Map.Values.First(f => f.prefab.name == "NewChunkPrefabRiver");
+            var chunk = chunks.Spawn(Vector3.forward * 500f, Quaternion.identity, One<WorldMover>().transform);
+            var coin = SpawnCoin(lane: 0, ahead: 3f, chunk.transform);
+            float x = coin.transform.position.x;
+            yield return WaitOnAnEmptyTrack(() => coin.transform.position.x > x + 0.2f, 1f);
+            Assert.Greater(coin.transform.position.x, x, "The magnet did not pull the coin.");
+            Assert.IsTrue(coin.isActiveAndEnabled);
+
+            chunks.Recycle(chunk);
+            yield return WaitOnAnEmptyTrack(() => false, 0.2f);
+
+            Assert.IsFalse(coin.gameObject.activeSelf);
+            Assert.AreSame(One<CoinFactory>().transform, coin.transform.parent);
+            Assert.IsNull(coin.Owner);
+        }
+
+        [UnityTest]
+        public IEnumerator HunterSpawnedWhileHowling_DoesNotChase()
+        {
+            SetHowlSeconds(30f);
+            var acts = ListenToActs();
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);   // it may be stepping aside
+
+            var hunter = One<EnemyController>().SelfLaneMover;
+            hunter.SnapToLane(0);
+            Player.SnapToLane(2);
+            int moves = 0;
+            hunter.OnLaneChangeAttempt += (_, _) => moves++;
+            yield return WaitOnAnEmptyTrack(() => false, 4f);
+            Assert.AreEqual(0, moves, "It chased.");
+
+            Player.SnapToLane(0);
+            yield return WaitOnAnEmptyTrack(() => hunter.CurrentLane != 0, 2f);
+            Assert.AreEqual(1, hunter.CurrentLane, "It did not flee.");
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+
+            Assert.IsTrue(Howl.IsHowling);
+            Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.Juke), "Fleeing is not a juke.");
+        }
+
+        [UnityTest]
+        public IEnumerator HowlInTheMiddleOfAChase_CallsItOff()
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return HunterChasesToTheRight();
+            StartHowl();
+            Player.SnapToLane(0);   // it would be a juke
+
+            yield return WaitOnAnEmptyTrack(() => false, 1f);
+
+            Assert.IsFalse(HunterArrows.activeInHierarchy);
+            Assert.AreEqual(1, One<EnemyController>().SelfLaneMover.CurrentLane);
+            Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.Juke));
+        }
+
         // ---------- Helpers ----------
 
         private static IHowlState Howl => One<HowlController>();
@@ -629,6 +719,20 @@ namespace MagicVillageDash.Tests
         {
             var acted = typeof(RiskTracker).GetField(nameof(RiskTracker.Acted), BindingFlags.Instance | BindingFlags.NonPublic);
             ((Action<RiskAct, int>)acted.GetValue(One<RiskTracker>())).Invoke(act, 0);
+        }
+
+        private static void SetHowlSeconds(float seconds)
+        {
+            var howl = new SerializedObject(One<HowlController>());
+            howl.FindProperty("settings.howlSeconds").floatValue = seconds;
+            howl.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static CoinCollectible SpawnCoin(int lane, float ahead, Transform parent = null)
+        {
+            var wolf = One<PlayerController>().transform.position;
+            var position = new Vector3((lane - 1) * Player.LaneWidth, wolf.y, wolf.z + ahead);
+            return One<CoinFactory>().Spawn(position, Quaternion.identity, parent ? parent : One<ChunkRoot>().transform);
         }
 
         private static void StartHowl()

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MagicVillageDash.Enemy;
 using MagicVillageDash.Howl;
 using MagicVillageDash.Risk;
 using MagicVillageDash.World;
@@ -95,6 +96,21 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(speed.BaseSpeed, speed.CurrentSpeed);
             Object.DestroyImmediate(speed.gameObject);
         }
+
+        [TestCase(0, 0, 3, +1)]
+        [TestCase(2, 2, 3, -1)]
+        [TestCase(1, 0, 3, 0)]
+        public void Hunter_FleesFromThePlayersLane(int lane, int player, int count, int expected)
+            => Assert.AreEqual(expected, EnemyAI.FleeDirection(lane, player, count));
+
+        [TestCase(1, 0, false, -1)]
+        [TestCase(1, 2, false, +1)]
+        [TestCase(1, 0, true, +1)]
+        [TestCase(1, 2, true, -1)]
+        [TestCase(0, 1, true, +1)]   // only one way out
+        [TestCase(2, 1, true, -1)]
+        public void Hunter_DodgesTowardsThePlayerUnlessItFlees(int lane, int player, bool fleeing, int expected)
+            => Assert.AreEqual(expected, EnemyAI.DodgeDirection(lane, player, 3, fleeing));
 
         private static float Charged(RiskAct act)
         {
