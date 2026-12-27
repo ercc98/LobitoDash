@@ -9,10 +9,13 @@ using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
+using MagicVillageDash.Enemy;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Obstacles;
 using MagicVillageDash.Pause;
 using MagicVillageDash.Player;
+using MagicVillageDash.Risk;
+using MagicVillageDash.Runner;
 using MagicVillageDash.Score;
 using MagicVillageDash.Tutorial;
 using MagicVillageDash.UI;
@@ -39,6 +42,7 @@ namespace MagicVillageDash.Tests
         public void ListenToGameOver()
         {
             _gameOver = false;
+            _ours.Clear();
             GameEvents.GameOver += OnGameOver;
         }
 
@@ -328,7 +332,150 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(0f, Time.timeScale);
         }
 
+        [UnityTest]
+        public IEnumerator JumpingAHazardLate_IsOneCloseCall()
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+
+            SpawnAhead(0.3f);
+            One<PlayerController>().Jump();
+            yield return WaitOnAnEmptyTrack(() => acts.Count > 0, 2f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+
+            Assert.IsFalse(_gameOver);
+            CollectionAssert.AreEqual(new[] { (RiskAct.CloseCall, 25) }, acts);
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingTheLaneLate_IsACloseCallOnlyInTheLastMoment([Values(0.3f, 0.6f)] float seconds)
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+
+            var hazard = SpawnAhead(seconds);
+            One<PlayerController>().TurnLeft();
+            yield return WaitOnAnEmptyTrack(() => hazard.transform.position.z < -3f, 3f);
+
+            Assert.IsFalse(_gameOver);
+            Assert.AreEqual(seconds < 0.5f ? 1 : 0, acts.Count);
+        }
+
+        [UnityTest]
+        public IEnumerator Juke_IsAnActWhenTheHunterMovesToTheWrongSide()
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return HunterChasesToTheRight();
+
+            Player.SnapToLane(0);
+            yield return WaitOnAnEmptyTrack(() => acts.Count > 0, 1f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+
+            CollectionAssert.AreEqual(new[] { (RiskAct.Juke, 50) }, acts);
+        }
+
+        [UnityTest]
+        public IEnumerator HunterPushedToTheEdge_IsNotAJuke()
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return HunterChasesToTheRight();
+
+            One<EnemyController>().SelfLaneMover.SnapToLane(2);   // its locked move has no lane to go to
+            Player.SnapToLane(1);
+            yield return WaitOnAnEmptyTrack(() => !HunterArrows.activeInHierarchy, 5f);
+            Assert.IsFalse(HunterArrows.activeInHierarchy, "The Hunter did not end its move.");
+
+            CollectionAssert.IsEmpty(acts);
+        }
+
+        [UnityTest]
+        public IEnumerator CrashedHunter_IsOneActAfterARespawn()
+        {
+            var acts = ListenToActs();
+            StartRun();
+            for (int crashes = 1; crashes <= 2; crashes++)
+            {
+                yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 40f);
+                One<EnemyController>().OnHazardHit(Vector3.zero);
+                yield return WaitOnAnEmptyTrack(() => !One<EnemyController>(), 5f);
+                Assert.AreEqual(crashes, acts.Count(a => a.Item1 == RiskAct.HunterCrash));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator HunterCrashAfterGameOver_IsNotAnAct()
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            var hunter = One<EnemyController>();
+            int score = One<RunScoreSystem>().CurrentScore;
+
+            GameEvents.RaiseGameOver();
+            LogAssert.Expect(LogType.Error, "Coroutine couldn't be started because the the game object 'Enemy(Clone)' is inactive!");   // its death sequence
+            hunter.OnHazardHit(Vector3.zero);
+
+            CollectionAssert.IsEmpty(acts);
+            Assert.AreEqual(score, One<RunScoreSystem>().CurrentScore);
+        }
+
         // ---------- Helpers ----------
+
+        private static GameObject HunterArrows => (GameObject)new SerializedObject(One<EnemyAI>()).FindProperty("Arrows").objectReferenceValue;
+
+        private static ILaneMover Player => One<PlayerController>().GetComponent<ILaneMover>();
+
+        private static List<(RiskAct, int)> ListenToActs()
+        {
+            var acts = new List<(RiskAct, int)>();
+            One<RiskTracker>().Acted += (act, points) => acts.Add((act, points));
+            return acts;
+        }
+
+        private readonly HashSet<ObstacleHazard> _ours = new();
+
+        /// <summary>A hazard in the player's lane that hits in these seconds, at a speed where a jump clears it.</summary>
+        private ObstacleHazard SpawnAhead(float seconds)
+        {
+            const float HalfHazard = 1f, HalfPlayer = 0.5f, Speed = 12f;
+            One<GameSpeedController>().SetSpeed(Speed);
+            var position = One<PlayerController>().transform.position;
+            position.y = 0f;
+            position.z += Speed * seconds + HalfHazard + HalfPlayer;
+            var hazard = All<ObstacleFactory>().First().Spawn(One<ChunkRoot>().transform, position, Quaternion.identity);
+            foreach (var c in hazard.GetComponentsInChildren<Collider>(true)) c.enabled = true;   // it may come from a cleared pool
+            Physics.SyncTransforms();
+            _ours.Add(hazard);
+            return hazard;
+        }
+
+        /// <summary>Waits with every hazard of the track off, except the ones of the test.</summary>
+        private IEnumerator WaitOnAnEmptyTrack(Func<bool> condition, float seconds)
+        {
+            for (float end = Time.time + seconds; !condition() && !_gameOver && Time.time < end;)   // game over stops the time
+            {
+                foreach (var hazard in All<ObstacleHazard>())
+                    if (!_ours.Contains(hazard))
+                        foreach (var c in hazard.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+                yield return null;
+            }
+        }
+
+        /// <summary>Leaves the Hunter in the middle, with its arrow already locked to the right.</summary>
+        private IEnumerator HunterChasesToTheRight()
+        {
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);   // it may be stepping aside
+            One<EnemyController>().SelfLaneMover.SnapToLane(1);
+            Player.SnapToLane(2);
+
+            yield return WaitOnAnEmptyTrack(() => HunterArrows.activeInHierarchy, 5f);
+            Assert.IsTrue(HunterArrows.activeInHierarchy, "The Hunter did not chase.");
+        }
 
         private static ScreenNavigator Navigator => One<ScreenNavigator>();
 

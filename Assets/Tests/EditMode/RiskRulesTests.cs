@@ -1,3 +1,4 @@
+using MagicVillageDash.Enemy;
 using MagicVillageDash.Risk;
 using MagicVillageDash.Score;
 using NUnit.Framework;
@@ -72,5 +73,13 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(0, score.CurrentScore);
             Object.DestroyImmediate(score.gameObject);
         }
+
+        [TestCase(1, +1, 2, false)]
+        [TestCase(1, +1, 1, true)]
+        [TestCase(1, +1, 0, true)]
+        [TestCase(1, -1, 0, false)]
+        [TestCase(0, +1, 2, false)]
+        public void Juke_IsAMoveToASideWithoutThePlayer(int from, int dir, int player, bool expected)
+            => Assert.AreEqual(expected, EnemyAI.IsJuke(from, dir, player));
     }
 }

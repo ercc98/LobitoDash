@@ -17,7 +17,7 @@ namespace MagicVillageDash.Enemy
     /// hazard whether to jump, dodge, or (imperfectly) eat it, then releases that action
     /// on time-to-impact so the timing holds at any game speed.
     /// </summary>
-    public class EnemyAI : MonoBehaviour
+    public class EnemyAI : MonoBehaviour, IHunterDuelSource
     {
         [Header("Dependencies")]
         [SerializeField] private MonoBehaviour characterControllerProvider;
@@ -87,6 +87,9 @@ namespace MagicVillageDash.Enemy
         private Collider hazardTarget;          // the hazard we've already decided about
         private HazardResponse hazardResponse;
         private Action TurnMethod;
+
+        /// <inheritdoc/>
+        public event Action Juked;
 
         void Awake()
         {
@@ -174,8 +177,14 @@ namespace MagicVillageDash.Enemy
             int diff = playerLane.CurrentLane - laneMovement.CurrentLane;
             if (diff == 0) return; // already on the player's lane — hold and apply pressure
 
-            CommitMove(diff > 0 ? +1 : -1);
+            CommitMove(diff > 0 ? +1 : -1, chase: true);
         }
+
+        /// <summary>True if a move from <paramref name="fromLane"/> goes to a side where the player is not.</summary>
+        public static bool IsJuke(int fromLane, int direction, int playerLane)
+            => (playerLane - fromLane) * direction <= 0;
+
+        private bool HasLane(int lane) => lane >= 0 && lane < laneMovement.LaneCount;
 
         /// <summary>
         /// One forward SphereCast feeds the whole hazard loop: decide once per hazard (jump / dodge / eat),
@@ -282,14 +291,13 @@ namespace MagicVillageDash.Enemy
             return +1;
         }
 
-        private void CommitMove(int dir, bool bypassCooldown = false, bool skipTelegraph = false)
+        private void CommitMove(int dir, bool bypassCooldown = false, bool skipTelegraph = false, bool chase = false)
         {
             if (committing) return;
             if (!bypassCooldown && Time.time < nextMoveAllowedTime) return;
 
             // Clamp against the edges so we never telegraph a move that can't happen.
-            int target = laneMovement.CurrentLane + dir;
-            if (target < 0 || target > laneMovement.LaneCount - 1) return;
+            if (!HasLane(laneMovement.CurrentLane + dir)) return;
 
             TurnMethod = dir > 0 ? movementController.TurnRight : movementController.TurnLeft;
             Arrows.transform.localScale = new Vector3(
@@ -297,11 +305,11 @@ namespace MagicVillageDash.Enemy
                 Arrows.transform.localScale.y,
                 Arrows.transform.localScale.z);
 
-            StartCoroutine(TelegraphThenMove(skipTelegraph));
+            StartCoroutine(TelegraphThenMove(dir, skipTelegraph, chase));
         }
 
         /// <summary>Telegraph → commit → cooldown. Direction is frozen the moment the arrow shows: the juke window.</summary>
-        IEnumerator TelegraphThenMove(bool skipTelegraph)
+        IEnumerator TelegraphThenMove(int dir, bool skipTelegraph, bool chase)
         {
             committing = true;
             float sharpness = SpeedSharpness();
@@ -309,12 +317,15 @@ namespace MagicVillageDash.Enemy
             Arrows.SetActive(true);
             if (!skipTelegraph) yield return new WaitForSeconds(telegraphTime * sharpness); // hazard dodges can't afford the warning
 
+            int from = laneMovement.CurrentLane;   // a clash may have moved the Hunter during the telegraph
             TurnMethod?.Invoke();
             nextMoveAllowedTime = Time.time + moveCooldown * sharpness;
 
             yield return new WaitForSeconds(0.1f);
             Arrows.SetActive(false);
             committing = false;
+
+            if (chase && HasLane(from + dir) && playerLane != null && IsJuke(from, dir, playerLane.CurrentLane)) Juked?.Invoke();
         }
 
         /// <summary>1 at base speed → maxSpeedSharpness at max speed (when enabled): the Hunter tightens up over a run.</summary>

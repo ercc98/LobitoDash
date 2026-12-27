@@ -11,6 +11,7 @@ namespace MagicVillageDash.Runner
 
         event Action<int,int> OnLaneChangeAttempt; // (from, to)
         event Action<int,int> OnLaneChanged;       // (from, to)
+        event Action         Jumped;              // only when the jump really starts
 
         void MoveLeft();
         void MoveRight();
