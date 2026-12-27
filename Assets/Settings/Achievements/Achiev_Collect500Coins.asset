@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: ErccDev.Foundation::ErccDev.Foundation.Core.Achievements.AchievementDefinition
   achievementId: collect_500_coins
   hidden: 0
-  title: First Coins
+  title: Coin Collector
   description: Collect 500 coins in a run.
   icon: {fileID: 21300000, guid: 790e37e27ea8499992f7b342b73c9dbb, type: 3}
   condition: {fileID: 11400000, guid: 26c4268236694bb4aa551c94c9901444, type: 2}

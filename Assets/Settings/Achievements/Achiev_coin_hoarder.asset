@@ -16,7 +16,7 @@ MonoBehaviour:
   hidden: 0
   title: Coin Hoarder
   description: Collect 1000 coins in a single run.
-  icon: {fileID: 21300000, guid: 790e37e27ea8499992f7b342b73c9dbb, type: 3}
+  icon: {fileID: 21300000, guid: 2b02edbea17942f2aa6305d9b31d2dbc, type: 3}
   condition: {fileID: 11400000, guid: 98b8e256de4cfca46bfadc107bb52290, type: 2}
   rewards:
   - {fileID: 11400000, guid: ab523db1c151ec147814e15fb1f89239, type: 2}

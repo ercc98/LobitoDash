@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using MagicVillageDash.Collections;
+using MagicVillageDash.Localization;
 using TMPro;
 
 namespace MagicVillageDash.Den.Placement
@@ -40,7 +41,7 @@ namespace MagicVillageDash.Den.Placement
                 icon.enabled = has;
                 icon.sprite = has ? entry.icon : null;
             }
-            if(textName != null) textName.text = has ? entry.title : "";
+            if(textName != null) textName.text = has ? ContentText.Translate(entry.title) : "";
             if (emptyState != null) emptyState.SetActive(!has);
             if (button != null) button.interactable = has;
         }

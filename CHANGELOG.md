@@ -16,6 +16,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - EditMode tests for the theme, the main menu, the results, the HUD, every themed scene, the empty den tray and the
   graphics levels, and PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
 - The gallery shows the achievements before the structures, with a bar for how close the best run came to each one.
+- The names and descriptions of achievements and structures are translated in the gallery, the den and the toasts.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
@@ -39,6 +40,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   values were ignored.
 - Pausing during a tutorial step and resuming no longer lets the step run.
 - Earned entries in the gallery show their gold frame.
+- Every achievement has its own title, and the medals for 1000 coins and 1500 meters show the right number.
 - The settings no longer cover their own rows with the Accept button on short and wide screens.
 - Leaving a run no longer lets the world move behind the scene change.
 - The coin combo text no longer stays on top of the pause and the results.

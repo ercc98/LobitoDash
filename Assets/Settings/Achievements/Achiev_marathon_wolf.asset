@@ -16,7 +16,7 @@ MonoBehaviour:
   hidden: 0
   title: Marathon Wolf
   description: Run 1500 meters without falling.
-  icon: {fileID: 21300000, guid: 2a1accb2fb75489d953c026f0cf422ab, type: 3}
+  icon: {fileID: 21300000, guid: 13ef57835121490f961ba34042ac537a, type: 3}
   condition: {fileID: 11400000, guid: 33e6237dba2fcb544814203113ae5ee4, type: 2}
   rewards:
   - {fileID: 11400000, guid: fa78f37588cab564ba98e19c1f90edd8, type: 2}

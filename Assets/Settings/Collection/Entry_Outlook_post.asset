@@ -15,7 +15,7 @@ MonoBehaviour:
   entryId: outlook_post
   hidden: 0
   title: Outlook Post
-  description: Cozy Outlook post
+  description: A tower to watch over the forest.
   icon: {fileID: 21300000, guid: 4fda8c3c32314163b352290eb98194c9, type: 3}
   rewards:
   - {fileID: 11400000, guid: 9b17215017de4d84fb458b8f4d33b381, type: 2}

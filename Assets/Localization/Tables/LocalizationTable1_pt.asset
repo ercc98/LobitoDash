@@ -206,6 +206,138 @@ MonoBehaviour:
     m_Localized: "Ainda n\xE3o h\xE1 nada para colocar."
     m_Metadata:
       m_Items: []
+  - m_Id: 134937101294407680
+    m_Localized: Primeiras moedas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293760
+    m_Localized: Colete 100 moedas em uma corrida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293761
+    m_Localized: Colecionador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293762
+    m_Localized: Colete 500 moedas em uma corrida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293763
+    m_Localized: Acumulador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293764
+    m_Localized: "Colete 1000 moedas em uma \xFAnica corrida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293765
+    m_Localized: Primeiros passos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293766
+    m_Localized: Corra 100 metros em uma corrida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293767
+    m_Localized: Corredor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293768
+    m_Localized: Corra 500 metros em uma corrida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293769
+    m_Localized: Lobo maratonista
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293770
+    m_Localized: Corra 1500 metros sem cair.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293771
+    m_Localized: "L\xEDder da matilha"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293772
+    m_Localized: Alcance 10000 pontos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293773
+    m_Localized: Fogueira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293774
+    m_Localized: Uma fogueira quentinha para a matilha.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293775
+    m_Localized: Barril
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293776
+    m_Localized: Um barril resistente para os tesouros da toca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293777
+    m_Localized: Banco da trilha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293778
+    m_Localized: Um banco de madeira para descansar as patas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293779
+    m_Localized: Torre de vigia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293780
+    m_Localized: Uma torre para vigiar a floresta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293781
+    m_Localized: Assento de feno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293782
+    m_Localized: "Um fardo de feno confort\xE1vel para reunir a matilha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293783
+    m_Localized: "Balan\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293784
+    m_Localized: "Um balan\xE7o para os filhotes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293785
+    m_Localized: Barraca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293786
+    m_Localized: Uma barraca aconchegante para a noite.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293787
+    m_Localized: "Po\xE7o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293788
+    m_Localized: "\xC1gua fresca para a matilha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293789
+    m_Localized: Nova descoberta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293790
+    m_Localized: "Cole\xE7\xE3o completa!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101382488064
+    m_Localized: Conquista desbloqueada
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

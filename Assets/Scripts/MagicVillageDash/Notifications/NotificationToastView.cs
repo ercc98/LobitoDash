@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using ErccDev.Foundation.Core.Notifications;
+using MagicVillageDash.Localization;
 
 namespace MagicVillageDash.Notifications
 {
@@ -39,8 +40,8 @@ namespace MagicVillageDash.Notifications
 
         protected override void Show(NotificationData data)
         {
-            if (titleText)   titleText.SetText(data.Title ?? string.Empty);
-            if (messageText) messageText.SetText(data.Message ?? string.Empty);
+            if (titleText)   titleText.SetText(ContentText.Translate(data.Title) ?? string.Empty);
+            if (messageText) messageText.SetText(ContentText.Translate(data.Message) ?? string.Empty);
 
             if (iconImage)
             {
