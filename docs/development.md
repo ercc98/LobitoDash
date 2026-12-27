@@ -71,6 +71,10 @@ font or an icon there, not on each object.
 2. Add the achievement to `AchievementCatalog`, which the gallery reads, and to the `AchievementManager` in
    `RunnerScene`, which unlocks it.
 
+Write titles and descriptions in English in the asset, and add that same text as a key of `LocalizationTable1` with its
+translations. `ContentText` looks them up in the gallery, the den tray and the toasts.
+A text with a number needs a key such as `{0} coins`, translated before the number goes in (see `BestRecordCelebrator`).
+
 **MagicVillageDash → Create Sample Rewards & Achievements** shows the full wiring, and **Generate Reward Icons** bakes the
 missing thumbnails. **ErccDev → Foundation → Validate Catalogs and Achievements** finds duplicate ids.
 
@@ -95,7 +99,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `RunnerHudTests` | Only interactive HUD graphics catch touches, menus cover the HUD while open and let touches through while closed, the HUD and toasts use the theme, large numbers fit their chips, the pause button sounds once |
 | `ThemedScenesTests` | Every canvas and text of the built scenes uses the theme, the gallery card's states, the den tray, the back and collection buttons |
 | `DenTrayEmptyHintTests` | The den tray's hint shows only when it has no cell |
-| `ContentValidationTests` | No shared achievement conditions or rewards, every structure is obtainable, one lane width, only reachable biomes are installed |
+| `ContentValidationTests` | No shared achievement conditions, rewards, titles or medals, every name, description and record toast is in the translations, every structure is obtainable, one lane width, only reachable biomes are installed |
 | `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
 | `ObstacleSafeLaneTests` | Every chunk keeps a lane without obstacles |
 | `InterstitialConsentTests` | Nothing reaches the ads SDK without consent |
@@ -110,6 +114,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `GraphicsQualityTests` | Every graphics option has its own level on a phone and looks better than the one below, new players start at Medium |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
 | `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
+| `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, and the new record toasts are translated |
 | `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and its bars show the best run |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
 | `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, and relics after a restart |

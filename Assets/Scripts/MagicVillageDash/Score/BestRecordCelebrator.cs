@@ -1,6 +1,7 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Notifications;
 using MagicVillageDash.Audio;
+using MagicVillageDash.Localization;
 
 namespace MagicVillageDash.Score
 {
@@ -121,13 +122,17 @@ namespace MagicVillageDash.Score
         // ---------- Celebrations ----------
 
         private void CelebrateScore() =>
-            Celebrate(scoreVfx, "New Best Score!", $"{_lastScore:n0} points");
+            Celebrate(scoreVfx, "New Best Score!", Amount("{0} points", _lastScore));
 
         private void CelebrateDistance() =>
             Celebrate(distanceVfx, "New Best Distance!", $"{_lastDistance:n0} m");
 
         private void CelebrateCoins() =>
-            Celebrate(coinVfx, "New Coin Record!", $"{_lastCoins:n0} coins");
+            Celebrate(coinVfx, "New Coin Record!", Amount("{0} coins", _lastCoins));
+
+        // The toast translates whole texts, so one with a number has to be translated before it is filled in.
+        private static string Amount(string english, int value) =>
+            string.Format(ContentText.Translate(english), value.ToString("n0"));
 
         private void Celebrate(ParticleSystem vfx, string title, string message)
         {

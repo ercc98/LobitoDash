@@ -5,9 +5,11 @@ using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Achievements;
 using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
+using MagicVillageDash.Localization;
 using MagicVillageDash.World.Biomes;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.Localization;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -32,6 +34,34 @@ namespace MagicVillageDash.Tests
             CollectionAssert.AllItemsAreUnique(achievements.Select(a => a.condition), "Two achievements use the same condition.");
             CollectionAssert.AllItemsAreUnique(achievements.SelectMany(a => a.rewards), "Two achievements give the same reward.");
         }
+
+        [Test]
+        public void Achievements_AreToldApart()
+        {
+            var achievements = Achievements();
+            CollectionAssert.AllItemsAreUnique(achievements.Select(a => a.title), "Two achievements have the same title.");
+            CollectionAssert.AllItemsAreUnique(achievements.Select(a => a.icon), "Two achievements show the same medal.");
+        }
+
+        // LocalizationTests checks that every key of the table is translated.
+        [Test]
+        public void EveryNameAndDescription_IsInTheTranslations()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<CollectionCatalog>("Assets/Settings/Collection/CollectionCatalog.asset");
+            var keys = LocalizationEditorSettings.GetStringTableCollection(ContentText.Table).SharedData;
+
+            CollectionAssert.IsEmpty(Achievements().SelectMany(a => new[] { a.title, a.description })
+                .Concat(References<CollectionEntryDefinition>(catalog, "entries").SelectMany(e => new[] { e.title, e.description }))
+                .Where(text => !keys.Contains(text)));
+        }
+
+        [TestCase("New Best Score!")]
+        [TestCase("New Best Distance!")]
+        [TestCase("New Coin Record!")]
+        [TestCase("{0} points")]
+        [TestCase("{0} coins")]
+        public void EveryRecordToast_IsInTheTranslations(string text)
+            => Assert.IsTrue(LocalizationEditorSettings.GetStringTableCollection(ContentText.Table).SharedData.Contains(text));
 
         [Test]
         public void AchievementCatalog_MatchesTheManager()

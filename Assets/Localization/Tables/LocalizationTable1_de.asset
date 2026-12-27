@@ -206,6 +206,158 @@ MonoBehaviour:
     m_Localized: Noch nichts zu platzieren.
     m_Metadata:
       m_Items: []
+  - m_Id: 134937101294407680
+    m_Localized: "Erste M\xFCnzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293760
+    m_Localized: "Sammle 100 M\xFCnzen in einem Lauf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293761
+    m_Localized: "M\xFCnzsammler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293762
+    m_Localized: "Sammle 500 M\xFCnzen in einem Lauf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293763
+    m_Localized: "M\xFCnzhamster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293764
+    m_Localized: "Sammle 1000 M\xFCnzen in einem einzigen Lauf."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293765
+    m_Localized: Erste Schritte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293766
+    m_Localized: Laufe 100 Meter in einem Lauf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293767
+    m_Localized: "Waldl\xE4ufer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293768
+    m_Localized: Laufe 500 Meter in einem Lauf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293769
+    m_Localized: Marathonwolf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293770
+    m_Localized: Laufe 1500 Meter, ohne zu fallen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293771
+    m_Localized: "Rudelanf\xFChrer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293772
+    m_Localized: Erreiche 10000 Punkte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293773
+    m_Localized: Lagerfeuer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293774
+    m_Localized: "Ein warmes Lagerfeuer f\xFCr das Rudel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293775
+    m_Localized: Fass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293776
+    m_Localized: "Ein robustes Fass f\xFCr die Sch\xE4tze des Baus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293777
+    m_Localized: Bank am Weg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293778
+    m_Localized: "Eine Holzbank f\xFCr m\xFCde Pfoten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293779
+    m_Localized: Aussichtsturm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293780
+    m_Localized: "Ein Turm, um \xFCber den Wald zu wachen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293781
+    m_Localized: Heusitz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293782
+    m_Localized: "Ein gem\xFCtlicher Heuballen, um das Rudel zu versammeln."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293783
+    m_Localized: Schaukel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293784
+    m_Localized: "Eine Schaukel f\xFCr die Welpen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293785
+    m_Localized: Zelt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293786
+    m_Localized: "Ein gem\xFCtliches Zelt f\xFCr die Nacht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293787
+    m_Localized: Brunnen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293788
+    m_Localized: "Frisches Wasser f\xFCr das Rudel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293789
+    m_Localized: Neue Entdeckung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293790
+    m_Localized: "Sammlung vollst\xE4ndig!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101382488064
+    m_Localized: Erfolg freigeschaltet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542221430784
+    m_Localized: Neue Bestpunktzahl!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762432
+    m_Localized: Neue Bestdistanz!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762433
+    m_Localized: "Neuer M\xFCnzrekord!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762434
+    m_Localized: '{0} Punkte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762435
+    m_Localized: "{0} M\xFCnzen"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

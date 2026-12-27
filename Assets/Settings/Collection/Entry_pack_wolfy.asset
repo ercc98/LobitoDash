@@ -15,7 +15,7 @@ MonoBehaviour:
   entryId: swing
   hidden: 0
   title: Swing
-  description: Cozy Swing
+  description: A swing for the pups.
   icon: {fileID: 21300000, guid: 5b8be3a27a244f0ea327ef83e781377c, type: 3}
   rewards:
   - {fileID: 11400000, guid: 38ff30c02c3418c48adb756a77d2dddd, type: 2}

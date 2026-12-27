@@ -6,6 +6,7 @@ using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Achievements;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
+using MagicVillageDash.Localization;
 
 namespace MagicVillageDash.UI.Gallery
 {
@@ -70,8 +71,8 @@ namespace MagicVillageDash.UI.Gallery
                 {
                     if (def == null) continue;
                     bool owned = _achievements != null && _achievements.IsUnlocked(def.achievementId);
-                    
-                    Spawn().Bind(def.icon, def.title, def.description, owned, def.hidden, Progress(def));
+
+                    Spawn().Bind(def.icon, ContentText.Translate(def.title), ContentText.Translate(def.description), owned, def.hidden, Progress(def));
                     total++; if (owned) earned++;
                 }
 
@@ -81,7 +82,7 @@ namespace MagicVillageDash.UI.Gallery
                     if (def == null) continue;
                     bool owned = _collection != null && _collection.IsDiscovered(def.entryId);
 
-                    Spawn().Bind(def.icon, def.title, def.description, owned, def.hidden);
+                    Spawn().Bind(def.icon, ContentText.Translate(def.title), ContentText.Translate(def.description), owned, def.hidden);
                     total++; if (owned) earned++;
                 }
 

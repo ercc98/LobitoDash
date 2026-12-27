@@ -206,6 +206,158 @@ MonoBehaviour:
     m_Localized: "Rien \xE0 placer pour l'instant."
     m_Metadata:
       m_Items: []
+  - m_Id: 134937101294407680
+    m_Localized: "Premi\xE8res pi\xE8ces"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293760
+    m_Localized: "Ramasse 100 pi\xE8ces en une course."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293761
+    m_Localized: Collectionneur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293762
+    m_Localized: "Ramasse 500 pi\xE8ces en une course."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293763
+    m_Localized: Amasseur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293764
+    m_Localized: "Ramasse 1000 pi\xE8ces en une seule course."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293765
+    m_Localized: Premiers pas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293766
+    m_Localized: "Cours 100 m\xE8tres en une course."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293767
+    m_Localized: Coureur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293768
+    m_Localized: "Cours 500 m\xE8tres en une course."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293769
+    m_Localized: Loup marathonien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293770
+    m_Localized: "Cours 1500 m\xE8tres sans tomber."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293771
+    m_Localized: Chef de meute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293772
+    m_Localized: Atteins 10000 points.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293773
+    m_Localized: Feu de camp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293774
+    m_Localized: Un feu de camp bien chaud pour la meute.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293775
+    m_Localized: Tonneau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293776
+    m_Localized: "Un tonneau solide pour les tr\xE9sors de la tani\xE8re."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293777
+    m_Localized: Banc du sentier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293778
+    m_Localized: "Un banc en bois pour reposer les pattes fatigu\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293779
+    m_Localized: Tour de guet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293780
+    m_Localized: "Une tour pour veiller sur la for\xEAt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293781
+    m_Localized: "Si\xE8ge en foin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293782
+    m_Localized: "Une botte de foin confortable pour r\xE9unir la meute."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293783
+    m_Localized: "Balan\xE7oire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293784
+    m_Localized: "Une balan\xE7oire pour les louveteaux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293785
+    m_Localized: Tente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293786
+    m_Localized: Une tente douillette pour la nuit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293787
+    m_Localized: Puits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293788
+    m_Localized: "De l'eau fra\xEEche pour la meute."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293789
+    m_Localized: "Nouvelle d\xE9couverte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101378293790
+    m_Localized: "Collection compl\xE8te !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134937101382488064
+    m_Localized: "Succ\xE8s d\xE9bloqu\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542221430784
+    m_Localized: Nouveau meilleur score !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762432
+    m_Localized: Nouvelle meilleure distance !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762433
+    m_Localized: "Nouveau record de pi\xE8ces !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762434
+    m_Localized: '{0} points'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762435
+    m_Localized: "{0} pi\xE8ces"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
