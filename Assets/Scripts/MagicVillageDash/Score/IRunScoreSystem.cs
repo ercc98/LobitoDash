@@ -16,6 +16,8 @@ namespace MagicVillageDash.Score
         event Action<float> OnBestDistanceChanged;
         event Action<int>   OnBestCoinsChanged;
 
+        /// <summary>Adds points to the score of the run, such as those of a risk act. Ignored if not positive.</summary>
+        void AddBonus(int points);
         void ResetRun();
         void CommitIfBest();
     }

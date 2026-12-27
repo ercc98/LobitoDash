@@ -350,6 +350,18 @@ MonoBehaviour:
     m_Localized: Novo recorde de moedas!
     m_Metadata:
       m_Items: []
+  - m_Id: 135162380247928832
+    m_Localized: Por pouco!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135162380302454784
+    m_Localized: Driblado!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135162380302454785
+    m_Localized: Bateu!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

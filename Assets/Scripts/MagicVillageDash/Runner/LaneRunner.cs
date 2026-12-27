@@ -37,6 +37,7 @@ namespace MagicVillageDash.Runner
 
         public event Action<int, int> OnLaneChangeAttempt;
         public event Action<int, int> OnLaneChanged;
+        public event Action Jumped;
 
         public int CurrentLane => currentLane;
 
@@ -123,8 +124,9 @@ namespace MagicVillageDash.Runner
 
         public void Jump()
         {
-            if (characterController.isGrounded && !sliding)
-                verticalVel = jumpForce;
+            if (!characterController.isGrounded || sliding || verticalVel > 0f) return;   // a second press before the takeoff is the same jump
+            Jumped?.Invoke();
+            verticalVel = jumpForce;
         }
 
         public void Slide()

@@ -127,6 +127,14 @@ namespace MagicVillageDash.Tests
             CollectionAssert.IsEmpty(CatchingTouches("ToastUICanvas").Select(Name));
         }
 
+        // Its gold is lost over the pale track without the outline.
+        [Test]
+        public void TheRiskText_IsReadableOverTheWorld()
+        {
+            var text = One<RiskPopupUI>().GetComponentInChildren<TMP_Text>(true);
+            Assert.AreEqual("LilitaOne-Regular SDF Outline", text.fontSharedMaterial.name);
+        }
+
         // PauseServiceBehaviour plays the sound: a cue on the button would sound twice.
         [Test]
         public void ThePauseButton_PausesAndSoundsOnce()
