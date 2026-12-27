@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using MagicVillageDash.Howl;
 using MagicVillageDash.Risk;
+using MagicVillageDash.World;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace MagicVillageDash.Tests
 {
@@ -74,6 +76,24 @@ namespace MagicVillageDash.Tests
 
             CollectionAssert.AreEqual(new[] { HowlPhase.Charging }, seen);
             Assert.AreEqual(.25f, m.Fill, 1e-4f);
+        }
+
+        [Test]
+        public void Multiplier_ScalesTheSpeedAndResets()
+        {
+            var speed = new GameObject("speed").AddComponent<GameSpeedController>();
+            Assert.AreEqual(1f, speed.Multiplier);
+
+            speed.SetSpeed(20f);
+            speed.Multiplier = 1.25f;
+            Assert.AreEqual(25f, speed.CurrentSpeed, 1e-4f);
+            speed.SetSpeed(0f);
+            Assert.AreEqual(0f, speed.CurrentSpeed);
+
+            speed.ResetSpeed();
+            Assert.AreEqual(1f, speed.Multiplier);
+            Assert.AreEqual(speed.BaseSpeed, speed.CurrentSpeed);
+            Object.DestroyImmediate(speed.gameObject);
         }
 
         private static float Charged(RiskAct act)

@@ -27108,6 +27108,7 @@ MonoBehaviour:
   enemySpawnerProvider: {fileID: 220475310}
   gameSpeedProvider: {fileID: 576670881}
   runScoreSystemProvider: {fileID: 902161399}
+  howlStateProvider: {fileID: 1646653028}
   closeCallWindow: 0.35
   streakSeconds: 4
   maxStreak: 5
@@ -45888,6 +45889,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1641557633}
   m_CullTransparentMesh: 1
+--- !u!1 &1646653027
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1646653029}
+  - component: {fileID: 1646653028}
+  m_Layer: 0
+  m_Name: HowlController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1646653028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1646653027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d500e421874f454eb2c7f8fe8812aa8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MagicVillageDash::MagicVillageDash.Howl.HowlController
+  riskSourceProvider: {fileID: 796993048}
+  gameSpeedProvider: {fileID: 576670881}
+  playerProfileData: {fileID: 11400000, guid: 9798c78fe431dfc4984197d9a5ee04ba, type: 2}
+  settings:
+    capacity: 100
+    startCharge: 0
+    closeCallCharge: 10
+    jukeCharge: 15
+    crashCharge: 25
+    howlSeconds: 5
+    graceSeconds: 1
+    speedMultiplier: 1.25
+    magnetRadius: 6
+--- !u!4 &1646653029
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1646653027}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1667582492
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -71840,6 +71898,7 @@ SceneRoots:
   - {fileID: 407827274}
   - {fileID: 902161400}
   - {fileID: 796993049}
+  - {fileID: 1646653029}
   - {fileID: 410814804}
   - {fileID: 576670882}
   - {fileID: 628242070}

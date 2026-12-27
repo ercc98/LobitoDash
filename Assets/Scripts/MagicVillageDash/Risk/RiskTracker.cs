@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MagicVillageDash.Enemies;
 using MagicVillageDash.Enemy;
 using MagicVillageDash.Gameplay;
+using MagicVillageDash.Howl;
 using MagicVillageDash.Obstacles;
 using MagicVillageDash.Runner;
 using MagicVillageDash.Score;
@@ -22,6 +23,7 @@ namespace MagicVillageDash.Risk
         [SerializeField] private MonoBehaviour enemySpawnerProvider;
         [SerializeField] private MonoBehaviour gameSpeedProvider;
         [SerializeField] private MonoBehaviour runScoreSystemProvider;
+        [SerializeField] private MonoBehaviour howlStateProvider;
 
         [Header("Rules")]
         [Tooltip("Seconds before the impact in which an escape is a close call.")]
@@ -53,6 +55,7 @@ namespace MagicVillageDash.Risk
         private IEnemySpawner enemySpawner;
         private IGameSpeedController gameSpeed;
         private IRunScoreSystem runScore;
+        private IHowlState howl;
 
         private NearMissTracker nearMisses;
         private RiskStreak streak;
@@ -63,6 +66,9 @@ namespace MagicVillageDash.Risk
         private IHunterDuelSource duel;
         private bool running;
 
+        /// <summary>Nothing can hurt a howling wolf, so nothing is a close call.</summary>
+        private bool AtRisk => howl is not { IsShielded: true };
+
         void Awake()
         {
             var runner = playerLaneMoverProvider ? playerLaneMoverProvider.GetComponent<LaneRunner>() : null;
@@ -70,6 +76,7 @@ namespace MagicVillageDash.Risk
             enemySpawner = enemySpawnerProvider as IEnemySpawner ?? FindAnyObjectByType<EnemySpawnManager>(FindObjectsInactive.Exclude);
             gameSpeed = gameSpeedProvider as IGameSpeedController ?? FindAnyObjectByType<GameSpeedController>(FindObjectsInactive.Exclude);
             runScore = runScoreSystemProvider as IRunScoreSystem ?? FindAnyObjectByType<RunScoreSystem>(FindObjectsInactive.Exclude);
+            howl = howlStateProvider as IHowlState ?? FindAnyObjectByType<HowlController>(FindObjectsInactive.Exclude);
 
             if (runner != null)
             {
@@ -150,7 +157,7 @@ namespace MagicVillageDash.Risk
         private void OnPlayerEscapes()
         {
             float speed = gameSpeed != null ? gameSpeed.CurrentSpeed : 0f;
-            if (!running || speed <= 0.01f) return;
+            if (!running || !AtRisk || speed <= 0.01f) return;
 
             float distance = EnemyAI.ScanDistance(castDistance, speed, nearMisses.Window);
             if (!Physics.SphereCast(playerBody.position + castOffset, castRadius, Vector3.forward, out var hit, distance, hazardMask,
@@ -173,7 +180,7 @@ namespace MagicVillageDash.Risk
 
             foreach (var hazard in settled)
             {
-                bool passed = hazard && hazard.isActiveAndEnabled && nearMisses.Pass(hazard.GetInstanceID());
+                bool passed = AtRisk && hazard && hazard.isActiveAndEnabled && nearMisses.Pass(hazard.GetInstanceID());
                 Forget(hazard);
                 if (passed) Act(RiskAct.CloseCall, closeCallPoints);
             }

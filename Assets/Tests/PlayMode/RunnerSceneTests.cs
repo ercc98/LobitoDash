@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using ErccDev.Foundation.Loader;
 using ErccDev.Foundation.UI.Screens;
 using ErccDev.Foundation.UI.UGUI;
@@ -11,6 +12,7 @@ using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
 using MagicVillageDash.Enemy;
 using MagicVillageDash.Gameplay;
+using MagicVillageDash.Howl;
 using MagicVillageDash.Obstacles;
 using MagicVillageDash.Pause;
 using MagicVillageDash.Player;
@@ -453,7 +455,91 @@ namespace MagicVillageDash.Tests
             finally { LocalizationSettings.SelectedLocale = language; }
         }
 
+        [UnityTest]
+        public IEnumerator Howl_SpeedsTheWorldUpUntilTheGrace()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var speed = One<GameSpeedController>();
+            speed.SetSpeed(speed.MaxSpeed);   // no more acceleration
+            float normal = speed.CurrentSpeed;
+
+            StartHowl();
+            Assert.AreEqual(normal * Howl.Settings.speedMultiplier, speed.CurrentSpeed, 0.01f);
+
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsHowling, 7f);
+            Assert.AreEqual(HowlPhase.Grace, Howl.Phase);
+            Assert.IsTrue(Howl.IsShielded);
+            Assert.AreEqual(normal, speed.CurrentSpeed, 0.01f);
+
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsShielded, 3f);
+            Assert.AreEqual(HowlPhase.Charging, Howl.Phase);
+            Assert.AreEqual(0f, Howl.Fill);
+        }
+
+        [UnityTest]
+        public IEnumerator GameOverWhileHowling_StopsTheWorld()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+
+            GameEvents.RaiseGameOver();
+            RaiseAct(RiskAct.HunterCrash);
+            yield return null;
+
+            Assert.AreEqual(0f, One<GameSpeedController>().CurrentSpeed);
+            Assert.AreEqual(1f, One<GameSpeedController>().Multiplier);
+            Assert.IsFalse(Howl.IsShielded);
+            Assert.AreEqual(0f, Howl.Fill);
+        }
+
+        [UnityTest]
+        public IEnumerator Tutorial_DoesNotCharge()
+        {
+            StartRun();
+            RaiseAct(RiskAct.CloseCall);
+            Assert.AreEqual(.1f, Howl.Fill, 1e-4f);
+
+            Asset<PlayerProfileData>().TutorialCompleted = false;
+            RaiseAct(RiskAct.CloseCall);
+            Assert.AreEqual(.1f, Howl.Fill, 1e-4f);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator EscapesOfAHowlingWolf_AreNotCloseCalls([Values] bool escapedBeforeTheHowl)
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            if (!escapedBeforeTheHowl) StartHowl();
+
+            var hazard = SpawnAhead(0.3f);
+            One<PlayerController>().TurnLeft();
+            if (escapedBeforeTheHowl) StartHowl();
+            yield return WaitOnAnEmptyTrack(() => hazard.transform.position.z < -3f, 3f);
+
+            Assert.IsTrue(Howl.IsHowling);
+            Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.CloseCall));
+        }
+
         // ---------- Helpers ----------
+
+        private static IHowlState Howl => One<HowlController>();
+
+        /// <summary>Announces an act as the tracker does, without waiting for the scene to give one.</summary>
+        private static void RaiseAct(RiskAct act)
+        {
+            var acted = typeof(RiskTracker).GetField(nameof(RiskTracker.Acted), BindingFlags.Instance | BindingFlags.NonPublic);
+            ((Action<RiskAct, int>)acted.GetValue(One<RiskTracker>())).Invoke(act, 0);
+        }
+
+        private static void StartHowl()
+        {
+            for (int i = 0; i < 4; i++) RaiseAct(RiskAct.HunterCrash);
+            Assert.IsTrue(Howl.IsHowling, "A full bar did not howl.");
+        }
 
         private static TMP_Text RiskText => One<RiskPopupUI>().GetComponentInChildren<TMP_Text>(true);
 
