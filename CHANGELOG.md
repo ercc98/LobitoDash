@@ -13,9 +13,9 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Restarting, replaying the tutorial, opening the den and quitting from the pause ask before the run is lost.
 - The pause shows the distance and coins of the run, and its den button shows how many structures are waiting.
 - The den tray says when there is nothing left to place.
+- EditMode tests for the theme, the main menu, the results, the HUD, every themed scene, the empty den tray and the
+  graphics levels, and PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
 - The gallery shows the achievements before the structures, with a bar for how close the best run came to each one.
-- EditMode tests for the theme, the main menu, the results, the HUD, every themed scene and the empty den tray, and
-  PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
@@ -25,6 +25,9 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The HUD, the toasts, the gallery and the den use the Toy theme and stay inside the safe area. Coins and distance are
   chips, and the gallery's cards stand in up to three columns.
 - The gallery's summary and buttons are translated, and the den's tray is titled "Den" instead of "Collection".
+- Each graphics option is now a quality level of its own. High is sharper than before, with smooth edges, more distant
+  detail and soft shadows in the den. Medium looks like the old High, and Low renders fewer pixels.
+- New players start at Medium. Saved games keep their option.
 - A new title in toy letters replaces the ribbon in the menu and the start screen, and the app icon is the wolf, with the
   two layers Android uses to shape it.
 - Foundation's curtain covers scene changes. Easy Transition is no longer needed to open the project.
@@ -32,6 +35,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
 
 ### Fixed
+- The graphics options changed little more than distant detail and textures on a phone, where the shadow and antialiasing
+  values were ignored.
 - Pausing during a tutorial step and resuming no longer lets the step run.
 - Earned entries in the gallery show their gold frame.
 - The settings no longer cover their own rows with the Accept button on short and wide screens.

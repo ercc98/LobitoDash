@@ -26,7 +26,7 @@ namespace MagicVillageDash.Data
         [SerializeField] private bool vibration = true;
 
         [Header("Graphics")]
-        [SerializeField, Range(0, 5)] private int qualityLevel = 2;
+        [SerializeField, Range(0, 5)] private int qualityLevel = 1;
 
         public float MasterVolume { get => masterVolume; set => masterVolume = Mathf.Clamp01(value); }
         public float AmbientVolume { get => ambientVolume; set => ambientVolume = Mathf.Clamp01(value); }

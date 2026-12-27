@@ -80,6 +80,11 @@ copy, so read `CurrentCondition` instead of the asset.
 
 **Tuning.** Speed is on `GameSpeedController` and scoring on `RunScoreSystem`.
 
+**Graphics options.** Low, Medium and High are the first three levels in **Project Settings → Quality**, each with its own
+`Mobile_*RPAsset` in `Assets/Settings/` (Medium uses `Mobile_RPAsset`). Change render scale, antialiasing and shadows in that asset,
+and distant detail and texture size in the level. The saved option is the index of the level, so keep their order and leave the
+three enabled for Android and iOS. Only the den's light casts shadows: the menu and the run use blob shadows.
+
 ## Tests
 
 Run them from **Window → General → Test Runner**, in both the EditMode and PlayMode tabs.
@@ -102,6 +107,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `BrandTests` | The theme has the game title, and the app icon has its Android layers |
 | `MainMenuTests` | The menu starts at home, its buttons go where they say, and its texts are localized |
 | `RunResultTests` | The stars, numbers and best values of the results |
+| `GraphicsQualityTests` | Every graphics option has its own level on a phone and looks better than the one below, new players start at Medium |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
 | `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
 | `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and its bars show the best run |

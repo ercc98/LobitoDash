@@ -24,4 +24,4 @@ MonoBehaviour:
   uiEnabled: 1
   voiceEnabled: 1
   vibration: 1
-  qualityLevel: 2
+  qualityLevel: 1
