@@ -147,3 +147,12 @@ Bootstrap modules are left out with no warning, and the game stops compiling wit
 5. Check that the consent message is published in AdMob → **Privacy & messaging**. Without it no form is shown.
 6. Build, and test on a device.
 7. Open a pull request from `develop` to `main`. Merging it also publishes `docs/` on GitHub Pages.
+
+Two things keep the Android build working with Android Gradle 9:
+
+- `Editor/GradleRepoPathFixer` escapes the spaces of the project path in the generated `settings.gradle`. Editing
+  `settingsTemplate.gradle` does not work, because the Google dependency resolver rewrites it on every build.
+- `android.uniquePackageNames=false` in `gradleTemplate.properties` allows the two libraries of the AdMob plugin that share
+  a namespace. Try removing it after updating that plugin.
+
+A build also rewrites many `.png.meta` files and some render pipeline assets. Leave them out of commits.
