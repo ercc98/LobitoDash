@@ -1,7 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Notifications;
 using MagicVillageDash.Audio;
-using MagicVillageDash.Localization;
 
 namespace MagicVillageDash.Score
 {
@@ -48,9 +47,6 @@ namespace MagicVillageDash.Score
         private bool _pendingScore;
         private bool _pendingDistance;
         private bool _pendingCoins;
-        private int _lastScore;
-        private float _lastDistance;
-        private int _lastCoins;
 
         private void Awake()
         {
@@ -76,23 +72,21 @@ namespace MagicVillageDash.Score
 
         // ---------- Event handlers ----------
 
-        private void HandleScore(int best)
+        // The run is still going, so the final value is not known yet: the results screen shows it.
+        private void HandleScore(int _)
         {
-            _lastScore = best;
             if (celebrateImmediately) CelebrateScore();
             _pendingScore = true;
         }
 
-        private void HandleDistance(float best)
+        private void HandleDistance(float _)
         {
-            _lastDistance = best;
             if (celebrateImmediately) CelebrateDistance();
             _pendingDistance = true;
         }
 
-        private void HandleCoins(int best)
+        private void HandleCoins(int _)
         {
-            _lastCoins = best;
             if (celebrateImmediately) CelebrateCoins();
             _pendingCoins = true;
         }
@@ -121,24 +115,15 @@ namespace MagicVillageDash.Score
 
         // ---------- Celebrations ----------
 
-        private void CelebrateScore() =>
-            Celebrate(scoreVfx, "New Best Score!", Amount("{0} points", _lastScore));
+        private void CelebrateScore()    => Celebrate(scoreVfx,    "New Best Score!");
+        private void CelebrateDistance() => Celebrate(distanceVfx, "New Best Distance!");
+        private void CelebrateCoins()    => Celebrate(coinVfx,     "New Coin Record!");
 
-        private void CelebrateDistance() =>
-            Celebrate(distanceVfx, "New Best Distance!", $"{_lastDistance:n0} m");
-
-        private void CelebrateCoins() =>
-            Celebrate(coinVfx, "New Coin Record!", Amount("{0} coins", _lastCoins));
-
-        // The toast translates whole texts, so one with a number has to be translated before it is filled in.
-        private static string Amount(string english, int value) =>
-            string.Format(ContentText.Translate(english), value.ToString("n0"));
-
-        private void Celebrate(ParticleSystem vfx, string title, string message)
+        private void Celebrate(ParticleSystem vfx, string title)
         {
             if (vfx != null) vfx.Play();
             if (pushNotifications)
-                NotificationService.Notify(new NotificationData(title, message, recordIcon, category, toastDuration));
+                NotificationService.Notify(new NotificationData(title, null, recordIcon, category, toastDuration));
         }
     }
 }

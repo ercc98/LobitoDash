@@ -17,7 +17,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   graphics levels, and PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
 - The gallery shows the achievements before the structures, with a bar for how close the best run came to each one.
 - The names and descriptions of achievements and structures are translated in the gallery, the den and the toasts.
-- The new record toasts of a run are translated.
+- The new record toasts of a run are translated and show the star of the results screen.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
@@ -41,6 +41,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   values were ignored.
 - Pausing during a tutorial step and resuming no longer lets the step run.
 - Earned entries in the gallery show their gold frame.
+- The new record toasts no longer show the old record as the new one.
 - Every achievement has its own title, and the medals for 1000 coins and 1500 meters show the right number.
 - The settings no longer cover their own rows with the Accept button on short and wide screens.
 - Leaving a run no longer lets the world move behind the scene change.

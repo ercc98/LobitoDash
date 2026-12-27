@@ -79,15 +79,24 @@ namespace MagicVillageDash.Tests
             Object.FindAnyObjectByType<SimpleGameMenus>().OnPressStart();
             Object.FindAnyObjectByType<CoinCounter>().Add(3);
 
-            var expected = new[] { "Neue Bestpunktzahl!", "10 Punkte", "Neue Bestdistanz!", "1 m", "Neuer Münzrekord!", "1 Münzen" };
+            var expected = new[] { "Neue Bestpunktzahl!", "Neue Bestdistanz!", "Neuer Münzrekord!" };
+            var records = new List<NotificationData>();
+            void Remember(NotificationData data) { if (data.Title.StartsWith("New Best") || data.Title.StartsWith("New Coin")) records.Add(data); }
+            var toasts = NotificationService.Default;
+            toasts.OnNotification += Remember;
             var seen = new HashSet<string>();
             yield return WaitFor(() =>
             {
                 seen.UnionWith(Texts<NotificationToastView>());
                 return seen.IsSupersetOf(expected);
             }, 15f);
+            toasts.OnNotification -= Remember;
 
             CollectionAssert.IsSubsetOf(expected, seen);
+            Assert.AreEqual(3, records.Count);
+            // The records only know the value that was beaten, so a number would show the old one as new.
+            Assert.IsTrue(records.All(r => string.IsNullOrEmpty(r.Message)));
+            Assert.IsTrue(records.All(r => r.Icon.name.StartsWith("Star")), "A white icon cannot be seen on the card.");
         }
 
         [Test]

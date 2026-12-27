@@ -30,6 +30,13 @@ namespace MagicVillageDash.Notifications
         [SerializeField] private Color collectionColor  = new(0.7f, 0.5f, 1f);    // violet
         [SerializeField] private Color customColor      = Color.white;
 
+        private float _titleY;
+
+        private void Awake()
+        {
+            if (titleText) _titleY = titleText.rectTransform.anchoredPosition.y;
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();   // binds to the service's OnNotification
@@ -42,6 +49,13 @@ namespace MagicVillageDash.Notifications
         {
             if (titleText)   titleText.SetText(ContentText.Translate(data.Title) ?? string.Empty);
             if (messageText) messageText.SetText(ContentText.Translate(data.Message) ?? string.Empty);
+
+            // A title on its own lines up with the icon.
+            if (titleText && iconImage)
+            {
+                float y = string.IsNullOrEmpty(data.Message) ? iconImage.rectTransform.anchoredPosition.y : _titleY;
+                titleText.rectTransform.anchoredPosition = new Vector2(titleText.rectTransform.anchoredPosition.x, y);
+            }
 
             if (iconImage)
             {
