@@ -338,6 +338,26 @@ MonoBehaviour:
     m_Localized: "Succ\xE8s d\xE9bloqu\xE9"
     m_Metadata:
       m_Items: []
+  - m_Id: 135042542221430784
+    m_Localized: Nouveau meilleur score !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762432
+    m_Localized: Nouvelle meilleure distance !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762433
+    m_Localized: "Nouveau record de pi\xE8ces !"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762434
+    m_Localized: '{0} points'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762435
+    m_Localized: "{0} pi\xE8ces"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

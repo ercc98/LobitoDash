@@ -17,6 +17,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   graphics levels, and PlayMode tests for the menu, scene changes, the start screen, the pause and the gallery.
 - The gallery shows the achievements before the structures, with a bar for how close the best run came to each one.
 - The names and descriptions of achievements and structures are translated in the gallery, the den and the toasts.
+- The new record toasts of a run are translated.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.

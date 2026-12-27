@@ -338,6 +338,26 @@ MonoBehaviour:
     m_Localized: Conquista desbloqueada
     m_Metadata:
       m_Items: []
+  - m_Id: 135042542221430784
+    m_Localized: "Nova melhor pontua\xE7\xE3o!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762432
+    m_Localized: "Nova melhor dist\xE2ncia!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762433
+    m_Localized: Novo recorde de moedas!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762434
+    m_Localized: '{0} pontos'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762435
+    m_Localized: '{0} moedas'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

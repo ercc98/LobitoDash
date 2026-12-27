@@ -338,6 +338,26 @@ MonoBehaviour:
     m_Localized: Erfolg freigeschaltet
     m_Metadata:
       m_Items: []
+  - m_Id: 135042542221430784
+    m_Localized: Neue Bestpunktzahl!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762432
+    m_Localized: Neue Bestdistanz!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762433
+    m_Localized: "Neuer M\xFCnzrekord!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762434
+    m_Localized: '{0} Punkte'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762435
+    m_Localized: "{0} M\xFCnzen"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

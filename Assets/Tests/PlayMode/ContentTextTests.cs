@@ -1,5 +1,6 @@
 #if UNITY_EDITOR   // the fixture reads the data assets through AssetDatabase
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using ErccDev.Foundation.Core.Collection;
 using ErccDev.Foundation.Core.Notifications;
@@ -7,6 +8,8 @@ using MagicVillageDash.Data;
 using MagicVillageDash.Den.Placement;
 using MagicVillageDash.Localization;
 using MagicVillageDash.Notifications;
+using MagicVillageDash.Score;
+using MagicVillageDash.UI;
 using MagicVillageDash.UI.Gallery;
 using NUnit.Framework;
 using TMPro;
@@ -64,6 +67,27 @@ namespace MagicVillageDash.Tests
             yield return WaitFor(() => Texts<NotificationToastView>().Contains("Erste Münzen"), 2f);
 
             CollectionAssert.IsSubsetOf(new[] { "Erste Münzen", "Sammle 100 Münzen in einem Lauf." }, Texts<NotificationToastView>());
+        }
+
+        [UnityTest]
+        public IEnumerator TheRecordToasts()
+        {
+            Stats.bestScore = 10; Stats.bestDistance = 1f; Stats.bestCoins = 1;
+            GameDataService._instance.SaveAll();   // the score system loads the file when it wakes
+            yield return Load("RunnerScene");
+
+            Object.FindAnyObjectByType<SimpleGameMenus>().OnPressStart();
+            Object.FindAnyObjectByType<CoinCounter>().Add(3);
+
+            var expected = new[] { "Neue Bestpunktzahl!", "10 Punkte", "Neue Bestdistanz!", "1 m", "Neuer Münzrekord!", "1 Münzen" };
+            var seen = new HashSet<string>();
+            yield return WaitFor(() =>
+            {
+                seen.UnionWith(Texts<NotificationToastView>());
+                return seen.IsSupersetOf(expected);
+            }, 15f);
+
+            CollectionAssert.IsSubsetOf(expected, seen);
         }
 
         [Test]

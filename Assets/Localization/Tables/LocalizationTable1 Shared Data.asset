@@ -335,6 +335,26 @@ MonoBehaviour:
     m_Key: Achievement unlocked
     m_Metadata:
       m_Items: []
+  - m_Id: 135042542221430784
+    m_Key: New Best Score!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762432
+    m_Key: New Best Distance!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762433
+    m_Key: New Coin Record!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762434
+    m_Key: '{0} points'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135042542271762435
+    m_Key: '{0} coins'
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

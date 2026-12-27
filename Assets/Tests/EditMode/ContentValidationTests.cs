@@ -55,6 +55,14 @@ namespace MagicVillageDash.Tests
                 .Where(text => !keys.Contains(text)));
         }
 
+        [TestCase("New Best Score!")]
+        [TestCase("New Best Distance!")]
+        [TestCase("New Coin Record!")]
+        [TestCase("{0} points")]
+        [TestCase("{0} coins")]
+        public void EveryRecordToast_IsInTheTranslations(string text)
+            => Assert.IsTrue(LocalizationEditorSettings.GetStringTableCollection(ContentText.Table).SharedData.Contains(text));
+
         [Test]
         public void AchievementCatalog_MatchesTheManager()
         {
