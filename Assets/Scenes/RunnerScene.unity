@@ -37015,6 +37015,9 @@ MonoBehaviour:
   landingDustParticles: {fileID: 763527173}
   gameSpeedProvider: {fileID: 576670881}
   defendChargeTime: 0.15
+  howlStateProvider: {fileID: 1646653028}
+  cameraShakerProvider: {fileID: 723328616}
+  smashShake: {x: 0.6, y: 1, z: 0.12}
 --- !u!1001 &1345688200
 PrefabInstance:
   m_ObjectHideFlags: 0

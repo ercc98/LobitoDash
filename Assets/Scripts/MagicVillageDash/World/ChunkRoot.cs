@@ -13,6 +13,7 @@ namespace MagicVillageDash.World
         internal readonly List<CoinCollectible> coins = new();
         internal readonly List<ObstacleHazard>  obstacles = new();
         internal readonly List<RelicCollectible> relics = new();
+        private readonly List<(GameObject hazard, bool active)> ownHazards = new();   // part of the prefab, with their saved state
         private CoinFactory coinFactory;
         private ObstacleFactory obstacleFactory;
         private RelicFactory relicFactory;
@@ -57,6 +58,9 @@ namespace MagicVillageDash.World
             if(coinFactory == null) coinFactory = FindAnyObjectByType<CoinFactory>();
             if (obstacleFactory == null) obstacleFactory = FindAnyObjectByType<ObstacleFactory>();
             if (relicFactory == null) relicFactory = FindAnyObjectByType<RelicFactory>();
+
+            foreach (var hazard in GetComponentsInChildren<ObstacleHazard>(true))
+                ownHazards.Add((hazard.gameObject, hazard.gameObject.activeSelf));
         }
 
         /// <summary>Called by ChunkSpawner right after spawning the chunk.</summary>
@@ -82,6 +86,15 @@ namespace MagicVillageDash.World
             ResetCoinsForPool();
             ResetObstaclesForPool();
             ResetRelicsForPool();
+            RestoreOwnHazards();
+        }
+
+        /// <summary>A hazard of the chunk turns off when something hits it, and no pool brings it back.
+        /// Some are saved off on purpose, such as under a bridge.</summary>
+        private void RestoreOwnHazards()
+        {
+            foreach (var (hazard, active) in ownHazards)
+                if (hazard) hazard.SetActive(active);
         }
 
         public void ResetCoinsForPool()

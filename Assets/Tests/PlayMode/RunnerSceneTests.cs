@@ -22,6 +22,7 @@ using MagicVillageDash.Score;
 using MagicVillageDash.Tutorial;
 using MagicVillageDash.UI;
 using MagicVillageDash.World;
+using MagicVillageDash.World.Biomes;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -522,6 +523,101 @@ namespace MagicVillageDash.Tests
 
             Assert.IsTrue(Howl.IsHowling);
             Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.CloseCall));
+        }
+
+        [UnityTest]
+        public IEnumerator ShieldedPlayer_BreaksTheObstacleAndRunsOn([Values(HowlPhase.Howling, HowlPhase.Grace)] HowlPhase phase)
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => Howl.Phase == phase, 7f);
+            int smashes = 0;
+            Howl.Smashed += () => smashes++;
+
+            var hazard = SpawnAhead(0.2f);
+            yield return WaitOnAnEmptyTrack(() => !hazard.isActiveAndEnabled, 2f);
+
+            Assert.AreEqual(phase, Howl.Phase);
+            Assert.IsFalse(hazard.isActiveAndEnabled, "The obstacle did not break.");
+            Assert.IsFalse(_gameOver);
+            Assert.Greater(One<GameSpeedController>().CurrentSpeed, 0f);
+            Assert.AreEqual(1, smashes);
+        }
+
+        [UnityTest]
+        public IEnumerator AfterTheGrace_AnObstacleEndsTheRun()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsShielded, 8f);
+            Assert.IsFalse(Howl.IsShielded);
+
+            SpawnAhead(0.2f);
+            yield return WaitOnAnEmptyTrack(() => false, 2f);
+            Assert.IsTrue(_gameOver);
+        }
+
+        // The Hunter breaks them too, howling or not.
+        [UnityTest]
+        public IEnumerator BrokenChunkObstacle_ReturnsWithItsChunk([Values] bool brokenByTheHunter)
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => !brokenByTheHunter || One<EnemyController>(), 10f);
+            Component breaker = brokenByTheHunter ? One<EnemyController>() : One<PlayerController>();
+            StartHowl();
+
+            var factory = One<ChunkFactoryInstaller>().Map.Values.First(f => f.prefab.name == "NewChunkPrefabRiver");
+            var chunk = factory.Spawn(Vector3.forward * 500f, Quaternion.identity, One<WorldMover>().transform);
+            var own = chunk.GetComponentsInChildren<ObstacleHazard>(true);
+            var authored = own.Select(h => h.gameObject.activeSelf).ToArray();
+            CollectionAssert.Contains(authored, true);
+            CollectionAssert.Contains(authored, false);   // the lane of the bridge
+
+            var broken = own.First(h => h.gameObject.activeSelf);
+            broken.SendMessage("OnTriggerEnter", breaker.GetComponent<CharacterController>());
+            Assert.IsFalse(broken.gameObject.activeSelf);
+
+            factory.Recycle(chunk);
+            for (int i = 0; i < 30 && !chunk.gameObject.activeSelf; i++)   // the pool may hold others
+                factory.Spawn(Vector3.forward * 500f, Quaternion.identity, One<WorldMover>().transform);
+
+            Assert.IsTrue(chunk.gameObject.activeSelf, "The chunk did not come back.");
+            CollectionAssert.AreEqual(authored, own.Select(h => h.gameObject.activeSelf));
+        }
+
+        [UnityTest]
+        public IEnumerator HowlingPlayer_IsNotPushedFromTheLane()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);   // it may be stepping aside
+            var hunter = One<EnemyController>();
+            hunter.SelfLaneMover.SnapToLane(1);
+            Player.SnapToLane(2);
+            StartHowl();
+
+            hunter.TurnRight();
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+
+            Assert.AreEqual(2, Player.CurrentLane);
+            Assert.AreNotEqual(2, hunter.SelfLaneMover.CurrentLane);
+        }
+
+        [UnityTest]
+        public IEnumerator HoldingSinceTheHowl_StillDefendsAfterIt()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            var wolf = One<PlayerController>();
+            wolf.Defend(true);
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsShielded, 8f);
+
+            Assert.IsTrue(wolf.IsDefending);
+            wolf.Defend(false);
+            Assert.IsFalse(wolf.IsDefending);
         }
 
         // ---------- Helpers ----------
