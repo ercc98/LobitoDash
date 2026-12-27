@@ -350,14 +350,6 @@ MonoBehaviour:
     m_Localized: "\xA1Nuevo r\xE9cord de monedas!"
     m_Metadata:
       m_Items: []
-  - m_Id: 135042542271762434
-    m_Localized: '{0} puntos'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 135042542271762435
-    m_Localized: '{0} monedas'
-    m_Metadata:
-      m_Items: []
   references:
     version: 2
     RefIds: []

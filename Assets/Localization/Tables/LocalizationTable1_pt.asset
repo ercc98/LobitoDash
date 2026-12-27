@@ -350,14 +350,6 @@ MonoBehaviour:
     m_Localized: Novo recorde de moedas!
     m_Metadata:
       m_Items: []
-  - m_Id: 135042542271762434
-    m_Localized: '{0} pontos'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 135042542271762435
-    m_Localized: '{0} moedas'
-    m_Metadata:
-      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -73,7 +73,6 @@ font or an icon there, not on each object.
 
 Write titles and descriptions in English in the asset, and add that same text as a key of `LocalizationTable1` with its
 translations. `ContentText` looks them up in the gallery, the den tray and the toasts.
-A text with a number needs a key such as `{0} coins`, translated before the number goes in (see `BestRecordCelebrator`).
 
 **MagicVillageDash → Create Sample Rewards & Achievements** shows the full wiring, and **Generate Reward Icons** bakes the
 missing thumbnails. **ErccDev → Foundation → Validate Catalogs and Achievements** finds duplicate ids.
@@ -114,7 +113,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `GraphicsQualityTests` | Every graphics option has its own level on a phone and looks better than the one below, new players start at Medium |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
 | `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
-| `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, and the new record toasts are translated |
+| `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, and the new record toasts are translated and show a star and no number |
 | `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and its bars show the best run |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
 | `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, and relics after a restart |
