@@ -1,5 +1,7 @@
 using MagicVillageDash.Risk;
+using MagicVillageDash.Score;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace MagicVillageDash.Tests
 {
@@ -30,6 +32,45 @@ namespace MagicVillageDash.Tests
             t.Escape(7, .2f);
             t.Drop(7);
             Assert.IsFalse(t.Pass(7));
+        }
+
+        [Test]
+        public void Streak_GrowsToItsMaximumAndExpires()
+        {
+            var s = new RiskStreak(4f, 5);
+            for (int i = 1; i <= 5; i++) Assert.AreEqual(i, s.Register(i));
+            Assert.AreEqual(5, s.Register(6f));
+            Assert.AreEqual(1, s.Register(10f));
+        }
+
+        [Test]
+        public void Streak_IsZeroOnceItExpiresOrIsCleared()
+        {
+            var s = new RiskStreak(4f, 5);
+            Assert.AreEqual(0, s.Current);
+
+            s.Register(1f);
+            s.Expire(4.9f);
+            Assert.AreEqual(1, s.Current);
+            s.Expire(5f);
+            Assert.AreEqual(0, s.Current);
+
+            s.Register(6f);
+            s.Clear();
+            Assert.AreEqual(0, s.Current);
+            Assert.AreEqual(1, s.Register(6.5f));
+        }
+
+        [Test]
+        public void Bonus_CountsInTheScoreAndResetsWithTheRun()
+        {
+            var score = new GameObject("score").AddComponent<RunScoreSystem>();   // Awake does not run in EditMode
+            score.AddBonus(75);
+            score.AddBonus(-10);
+            Assert.AreEqual(75, score.CurrentScore);
+            score.ResetRun();
+            Assert.AreEqual(0, score.CurrentScore);
+            Object.DestroyImmediate(score.gameObject);
         }
     }
 }

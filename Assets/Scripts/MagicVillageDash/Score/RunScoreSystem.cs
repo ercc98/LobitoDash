@@ -46,6 +46,8 @@ namespace MagicVillageDash.Score
 
         public RunStatsData runStatsData;
 
+        private int bonusPoints;
+
         IDistanceTracker distanceTracker;
         ICoinCounter     coinCounter;
 
@@ -97,7 +99,7 @@ namespace MagicVillageDash.Score
         {
             int metersPoints = (int)meters * pointsPerMeter;
             int coinPoints   = (coinCounter != null ? coinCounter.Coins : 0) * pointsPerCoin;
-            int newScore     = metersPoints + coinPoints;
+            int newScore     = metersPoints + coinPoints + bonusPoints;
 
             if (newScore != currentScore)
             {
@@ -106,9 +108,15 @@ namespace MagicVillageDash.Score
             }
         }
 
-        void OnCoinsChanged(int _)
+        void OnCoinsChanged(int _) => RecomputeScore();
+
+        void RecomputeScore() => RecomputeScore(distanceTracker != null ? distanceTracker.CurrentDistance : 0f);
+
+        public void AddBonus(int points)
         {
-            RecomputeScore(distanceTracker != null ? distanceTracker.CurrentDistance : 0f);
+            if (points <= 0) return;
+            bonusPoints += points;
+            RecomputeScore();
         }
 
         /// <summary>Call at Game Over to save bests.</summary>
@@ -155,6 +163,7 @@ namespace MagicVillageDash.Score
         public void ResetRun()
         {
             currentScore = 0;
+            bonusPoints = 0;
             Result = default;
             OnScoreChanged?.Invoke(currentScore);
             coinCounter?.ResetCoins(0);
