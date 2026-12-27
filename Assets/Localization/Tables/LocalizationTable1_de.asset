@@ -350,6 +350,18 @@ MonoBehaviour:
     m_Localized: "Neuer M\xFCnzrekord!"
     m_Metadata:
       m_Items: []
+  - m_Id: 135162380247928832
+    m_Localized: Knapp!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135162380302454784
+    m_Localized: Ausgetrickst!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135162380302454785
+    m_Localized: Rums!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -42,6 +42,22 @@ found, which is 0 inside a tutorial step. Leaving a run sets it to 0 until the n
 When the player and the enemy want the same lane, `RunController` resolves it: they swap, or a defending character
 repels the intruder.
 
+## Risk acts
+
+```
+player's ILaneMover (lane change, jump) → NearMissTracker ─┐
+EnemyAI (IHunterDuelSource.Juked) ─────────────────────────┼→ RiskTracker (RiskStreak) → IRunScoreSystem.AddBonus
+EnemyController (OnCrashed) ───────────────────────────────┘                           → IRiskSource.Acted → RiskPopupUI
+```
+
+`RiskTracker` works only between `GameStarted` and `GameOver`, tutorial included. The rules are plain classes, tested without
+a scene. Listen to `IRiskSource` to reward the acts in another way.
+
+- **Close call:** when the player leaves a lane or jumps, a SphereCast like the Hunter's finds the hazard ahead. If the
+  impact was `closeCallWindow` seconds away or less, it pays once the whole hazard is behind the player.
+- **Juke:** checked 0.1 s after a chase move of the Hunter, never after a hazard dodge. A lane changes when the character
+  arrives, so a player who is still sliding away does not count yet.
+
 ## World streaming
 
 - `GameSpeedController` owns the speed, and the rest of the world reads it from there.

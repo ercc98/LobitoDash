@@ -21,9 +21,11 @@ using MagicVillageDash.Tutorial;
 using MagicVillageDash.UI;
 using MagicVillageDash.World;
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -423,7 +425,45 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(score, One<RunScoreSystem>().CurrentScore);
         }
 
+        [UnityTest]
+        public IEnumerator RiskAct_ShowsItsTextAndStreak()
+        {
+            var language = LocalizationSettings.SelectedLocale;
+            LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("en");
+            try
+            {
+                StartRun();
+                yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+                Assert.IsFalse(RiskText.isActiveAndEnabled);
+
+                yield return JumpAHazard();
+                Assert.AreEqual("Close call!", RiskText.text);
+                Assert.IsFalse(RiskText.raycastTarget);
+
+                yield return WaitOnAnEmptyTrack(() => !RiskText.isActiveAndEnabled, 2f);
+                Assert.IsFalse(RiskText.isActiveAndEnabled, "The text did not hide.");
+
+                yield return JumpAHazard();
+                StringAssert.StartsWith("Close call!", RiskText.text);
+                StringAssert.EndsWith("x2", RiskText.text);
+
+                GameEvents.RaiseGameOver();
+                Assert.IsFalse(RiskText.isActiveAndEnabled, "The text stayed after the game over.");
+            }
+            finally { LocalizationSettings.SelectedLocale = language; }
+        }
+
         // ---------- Helpers ----------
+
+        private static TMP_Text RiskText => One<RiskPopupUI>().GetComponentInChildren<TMP_Text>(true);
+
+        private IEnumerator JumpAHazard()
+        {
+            SpawnAhead(0.3f);
+            One<PlayerController>().Jump();
+            yield return WaitOnAnEmptyTrack(() => RiskText.isActiveAndEnabled, 2f);
+            Assert.IsTrue(RiskText.isActiveAndEnabled, "The act showed no text.");
+        }
 
         private static GameObject HunterArrows => (GameObject)new SerializedObject(One<EnemyAI>()).FindProperty("Arrows").objectReferenceValue;
 

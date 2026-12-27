@@ -350,6 +350,18 @@ MonoBehaviour:
     m_Localized: New Coin Record!
     m_Metadata:
       m_Items: []
+  - m_Id: 135162380247928832
+    m_Localized: Close call!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135162380302454784
+    m_Localized: Juked!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135162380302454785
+    m_Localized: Crash!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

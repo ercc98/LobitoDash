@@ -18,6 +18,9 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The gallery shows the achievements before the structures, with a bar for how close the best run came to each one.
 - The names and descriptions of achievements and structures are translated in the gallery, the den and the toasts.
 - The new record toasts of a run are translated and show the star of the results screen.
+- Taking risks pays points: escaping an obstacle at the last moment (25), making the Hunter jump to the wrong side (50) and
+  making it crash (100). Acts less than 4 seconds apart multiply them, up to x5. Each one shows a translated text, sounds
+  and vibrates.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
