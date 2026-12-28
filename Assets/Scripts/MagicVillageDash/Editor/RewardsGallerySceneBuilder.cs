@@ -14,10 +14,11 @@ namespace MagicVillageDash.Editor
     /// <summary>
     /// One-click builder for the Rewards Gallery scene. Because the project can't be driven through the
     /// live editor from here, this constructs the whole screen programmatically — Canvas, scrollable grid,
-    /// reusable card prefab, the <see cref="RewardsGalleryController"/> wired to the achievement +
-    /// collection catalogs, and a Back button — then saves it as <c>Assets/Scenes/RewardsGalleryScene.unity</c>
-    /// and offers to add it to Build Settings. Re-runnable: rebuilds the scene from scratch each time.
+    /// the <see cref="RewardsGalleryController"/> wired to the achievement + collection catalogs, and a Back button —
+    /// then saves it as <c>Assets/Scenes/RewardsGalleryScene.unity</c> and offers to add it to Build Settings.
+    /// Re-runnable: rebuilds the scene from scratch each time.
     ///
+    /// The card is the game's own prefab, shared with the shipped gallery: it is only built if it is missing.
     /// The look matches Magic Village Dash's cozy "Wolfland" style: parchment cards on a warm forest
     /// backdrop, the game's playful fonts (CherryBombOne for headings, Fredoka for body), a gold ribbon
     /// on earned cards and a paw-print lock on the rest.
@@ -57,7 +58,7 @@ namespace MagicVillageDash.Editor
         {
             if (!EditorUtility.DisplayDialog("Build Rewards Gallery Scene",
                     "This creates/overwrites:\n" +
-                    $"• {ScenePath}\n• {CardPrefabPath}\n• {AchCatalogPath}\n\nContinue?",
+                    $"• {ScenePath}\n• {AchCatalogPath}\n\nContinue?",
                     "Build", "Cancel"))
                 return;
 
@@ -67,7 +68,7 @@ namespace MagicVillageDash.Editor
 
             var achievementCatalog = EnsureAchievementCatalog();
             var collectionCatalog  = AssetDatabase.LoadAssetAtPath<ErccDev.Foundation.Core.Collection.CollectionCatalog>(CollCatalogPath);
-            var cardPrefab         = BuildCardPrefab();
+            var cardPrefab         = AssetDatabase.LoadAssetAtPath<GameObject>(CardPrefabPath) ?? BuildCardPrefab();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
