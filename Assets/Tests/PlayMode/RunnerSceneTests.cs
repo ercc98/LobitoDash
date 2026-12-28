@@ -506,6 +506,86 @@ namespace MagicVillageDash.Tests
         }
 
         [UnityTest]
+        public IEnumerator RiskText_PunchesHarderWithTheStreakAndGivesItsScaleBack()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            float rest = RiskScale;
+
+            yield return JumpAHazard();
+            float first = 0f;
+            yield return WaitOnAnEmptyTrack(() => { first = Mathf.Max(first, RiskScale); return false; }, 0.4f);
+            Assert.AreEqual(rest * 1.2f, first, 0.04f);
+            Assert.AreEqual(rest, RiskScale, 1e-4f);
+
+            yield return WaitOnAnEmptyTrack(() => !RiskText.isActiveAndEnabled, 2f);
+            yield return JumpAHazard();   // x2
+            float second = 0f;
+            yield return WaitOnAnEmptyTrack(() => { second = Mathf.Max(second, RiskScale); return false; }, 0.4f);
+            Assert.Greater(second, first + 0.03f);
+            Assert.AreEqual(rest, RiskScale, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator RiskText_RestartsThePunchWithoutAddingUp()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            float rest = RiskScale, peak = 0f;
+
+            RaiseAct(RiskAct.CloseCall);
+            yield return WaitOnAnEmptyTrack(() => RiskScale > rest * 1.1f, 0.2f);
+            Assert.Greater(RiskScale, rest * 1.1f, "No punch.");
+
+            RaiseAct(RiskAct.CloseCall);
+            Assert.AreEqual(rest, RiskScale, 1e-4f, "The punch did not restart from the original scale.");
+            yield return WaitOnAnEmptyTrack(() => { peak = Mathf.Max(peak, RiskScale); return false; }, 0.4f);
+            Assert.Greater(peak, rest * 1.1f, "The second act did not punch.");
+            Assert.LessOrEqual(peak, rest * 1.2f + 1e-4f);
+            Assert.AreEqual(rest, RiskScale, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator RiskText_HiddenInTheMiddleOfAPunch_HasItsScale([Values] bool gameOver)
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            float rest = RiskScale;
+
+            RaiseAct(RiskAct.CloseCall);
+            yield return WaitOnAnEmptyTrack(() => RiskScale > rest * 1.1f, 0.2f);
+            Assert.Greater(RiskScale, rest * 1.1f, "No punch.");
+            if (gameOver) GameEvents.RaiseGameOver();
+            else One<RiskPopupUI>().enabled = false;
+
+            Assert.AreEqual(rest, RiskScale, 1e-4f);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(rest, RiskScale, 1e-4f, "The punch kept writing.");
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotion_ShowsTheRiskTextWithoutPunch()
+        {
+            bool reduced = UiMotionSettings.Reduced;
+            try
+            {
+                UiMotionSettings.Reduced = true;
+                StartRun();
+                yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+                float rest = RiskScale, peak = 0f;
+                using var haptics = new HapticsRecorder();
+
+                RaiseAct(RiskAct.CloseCall);
+                yield return WaitOnAnEmptyTrack(() => { peak = Mathf.Max(peak, RiskScale); return false; }, 0.3f);
+
+                Assert.IsTrue(RiskText.isActiveAndEnabled);
+                Assert.AreEqual(rest, peak, 1e-4f);
+                CollectionAssert.Contains(haptics.Played, HapticPreset.Light);
+            }
+            finally { UiMotionSettings.Reduced = reduced; }
+        }
+
+        [UnityTest]
         public IEnumerator Howl_SpeedsTheWorldUpUntilTheGrace()
         {
             StartRun();
@@ -1556,6 +1636,8 @@ namespace MagicVillageDash.Tests
         }
 
         private static TMP_Text RiskText => One<RiskPopupUI>().GetComponentInChildren<TMP_Text>(true);
+
+        private static float RiskScale => One<RiskPopupUI>().GetComponentInChildren<TMP_Text>(true).transform.localScale.x;
 
         private IEnumerator JumpAHazard()
         {

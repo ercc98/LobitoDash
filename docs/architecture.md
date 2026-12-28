@@ -59,6 +59,9 @@ a scene. Listen to `IRiskSource` to reward the acts in another way.
   arrives, so a player who is still sliding away does not count yet.
 - While the wolf is shielded by the Howl there are no close calls, not even for a hazard escaped just before it. Jukes and
   crashes still pay points.
+- **Feedback:** `RiskPopupUI` shows the text and pops the label with `MMF_RiskPunch`, an additive `MMF_Scale`. `RiskPunch`
+  gives its strength from the streak. Feel takes the scale of each play as the original, so the popup stops the player and
+  restores the label's own scale before a new punch, on hide and on disable.
 
 ## Howl
 
