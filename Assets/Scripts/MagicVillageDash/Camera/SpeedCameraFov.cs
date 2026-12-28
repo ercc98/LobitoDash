@@ -1,3 +1,4 @@
+using ErccDev.Foundation.UI.UGUI;
 using Unity.Cinemachine;
 using UnityEngine;
 using MagicVillageDash.World;
@@ -7,10 +8,11 @@ namespace MagicVillageDash.Cameras
     /// <summary>
     /// Drives the runner camera's field of view from the current world speed: the FOV widens as
     /// the run accelerates. Maps <see cref="GameSpeedController"/>'s BaseSpeed→MaxSpeed range onto
-    /// <see cref="baseFov"/>→<see cref="maxFov"/>, all tunable in the inspector.
+    /// <see cref="baseFov"/>→<see cref="maxFov"/>, all tunable in the inspector. It is the only writer of the
+    /// field of view, so a <see cref="Kick(float, float)"/> goes on top of the speed and never into its smoothing.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class SpeedCameraFov : MonoBehaviour
+    public sealed class SpeedCameraFov : MonoBehaviour, IFovKick
     {
         [Header("References (auto-found if left empty)")]
         [SerializeField] private CinemachineCamera targetCamera;
@@ -29,7 +31,17 @@ namespace MagicVillageDash.Cameras
         [Tooltip("How quickly the FOV eases toward its speed-driven target. Higher = snappier.")]
         [Min(0f)] [SerializeField] private float smooth = 4f;
 
+        [Header("Kick")]
+        [Tooltip("Seconds of a kick that does not say its own, such as the ones called from a UnityEvent.")]
+        [Min(0f)] [SerializeField] private float defaultKickSeconds = 0.25f;
+        [Tooltip("Fraction of a kick spent reaching its peak. The rest eases back.")]
+        [Range(0.01f, 0.99f)] [SerializeField] private float kickRiseFraction = 0.2f;
+
+        private const float MinFov = 30f, MaxFov = 100f;
+
         private IGameSpeedController _speed;
+        private float _speedFov;   // the lens is this plus the kick
+        private float _kick, _kickFrom, _kickPeak, _kickSeconds, _kickTime;
 
         private void Awake()
         {
@@ -39,6 +51,27 @@ namespace MagicVillageDash.Cameras
 
             _speed = speedProvider as IGameSpeedController
                   ?? FindAnyObjectByType<GameSpeedController>(FindObjectsInactive.Exclude);
+
+            _speedFov = targetCamera != null ? targetCamera.Lens.FieldOfView : baseFov;
+        }
+
+        private void OnDisable()
+        {
+            _kick = _kickSeconds = 0f;
+            if (targetCamera != null) targetCamera.Lens.FieldOfView = _speedFov;
+        }
+
+        /// <summary>For UnityEvents, which pass one argument.</summary>
+        public void Kick(float degrees) => Kick(degrees, defaultKickSeconds);
+
+        public void Kick(float degrees, float seconds)
+        {
+            if (UiMotionSettings.Reduced || seconds <= 0f || !isActiveAndEnabled) return;
+
+            _kickFrom = _kick;   // from where the last one is, so the camera does not jump
+            _kickPeak = degrees;
+            _kickSeconds = seconds;
+            _kickTime = 0f;
         }
 
         private void LateUpdate()
@@ -55,12 +88,29 @@ namespace MagicVillageDash.Cameras
 
             float targetFov = Mathf.Lerp(baseFov, maxFov, t);
 
-            float current = targetCamera.Lens.FieldOfView;
-            float next = smooth > 0f
-                ? Mathf.Lerp(current, targetFov, Mathf.Clamp01(smooth * Time.deltaTime))
+            _speedFov = smooth > 0f
+                ? Mathf.Lerp(_speedFov, targetFov, Mathf.Clamp01(smooth * Time.deltaTime))
                 : targetFov;
 
-            targetCamera.Lens.FieldOfView = next;
+            StepKick(Time.deltaTime);
+            targetCamera.Lens.FieldOfView = Mathf.Clamp(_speedFov + _kick, MinFov, MaxFov);
+        }
+
+        private void StepKick(float deltaTime)
+        {
+            if (_kickSeconds <= 0f) return;
+
+            _kickTime += deltaTime;
+            float t = _kickTime / _kickSeconds;
+            if (t >= 1f)
+            {
+                _kick = _kickSeconds = 0f;
+                return;
+            }
+
+            _kick = t < kickRiseFraction
+                ? Mathf.Lerp(_kickFrom, _kickPeak, t / kickRiseFraction)
+                : Mathf.SmoothStep(_kickPeak, 0f, (t - kickRiseFraction) / (1f - kickRiseFraction));
         }
     }
 }
