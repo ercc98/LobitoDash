@@ -56,6 +56,28 @@ namespace MagicVillageDash.Tests
         [TearDown]
         public void StopListening() => GameEvents.GameOver -= OnGameOver;
 
+        private readonly List<(BiomeDefinition biome, BiomeAtmosphere saved)> _changed = new();
+
+        [SetUp]
+        public void GiveBiomesTheirOwnAtmosphere()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:BiomeDefinition", new[] { "Assets/Settings/Biome" }))
+            {
+                var biome = AssetDatabase.LoadAssetAtPath<BiomeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                _changed.Add((biome, biome.atmosphere));
+                if (biome.name == "ForestLowPoly") continue;
+                biome.atmosphere.fogDensity = .008f;
+                biome.atmosphere.skyTint = Color.red;
+            }
+        }
+
+        [TearDown]
+        public void RestoreAtmospheres()
+        {
+            foreach (var (biome, saved) in _changed) biome.atmosphere = saved;
+            _changed.Clear();
+        }
+
         [UnityTest]
         public IEnumerator Run_ReturnsEveryObstacleToItsOwnPool()
         {
@@ -80,6 +102,49 @@ namespace MagicVillageDash.Tests
 
             Assert.IsFalse(_gameOver);
             Assert.IsNotEmpty(recycled, "The run was too short to recycle anything.");
+        }
+
+        [UnityTest]
+        public IEnumerator Atmosphere_FollowsTheBiomeOfThePlayer()
+        {
+            var cloudDay = AssetDatabase.LoadAssetAtPath<Material>("Assets/Images/Skybox/CloudDay.mat");
+            var tint = cloudDay.GetColor("_Tint");
+
+            float before = RenderSettings.fogDensity;
+            yield return RunIntoAnotherBiome();
+            float target = CurrentBiome.atmosphere.fogDensity;
+
+            yield return WaitOnAnEmptyTrack(() => false, 1f);   // a third of the blend
+            Time.timeScale = 0f;
+            yield return null;
+            float paused = RenderSettings.fogDensity;
+            Assert.That(paused, Is.GreaterThan(Mathf.Min(before, target)).And.LessThan(Mathf.Max(before, target)));
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.AreEqual(paused, RenderSettings.fogDensity, "The blend went on during the pause.");
+
+            Time.timeScale = 1f;
+            yield return WaitOnAnEmptyTrack(() => Shows(CurrentBiome.atmosphere), 5f);
+
+            Assert.IsTrue(Shows(CurrentBiome.atmosphere));
+            Assert.AreNotSame(cloudDay, RenderSettings.skybox);
+            Assert.AreEqual(tint, cloudDay.GetColor("_Tint"));
+        }
+
+        [UnityTest]
+        public IEnumerator PlayingAgain_ReturnsToTheForestAtmosphere()
+        {
+            yield return RunIntoAnotherBiome();
+            yield return WaitOnAnEmptyTrack(() => Shows(CurrentBiome.atmosphere), 5f);
+            Assert.IsFalse(Shows(BiomeAtmosphere.Default));
+
+            var ended = One<SimpleGameMenus>();
+            ended.OnPressRestart();
+            yield return WaitFor(() => !ended && !SceneLoader.Instance.IsLoading, 8f);
+            Assert.IsTrue(Shows(BiomeAtmosphere.Default), "The start screen keeps the last biome.");
+
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => CurrentBiome, 5f);
+            Assert.IsTrue(Shows(BiomeAtmosphere.Default), "The new run does not start in the forest.");
         }
 
         [UnityTest]
@@ -1149,6 +1214,34 @@ namespace MagicVillageDash.Tests
                 yield return null;
             }
         }
+
+        private static BiomeDefinition CurrentBiome => One<BiomeTracker>().Current;
+
+        private IEnumerator RunIntoAnotherBiome()
+        {
+            StartRun();
+            One<GameSpeedController>().SetSpeed(50f);
+            yield return WaitOnAnEmptyTrack(() => CurrentBiome, 5f);
+            var first = CurrentBiome;
+            Assert.IsTrue(first, "The first biome is unknown.");
+
+            yield return WaitOnAnEmptyTrack(() => CurrentBiome != first, 20f);
+            Assert.AreNotSame(first, CurrentBiome, "The run never left the first biome.");
+        }
+
+        private static bool Shows(BiomeAtmosphere expected)
+        {
+            var sky = RenderSettings.skybox;
+            var sun = RenderSettings.sun;
+            return Near(expected.fogColor, RenderSettings.fogColor) && Near(expected.fogDensity, RenderSettings.fogDensity)
+                && Near(expected.ambientColor, RenderSettings.ambientLight)
+                && Near(expected.sunColor, sun.color) && Near(expected.sunIntensity, sun.intensity)
+                && Near(expected.skyTint, sky.GetColor("_Tint")) && Near(expected.skyExposure, sky.GetFloat("_Exposure"));
+        }
+
+        private static bool Near(Color a, Color b) => Near(a.r, b.r) && Near(a.g, b.g) && Near(a.b, b.b);
+
+        private static bool Near(float a, float b) => Mathf.Abs(a - b) < 1e-4f;   // densities are a few thousandths
 
         /// <summary>Leaves the Hunter in the middle, with its arrow already locked to the right.</summary>
         private IEnumerator HunterChasesToTheRight()
