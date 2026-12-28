@@ -6,6 +6,7 @@ using MagicVillageDash.Achievements;
 using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Localization;
+using MagicVillageDash.Missions;
 using MagicVillageDash.World.Biomes;
 using NUnit.Framework;
 using UnityEditor;
@@ -53,6 +54,15 @@ namespace MagicVillageDash.Tests
             CollectionAssert.IsEmpty(Achievements().SelectMany(a => new[] { a.title, a.description })
                 .Concat(References<CollectionEntryDefinition>(catalog, "entries").SelectMany(e => new[] { e.title, e.description }))
                 .Where(text => !keys.Contains(text)));
+        }
+
+        [Test]
+        public void EveryMission_IsInTheTranslations()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<MissionCatalog>("Assets/Settings/Missions/MissionCatalog.asset");
+            var keys = LocalizationEditorSettings.GetStringTableCollection(ContentText.Table).SharedData;
+
+            CollectionAssert.IsEmpty(catalog.Missions.Select(m => m.text).Append("Mission complete!").Where(text => !keys.Contains(text)));
         }
 
         [TestCase("New Best Score!")]

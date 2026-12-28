@@ -52,6 +52,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: efc201486bae7dc4fb1f50c992263bb2, type: 2}
   - {fileID: 11400000, guid: b926f7ef90f7025449f65e80d54a73be, type: 2}
   - {fileID: 11400000, guid: 12d31226f7b088f448443670b171c7e9, type: 2}
+  - {fileID: 11400000, guid: d12f6da0d54f74940900adbc99496ab3, type: 2}
+  - {fileID: 11400000, guid: 7dc7336280f6e774fb1c5f2269b0d68d, type: 2}
   contextProvider: {fileID: 0}
   saveFileName: achievements
+  autoEvaluate: 0
+  saveInterval: 5
   achievementData: {fileID: 11400000, guid: c2d26c1c3c06d954bb8f4b4205ed8d89, type: 2}

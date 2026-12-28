@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa7484842a75ba74fb8dbdb2454d2204, type: 3}
+  m_Name: Achiev_missions_5
+  m_EditorClassIdentifier: ErccDev.Foundation::ErccDev.Foundation.Core.Achievements.AchievementDefinition
+  achievementId: missions_5
+  hidden: 0
+  title: Good Pup
+  description: Complete 5 missions.
+  icon: {fileID: 21300000, guid: ec1c0f41563cfe548bcdd3500d5f68ed, type: 3}
+  condition: {fileID: 11400000, guid: 367d676792bdf124aa953c1db7d88b8a, type: 2}
+  rewards:
+  - {fileID: 11400000, guid: aac8da3f6f643e542bb4aa2aade0c5a7, type: 2}

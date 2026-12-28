@@ -362,6 +362,90 @@ MonoBehaviour:
     m_Localized: Boum !
     m_Metadata:
       m_Items: []
+  - m_Id: 135204089606475776
+    m_Localized: Mission accomplie !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750464
+    m_Localized: "\xC9vite 5 obstacles au dernier moment"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750465
+    m_Localized: "Ramasse 100 pi\xE8ces en une course"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750466
+    m_Localized: Fais percuter un obstacle 3 fois au Chasseur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750467
+    m_Localized: Hurle pendant une course
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750468
+    m_Localized: "Cours 200 m\xE8tres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750469
+    m_Localized: Esquive le Chasseur 3 fois en une course
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750470
+    m_Localized: Brise 10 obstacles en hurlant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750471
+    m_Localized: "Cours 50 m\xE8tres sans toucher une pi\xE8ce"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750472
+    m_Localized: "\xC9vite 5 obstacles au dernier moment en une course"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750473
+    m_Localized: Hurle 3 fois en une course
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750474
+    m_Localized: Fais percuter un obstacle 3 fois au Chasseur en une course
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750475
+    m_Localized: "Cours 500 m\xE8tres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976717221888
+    m_Localized: Bon louveteau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Localized: Accomplis 5 missions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Localized: "\xC9claireur de confiance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Localized: Accomplis 15 missions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Localized: Chaise en bois
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Localized: Une chaise pour le conteur de la meute.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Localized: Table en bois
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Localized: "Une table o\xF9 toute la meute tient."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -362,6 +362,90 @@ MonoBehaviour:
     m_Localized: "\xA1Choque!"
     m_Metadata:
       m_Items: []
+  - m_Id: 135204089606475776
+    m_Localized: "\xA1Misi\xF3n cumplida!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750464
+    m_Localized: "Esquiva 5 obst\xE1culos en el \xFAltimo momento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750465
+    m_Localized: Consigue 100 monedas en una carrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750466
+    m_Localized: Haz que el Cazador choque 3 veces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750467
+    m_Localized: "A\xFAlla en una carrera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750468
+    m_Localized: Corre 200 metros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750469
+    m_Localized: Burla al Cazador 3 veces en una carrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750470
+    m_Localized: "Rompe 10 obst\xE1culos mientras a\xFAllas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750471
+    m_Localized: Corre 50 metros sin tocar una moneda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750472
+    m_Localized: "Esquiva 5 obst\xE1culos en el \xFAltimo momento en una carrera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750473
+    m_Localized: "A\xFAlla 3 veces en una carrera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750474
+    m_Localized: Haz que el Cazador choque 3 veces en una carrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750475
+    m_Localized: Corre 500 metros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976717221888
+    m_Localized: Buen cachorro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Localized: Completa 5 misiones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Localized: Explorador de confianza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Localized: Completa 15 misiones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Localized: Silla de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Localized: Una silla para quien cuenta historias a la manada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Localized: Mesa de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Localized: Una mesa donde cabe toda la manada.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

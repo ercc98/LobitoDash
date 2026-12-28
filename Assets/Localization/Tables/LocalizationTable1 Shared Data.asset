@@ -359,6 +359,90 @@ MonoBehaviour:
     m_Key: Crash!
     m_Metadata:
       m_Items: []
+  - m_Id: 135204089606475776
+    m_Key: Mission complete!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750464
+    m_Key: Escape 5 obstacles at the last moment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750465
+    m_Key: Collect 100 coins in a run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750466
+    m_Key: Make the Hunter crash 3 times
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750467
+    m_Key: Howl in a run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750468
+    m_Key: Run 200 meters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750469
+    m_Key: Juke the Hunter 3 times in a run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750470
+    m_Key: Break 10 obstacles while howling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750471
+    m_Key: Run 50 meters without touching a coin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750472
+    m_Key: Escape 5 obstacles at the last moment in a run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750473
+    m_Key: Howl 3 times in a run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750474
+    m_Key: Make the Hunter crash 3 times in a run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750475
+    m_Key: Run 500 meters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976717221888
+    m_Key: Good Pup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Key: Complete 5 missions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Key: Trusted Scout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Key: Complete 15 missions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Key: Wooden Chair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Key: A chair for the storyteller of the pack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Key: Wooden Table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Key: A table where the whole pack fits.
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

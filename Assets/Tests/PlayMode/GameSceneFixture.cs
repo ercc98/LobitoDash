@@ -55,6 +55,7 @@ namespace MagicVillageDash.Tests
 
             Asset<PlayerProfileData>().TutorialCompleted = true;
             Asset<CollectionProgressData>().Clear();
+            Asset<MissionProgressData>().ResetAll();
             Stats.ResetAll();
 
             SceneManager.sceneLoaded += DenyAds;

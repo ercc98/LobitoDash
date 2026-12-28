@@ -362,6 +362,90 @@ MonoBehaviour:
     m_Localized: Rums!
     m_Metadata:
       m_Items: []
+  - m_Id: 135204089606475776
+    m_Localized: "Mission erf\xFCllt!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750464
+    m_Localized: Weiche 5 Hindernissen im letzten Moment aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750465
+    m_Localized: "Sammle 100 M\xFCnzen in einem Lauf"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750466
+    m_Localized: "Lass den J\xE4ger 3-mal gegen ein Hindernis laufen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750467
+    m_Localized: Heule in einem Lauf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750468
+    m_Localized: Laufe 200 Meter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750469
+    m_Localized: "Trickse den J\xE4ger 3-mal in einem Lauf aus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750470
+    m_Localized: "Zerbrich 10 Hindernisse, w\xE4hrend du heulst"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750471
+    m_Localized: "Laufe 50 Meter, ohne eine M\xFCnze zu ber\xFChren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750472
+    m_Localized: Weiche in einem Lauf 5 Hindernissen im letzten Moment aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750473
+    m_Localized: Heule 3-mal in einem Lauf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750474
+    m_Localized: "Lass den J\xE4ger in einem Lauf 3-mal gegen ein Hindernis laufen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750475
+    m_Localized: Laufe 500 Meter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976717221888
+    m_Localized: Braver Welpe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Localized: "Erf\xFClle 5 Missionen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Localized: "Verl\xE4sslicher Sp\xE4her"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Localized: "Erf\xFClle 15 Missionen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Localized: Holzstuhl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Localized: "Ein Stuhl f\xFCr den Geschichtenerz\xE4hler des Rudels."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Localized: Holztisch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Localized: Ein Tisch, an dem das ganze Rudel Platz hat.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
