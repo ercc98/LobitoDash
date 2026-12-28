@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Character;
+using MagicVillageDash.Howl;
 using MagicVillageDash.Runner;
 using MagicVillageDash.World;
 using UnityEngine;
@@ -24,6 +25,8 @@ namespace MagicVillageDash.Enemy
         [Tooltip("Who to hunt. Optional — falls back to EnemyController.player on the same object.")]
         [SerializeField] private MonoBehaviour playerLaneMoverProvider;
         [SerializeField] protected MonoBehaviour gameSpeedProvider;
+        [Tooltip("While the player howls, the Hunter flees instead of chasing.")]
+        [SerializeField] private MonoBehaviour howlStateProvider;
         [SerializeField] private GameObject Arrows;
 
         IMovementController movementController;
@@ -31,6 +34,7 @@ namespace MagicVillageDash.Enemy
         ILaneMover playerLane;
         IGameSpeedController gameSpeedController;
         IEnemyCrashSource crashSource;
+        IHowlState howl;
 
         [Header("Hunt")]
         [SerializeField] private float startDelay = 2.0f;
@@ -98,6 +102,7 @@ namespace MagicVillageDash.Enemy
             playerLane = ResolvePlayerLane();
             crashSource = characterControllerProvider as IEnemyCrashSource ?? GetComponent<IEnemyCrashSource>();
             gameSpeedController = gameSpeedProvider as IGameSpeedController ?? FindAnyObjectByType<GameSpeedController>(FindObjectsInactive.Exclude);
+            howl = howlStateProvider as IHowlState ?? FindAnyObjectByType<HowlController>(FindObjectsInactive.Exclude);
 
             if (movementController == null) Debug.LogError("EnemyAI: Missing IMovementController.", this);
             if (laneMovement == null) Debug.LogError("EnemyAI: Missing ILaneMover (self).", this);
@@ -168,11 +173,21 @@ namespace MagicVillageDash.Enemy
             Hunt();
         }
 
-        /// <summary>Step one lane toward the player. Direction is never random — always toward you.</summary>
+        /// <summary>The player howls. Asked at each step, so it does not matter when the Hunter spawned.</summary>
+        private bool IsScared => howl is { IsHowling: true };
+
+        /// <summary>Step one lane toward the player, or out of their lane when scared. Direction is never random.</summary>
         private void Hunt()
         {
             if (Time.time < nextMoveAllowedTime) return;
             if (playerLane == null || laneMovement == null) return;
+
+            if (IsScared)
+            {
+                int away = FleeDirection(laneMovement.CurrentLane, playerLane.CurrentLane, laneMovement.LaneCount);
+                if (away != 0) CommitMove(away, skipTelegraph: true); // no attack to warn about, and no juke
+                return;
+            }
 
             int diff = playerLane.CurrentLane - laneMovement.CurrentLane;
             if (diff == 0) return; // already on the player's lane — hold and apply pressure
@@ -215,7 +230,8 @@ namespace MagicVillageDash.Enemy
 
                 case HazardResponse.Dodge when tti <= dodgeLeadTime && !committing:
                 {
-                    int dir = DodgeDirection();
+                    int lane = laneMovement.CurrentLane;
+                    int dir = DodgeDirection(lane, playerLane?.CurrentLane ?? lane, laneMovement.LaneCount, IsScared);
                     if (dir != 0) CommitMove(dir, bypassCooldown: true, skipTelegraph: true); // survival overrides cooldown + juke window
                     hazardResponse = HazardResponse.Done;
                     break;
@@ -273,22 +289,22 @@ namespace MagicVillageDash.Enemy
             Debug.DrawRay(origin, dir * distance, hazardAhead ? Color.red : Color.green);
         }
 
-        /// <summary>Pick the safer adjacent lane when a hazard is dead ahead, leaning toward the player.</summary>
-        private int DodgeDirection()
+        /// <summary>Pick the safer adjacent lane when a hazard is dead ahead: toward the player, or away when fleeing.</summary>
+        public static int DodgeDirection(int lane, int playerLane, int laneCount, bool fleeing)
         {
-            int lane = laneMovement.CurrentLane;
-            int lastLane = laneMovement.LaneCount - 1;
+            if (lane <= 0) return +1;             // pinned left, only one way out
+            if (lane >= laneCount - 1) return -1; // pinned right, only one way out
 
-            if (lane <= 0) return +1;        // pinned left, only one way out
-            if (lane >= lastLane) return -1; // pinned right, only one way out
+            int toward = playerLane - lane;
+            if (toward == 0) return +1;           // free in the middle, on the player's lane — just step right
+            return toward > 0 != fleeing ? +1 : -1;
+        }
 
-            // free in the middle — dodge toward the player if possible, else just step right
-            if (playerLane != null)
-            {
-                int toward = playerLane.CurrentLane - lane;
-                if (toward != 0) return toward > 0 ? +1 : -1;
-            }
-            return +1;
+        /// <summary>Where a scared Hunter steps: out of the player's lane, to a side that exists. 0 when they are not in the same lane.</summary>
+        public static int FleeDirection(int lane, int playerLane, int laneCount)
+        {
+            if (lane != playerLane) return 0;
+            return lane < laneCount - 1 ? +1 : -1;
         }
 
         private void CommitMove(int dir, bool bypassCooldown = false, bool skipTelegraph = false, bool chase = false)
@@ -316,6 +332,12 @@ namespace MagicVillageDash.Enemy
 
             Arrows.SetActive(true);
             if (!skipTelegraph) yield return new WaitForSeconds(telegraphTime * sharpness); // hazard dodges can't afford the warning
+            if (chase && IsScared)   // the howl calls the attack off
+            {
+                Arrows.SetActive(false);
+                committing = false;
+                yield break;
+            }
 
             int from = laneMovement.CurrentLane;   // a clash may have moved the Hunter during the telegraph
             TurnMethod?.Invoke();

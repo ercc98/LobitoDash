@@ -12,7 +12,7 @@ namespace MagicVillageDash.Character
     public abstract class CharacterControllerBase : MonoBehaviour, IMovementController, IHazardReceiver, IDefender
     {
         /// <summary>True while braced (holding the defend input) — used to resist lane displacement.</summary>
-        public bool IsDefending { get; private set; }
+        public virtual bool IsDefending => isBraced;
 
         [Header("References")]
         [SerializeField] protected CharacterAnimatorController selfAnimatorControllerProvider;
@@ -33,6 +33,7 @@ namespace MagicVillageDash.Character
         protected IStunnedAnimator selfStunnedAnimator;
         protected IGameSpeedController gameSpeedController;
         private Coroutine defendChargeRoutine;
+        private bool isBraced;   // the shield itself: IsDefending may have other reasons
 
         protected virtual void Awake()
         {
@@ -56,7 +57,7 @@ namespace MagicVillageDash.Character
             //defendParticlesProvider?.Stop();
             defendParticlesProvider?.gameObject.SetActive(false);
             defendChargeRoutine = null;
-            IsDefending = false;
+            isBraced = false;
         }
 
         public virtual void TurnLeft()
@@ -106,7 +107,7 @@ namespace MagicVillageDash.Character
         /// <summary>Start charging; the shield only raises after holding for <see cref="defendChargeTime"/>.</summary>
         private void BeginDefend()
         {
-            if (IsDefending || defendChargeRoutine != null) return; // already up or already charging
+            if (isBraced || defendChargeRoutine != null) return; // already up or already charging
             defendChargeRoutine = StartCoroutine(ChargeDefend());
         }
 
@@ -119,7 +120,7 @@ namespace MagicVillageDash.Character
 
         private void RaiseShield()
         {
-            IsDefending = true;
+            isBraced = true;
             selfMovementAnimator.Defend(true);
             defendParticlesProvider?.gameObject.SetActive(true);
             AudioManager.Instance?.Play(SfxId.Bounce);
@@ -133,7 +134,7 @@ namespace MagicVillageDash.Character
                 StopCoroutine(defendChargeRoutine);
                 defendChargeRoutine = null;
             }
-            IsDefending = false;
+            isBraced = false;
             selfMovementAnimator.Defend(false);
             defendParticlesProvider?.gameObject.SetActive(false);
         }
@@ -144,12 +145,17 @@ namespace MagicVillageDash.Character
 
         public void OnHazardHit(Vector3 hazardHitPosition)
         {
+            if (ShrugsOff(hazardHitPosition)) return;
+
             AudioManager.Instance?.Play("Bomb", SoundCategory.SFX);
             AudioManager.Instance?.Play("Die", SoundCategory.Voice);
             selfDeathAnimator.Die();
             SpawnHitVfx(hazardHitPosition);
             OnHazardHitInternal(hazardHitPosition);
         }
+
+        /// <summary>True if the hit does nothing to this character. The hazard breaks all the same.</summary>
+        protected virtual bool ShrugsOff(Vector3 hitPosition) => false;
 
         protected abstract void OnHazardHitInternal(Vector3 hazardHitPosition);
 

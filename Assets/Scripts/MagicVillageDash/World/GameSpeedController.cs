@@ -12,11 +12,9 @@ namespace MagicVillageDash.World
         [SerializeField] private bool stop = false;
         [SerializeField] private float currentSpeed;
 
-        public float CurrentSpeed
-        {
-            get => currentSpeed;
-            private set => currentSpeed = value;
-        }
+        public float CurrentSpeed => currentSpeed * Multiplier;
+
+        public float Multiplier { get; set; } = 1f;
 
         public float BaseSpeed => baseSpeed;
 
@@ -44,6 +42,7 @@ namespace MagicVillageDash.World
         public void ResetSpeed()
         {
             stop = false;
+            Multiplier = 1f;
             currentSpeed = baseSpeed;
         }
     }

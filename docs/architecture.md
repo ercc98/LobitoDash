@@ -57,6 +57,26 @@ a scene. Listen to `IRiskSource` to reward the acts in another way.
   impact was `closeCallWindow` seconds away or less, it pays once the whole hazard is behind the player.
 - **Juke:** checked 0.1 s after a chase move of the Hunter, never after a hazard dodge. A lane changes when the character
   arrives, so a player who is still sliding away does not count yet.
+- While the wolf is shielded by the Howl there are no close calls, not even for a hazard escaped just before it. Jukes and
+  crashes still pay points.
+
+## Howl
+
+```
+IRiskSource.Acted → HowlController (HowlMeter: Charging → Howling → Grace) → IHowlState
+                      ├→ IGameSpeedController.Multiplier
+                      └→ PlayerController, CoinMagnet, EnemyAI, RiskTracker, HowlFeedback, HowlBarUI
+```
+
+`HowlMeter` is the rule, a plain class. `HowlController` runs it between `GameStarted` and `GameOver`, and every number is in
+its `settings`. The rest only read `IHowlState`: `IsHowling` for the power, `IsShielded` for the power and the grace.
+
+- **Obstacles:** a shielded player shrugs off the hit (`ShrugsOff`) and reports it (`IHowlState.Smashed`). `ObstacleHazard`
+  still raises `Hit`. `ChunkRoot` turns its own hazards back on when the chunk returns to its pool.
+- **Hunter:** a shielded player counts as defending, so a lane clash repels the Hunter. While the wolf howls, the Hunter moves
+  away from its lane without an arrow, and a chase already announced is called off. Those moves are never jukes.
+- **Coins:** `CoinMagnet` moves the coins in range without changing their parent, so a recycled chunk still returns them.
+- **Speed:** `CurrentSpeed` includes the multiplier, and `ResetSpeed` clears it.
 
 ## World streaming
 

@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using ErccDev.Foundation.Loader;
 using ErccDev.Foundation.UI.Screens;
 using ErccDev.Foundation.UI.UGUI;
@@ -11,6 +12,7 @@ using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
 using MagicVillageDash.Enemy;
 using MagicVillageDash.Gameplay;
+using MagicVillageDash.Howl;
 using MagicVillageDash.Obstacles;
 using MagicVillageDash.Pause;
 using MagicVillageDash.Player;
@@ -20,6 +22,7 @@ using MagicVillageDash.Score;
 using MagicVillageDash.Tutorial;
 using MagicVillageDash.UI;
 using MagicVillageDash.World;
+using MagicVillageDash.World.Biomes;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -453,7 +456,333 @@ namespace MagicVillageDash.Tests
             finally { LocalizationSettings.SelectedLocale = language; }
         }
 
+        [UnityTest]
+        public IEnumerator Howl_SpeedsTheWorldUpUntilTheGrace()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var speed = One<GameSpeedController>();
+            speed.SetSpeed(speed.MaxSpeed);   // no more acceleration
+            float normal = speed.CurrentSpeed;
+
+            StartHowl();
+            Assert.AreEqual(normal * Howl.Settings.speedMultiplier, speed.CurrentSpeed, 0.01f);
+
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsHowling, 7f);
+            Assert.AreEqual(HowlPhase.Grace, Howl.Phase);
+            Assert.IsTrue(Howl.IsShielded);
+            Assert.AreEqual(normal, speed.CurrentSpeed, 0.01f);
+
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsShielded, 3f);
+            Assert.AreEqual(HowlPhase.Charging, Howl.Phase);
+            Assert.AreEqual(0f, Howl.Fill);
+        }
+
+        [UnityTest]
+        public IEnumerator GameOverWhileHowling_StopsTheWorld()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+
+            GameEvents.RaiseGameOver();
+            RaiseAct(RiskAct.HunterCrash);
+            yield return null;
+
+            Assert.AreEqual(0f, One<GameSpeedController>().CurrentSpeed);
+            Assert.AreEqual(1f, One<GameSpeedController>().Multiplier);
+            Assert.IsFalse(Howl.IsShielded);
+            Assert.AreEqual(0f, Howl.Fill);
+        }
+
+        [UnityTest]
+        public IEnumerator Tutorial_DoesNotCharge()
+        {
+            StartRun();
+            RaiseAct(RiskAct.CloseCall);
+            Assert.AreEqual(.1f, Howl.Fill, 1e-4f);
+
+            Asset<PlayerProfileData>().TutorialCompleted = false;
+            RaiseAct(RiskAct.CloseCall);
+            Assert.AreEqual(.1f, Howl.Fill, 1e-4f);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator EscapesOfAHowlingWolf_AreNotCloseCalls([Values] bool escapedBeforeTheHowl)
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            if (!escapedBeforeTheHowl) StartHowl();
+
+            var hazard = SpawnAhead(0.3f);
+            One<PlayerController>().TurnLeft();
+            if (escapedBeforeTheHowl) StartHowl();
+            yield return WaitOnAnEmptyTrack(() => hazard.transform.position.z < -3f, 3f);
+
+            Assert.IsTrue(Howl.IsHowling);
+            Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.CloseCall));
+        }
+
+        [UnityTest]
+        public IEnumerator ShieldedPlayer_BreaksTheObstacleAndRunsOn([Values(HowlPhase.Howling, HowlPhase.Grace)] HowlPhase phase)
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => Howl.Phase == phase, 7f);
+            int smashes = 0;
+            Howl.Smashed += () => smashes++;
+
+            var hazard = SpawnAhead(0.2f);
+            yield return WaitOnAnEmptyTrack(() => !hazard.isActiveAndEnabled, 2f);
+
+            Assert.AreEqual(phase, Howl.Phase);
+            Assert.IsFalse(hazard.isActiveAndEnabled, "The obstacle did not break.");
+            Assert.IsFalse(_gameOver);
+            Assert.Greater(One<GameSpeedController>().CurrentSpeed, 0f);
+            Assert.AreEqual(1, smashes);
+        }
+
+        [UnityTest]
+        public IEnumerator AfterTheGrace_AnObstacleEndsTheRun()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsShielded, 8f);
+            Assert.IsFalse(Howl.IsShielded);
+
+            SpawnAhead(0.2f);
+            yield return WaitOnAnEmptyTrack(() => false, 2f);
+            Assert.IsTrue(_gameOver);
+        }
+
+        // The Hunter breaks them too, howling or not.
+        [UnityTest]
+        public IEnumerator BrokenChunkObstacle_ReturnsWithItsChunk([Values] bool brokenByTheHunter)
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => !brokenByTheHunter || One<EnemyController>(), 10f);
+            Component breaker = brokenByTheHunter ? One<EnemyController>() : One<PlayerController>();
+            StartHowl();
+
+            var factory = One<ChunkFactoryInstaller>().Map.Values.First(f => f.prefab.name == "NewChunkPrefabRiver");
+            var chunk = factory.Spawn(Vector3.forward * 500f, Quaternion.identity, One<WorldMover>().transform);
+            var own = chunk.GetComponentsInChildren<ObstacleHazard>(true);
+            var authored = own.Select(h => h.gameObject.activeSelf).ToArray();
+            CollectionAssert.Contains(authored, true);
+            CollectionAssert.Contains(authored, false);   // the lane of the bridge
+
+            var broken = own.First(h => h.gameObject.activeSelf);
+            broken.SendMessage("OnTriggerEnter", breaker.GetComponent<CharacterController>());
+            Assert.IsFalse(broken.gameObject.activeSelf);
+
+            factory.Recycle(chunk);
+            for (int i = 0; i < 30 && !chunk.gameObject.activeSelf; i++)   // the pool may hold others
+                factory.Spawn(Vector3.forward * 500f, Quaternion.identity, One<WorldMover>().transform);
+
+            Assert.IsTrue(chunk.gameObject.activeSelf, "The chunk did not come back.");
+            CollectionAssert.AreEqual(authored, own.Select(h => h.gameObject.activeSelf));
+        }
+
+        [UnityTest]
+        public IEnumerator HowlingPlayer_IsNotPushedFromTheLane()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);   // it may be stepping aside
+            var hunter = One<EnemyController>();
+            hunter.SelfLaneMover.SnapToLane(1);
+            Player.SnapToLane(2);
+            StartHowl();
+
+            hunter.TurnRight();
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+
+            Assert.AreEqual(2, Player.CurrentLane);
+            Assert.AreNotEqual(2, hunter.SelfLaneMover.CurrentLane);
+        }
+
+        [UnityTest]
+        public IEnumerator HoldingSinceTheHowl_StillDefendsAfterIt()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            var wolf = One<PlayerController>();
+            wolf.Defend(true);
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsShielded, 8f);
+
+            Assert.IsTrue(wolf.IsDefending);
+            wolf.Defend(false);
+            Assert.IsFalse(wolf.IsDefending);
+        }
+
+        [UnityTest]
+        public IEnumerator Magnet_CollectsCoinsOfOtherLanesOnlyWhileHowling()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            One<GameSpeedController>().SetSpeed(12f);
+            Player.SnapToLane(2);
+
+            var coin = SpawnCoin(lane: 0, ahead: 6f);
+            yield return WaitOnAnEmptyTrack(() => !coin.isActiveAndEnabled || coin.transform.position.z < -6f, 3f);
+            Assert.IsTrue(coin.isActiveAndEnabled, "A coin of another lane was collected with no Howl.");
+
+            StartHowl();
+            coin = SpawnCoin(lane: 0, ahead: 6f);
+            GameObject collector = null;
+            coin.Collected += (_, by) => collector = by;
+            yield return WaitOnAnEmptyTrack(() => collector, 3f);
+
+            Assert.AreSame(One<PlayerController>().gameObject, collector);
+            Assert.IsTrue(Howl.IsHowling);
+        }
+
+        [UnityTest]
+        public IEnumerator CoinPulledFromARecycledChunk_ReturnsToItsPool()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            Player.SnapToLane(2);
+            StartHowl();
+
+            var chunks = One<ChunkFactoryInstaller>().Map.Values.First(f => f.prefab.name == "NewChunkPrefabRiver");
+            var chunk = chunks.Spawn(Vector3.forward * 500f, Quaternion.identity, One<WorldMover>().transform);
+            var coin = SpawnCoin(lane: 0, ahead: 3f, chunk.transform);
+            float x = coin.transform.position.x;
+            yield return WaitOnAnEmptyTrack(() => coin.transform.position.x > x + 0.2f, 1f);
+            Assert.Greater(coin.transform.position.x, x, "The magnet did not pull the coin.");
+            Assert.IsTrue(coin.isActiveAndEnabled);
+
+            chunks.Recycle(chunk);
+            yield return WaitOnAnEmptyTrack(() => false, 0.2f);
+
+            Assert.IsFalse(coin.gameObject.activeSelf);
+            Assert.AreSame(One<CoinFactory>().transform, coin.transform.parent);
+            Assert.IsNull(coin.Owner);
+        }
+
+        [UnityTest]
+        public IEnumerator HunterSpawnedWhileHowling_DoesNotChase()
+        {
+            SetHowlSeconds(30f);
+            var acts = ListenToActs();
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);   // it may be stepping aside
+
+            var hunter = One<EnemyController>().SelfLaneMover;
+            hunter.SnapToLane(0);
+            Player.SnapToLane(2);
+            int moves = 0;
+            hunter.OnLaneChangeAttempt += (_, _) => moves++;
+            yield return WaitOnAnEmptyTrack(() => false, 4f);
+            Assert.AreEqual(0, moves, "It chased.");
+
+            Player.SnapToLane(0);
+            yield return WaitOnAnEmptyTrack(() => hunter.CurrentLane != 0, 2f);
+            Assert.AreEqual(1, hunter.CurrentLane, "It did not flee.");
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+
+            Assert.IsTrue(Howl.IsHowling);
+            Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.Juke), "Fleeing is not a juke.");
+        }
+
+        [UnityTest]
+        public IEnumerator HowlInTheMiddleOfAChase_CallsItOff()
+        {
+            var acts = ListenToActs();
+            StartRun();
+            yield return HunterChasesToTheRight();
+            StartHowl();
+            Player.SnapToLane(0);   // it would be a juke
+
+            yield return WaitOnAnEmptyTrack(() => false, 1f);
+
+            Assert.IsFalse(HunterArrows.activeInHierarchy);
+            Assert.AreEqual(1, One<EnemyController>().SelfLaneMover.CurrentLane);
+            Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.Juke));
+        }
+
+        [UnityTest]
+        public IEnumerator HowlBar_ShowsTheFillAndTheGrace()
+        {
+            SetHowlSeconds(0.5f);
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var bar = One<HowlBarUI>();
+            var group = bar.GetComponent<CanvasGroup>();
+            var fill = bar.GetComponentInChildren<UiProgressBar>().transform.Find("Fill").GetComponent<RectTransform>();
+            CollectionAssert.IsEmpty(bar.GetComponentsInChildren<Graphic>(true).Where(g => g.raycastTarget).Select(g => g.name));
+
+            RaiseAct(RiskAct.HunterCrash);
+            yield return null;
+            Assert.AreEqual(.25f, fill.anchorMax.x, 1e-3f);
+
+            for (int i = 0; i < 3; i++) RaiseAct(RiskAct.HunterCrash);
+            var dimmed = new HashSet<HowlPhase>();
+            yield return WaitOnAnEmptyTrack(() =>
+            {
+                if (group.alpha < 1f) dimmed.Add(Howl.Phase);
+                return Howl.Phase == HowlPhase.Charging;
+            }, 5f);
+
+            CollectionAssert.AreEqual(new[] { HowlPhase.Grace }, dimmed);
+            Assert.AreEqual(1f, group.alpha);
+        }
+
+        [UnityTest]
+        public IEnumerator HowlingWolf_GlowsUntilTheHowlEnds()
+        {
+            SetHowlSeconds(0.5f);
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var glow = One<HowlFeedback>().GetComponentsInChildren<ParticleSystem>(true).Single(p => p.name == "HowlGlow");
+            Assert.IsFalse(glow.isPlaying);
+
+            StartHowl();
+            Assert.IsTrue(glow.isPlaying);
+
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsHowling, 3f);
+            Assert.IsFalse(glow.isEmitting);
+        }
+
         // ---------- Helpers ----------
+
+        private static IHowlState Howl => One<HowlController>();
+
+        /// <summary>Announces an act as the tracker does, without waiting for the scene to give one.</summary>
+        private static void RaiseAct(RiskAct act)
+        {
+            var acted = typeof(RiskTracker).GetField(nameof(RiskTracker.Acted), BindingFlags.Instance | BindingFlags.NonPublic);
+            ((Action<RiskAct, int>)acted.GetValue(One<RiskTracker>())).Invoke(act, 0);
+        }
+
+        private static void SetHowlSeconds(float seconds)
+        {
+            var howl = new SerializedObject(One<HowlController>());
+            howl.FindProperty("settings.howlSeconds").floatValue = seconds;
+            howl.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static CoinCollectible SpawnCoin(int lane, float ahead, Transform parent = null)
+        {
+            var wolf = One<PlayerController>().transform.position;
+            var position = new Vector3((lane - 1) * Player.LaneWidth, wolf.y, wolf.z + ahead);
+            return One<CoinFactory>().Spawn(position, Quaternion.identity, parent ? parent : One<ChunkRoot>().transform);
+        }
+
+        private static void StartHowl()
+        {
+            for (int i = 0; i < 4; i++) RaiseAct(RiskAct.HunterCrash);
+            Assert.IsTrue(Howl.IsHowling, "A full bar did not howl.");
+        }
 
         private static TMP_Text RiskText => One<RiskPopupUI>().GetComponentInChildren<TMP_Text>(true);
 
