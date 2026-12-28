@@ -47962,6 +47962,56 @@ MonoBehaviour:
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
+--- !u!1 &1858513495
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1858513497}
+  - component: {fileID: 1858513496}
+  m_Layer: 0
+  m_Name: MissionTracker
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1858513496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858513495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6667f5e399c5de41809d4491afdeec4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MagicVillageDash::MagicVillageDash.Missions.MissionTracker
+  catalog: {fileID: 11400000, guid: 7d3f2f95713129043ae0b72cfce78cc8, type: 2}
+  progress: {fileID: 11400000, guid: 45b99fd9cfb689141926f651721129f5, type: 2}
+  riskSourceProvider: {fileID: 796993048}
+  howlStateProvider: {fileID: 1646653028}
+  coinCounterProvider: {fileID: 1511992652}
+  distanceTrackerProvider: {fileID: 1273369897}
+--- !u!4 &1858513497
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858513495}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1859448875
 GameObject:
   m_ObjectHideFlags: 0
@@ -72152,6 +72202,7 @@ SceneRoots:
   - {fileID: 902161400}
   - {fileID: 796993049}
   - {fileID: 1646653029}
+  - {fileID: 1858513497}
   - {fileID: 410814804}
   - {fileID: 576670882}
   - {fileID: 628242070}

@@ -13,6 +13,7 @@ using MagicVillageDash.Data;
 using MagicVillageDash.Enemy;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Howl;
+using MagicVillageDash.Missions;
 using MagicVillageDash.Obstacles;
 using MagicVillageDash.Pause;
 using MagicVillageDash.Player;
@@ -753,7 +754,118 @@ namespace MagicVillageDash.Tests
             Assert.IsFalse(glow.isEmitting);
         }
 
+        [UnityTest]
+        public IEnumerator HunterCrash_CountsForItsMission()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+
+            One<EnemyController>().OnHazardHit(Vector3.zero);
+
+            Assert.AreEqual(1, MissionCount("crash_3"));
+        }
+
+        [UnityTest]
+        public IEnumerator HowlsSmashesAndJukes_CountForTheirMissions()
+        {
+            GiveMissions("howl_run_3", "smash_10", "juke_3");
+            StartRun();
+
+            StartHowl();
+            Howl.ReportSmash();
+            Howl.ReportSmash();
+            RaiseAct(RiskAct.Juke);
+
+            Assert.AreEqual(1, MissionCount("howl_run_3"));
+            Assert.AreEqual(2, MissionCount("smash_10"));
+            Assert.AreEqual(1, MissionCount("juke_3"));
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator CompletedMission_IsSavedAtOnce()
+        {
+            StartRun();
+            One<CoinCounter>().Add(100);
+
+            Asset<MissionProgressData>().ResetAll();
+            GameDataService._instance.LoadAll();   // back from the temp file
+
+            Assert.AreEqual(1, Asset<MissionProgressData>().completed);
+            Assert.IsTrue(Missions.Current.Single(m => m.mission.id == "coins_100").done);
+            yield break;
+        }
+
+        // The next scene loads the file over the data.
+        [UnityTest]
+        public IEnumerator LeavingARun_KeepsTheTotals()
+        {
+            StartRun();
+            RaiseAct(RiskAct.CloseCall);
+            One<CoinCounter>().Add(40);
+
+            yield return Load(FirstScene);
+
+            Assert.AreEqual(1, MissionCount("close_5"));
+            Assert.AreEqual(0, MissionCount("coins_100"));
+        }
+
+        [UnityTest]
+        public IEnumerator AfterTheGameOver_NothingCounts()
+        {
+            StartRun();
+            One<CoinCounter>().Add(40);
+            GameEvents.RaiseGameOver();
+            One<CoinCounter>().Add(60);   // a coin combo that ends late
+
+            Assert.AreEqual(40, MissionCount("coins_100"));
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator DistanceWithoutCoins_RestartsWithEachCoin()
+        {
+            GiveMissions("nocoins_50", "coins_100", "crash_3");
+            StartRun();
+            One<GameSpeedController>().SetSpeed(40f);
+            var distance = One<DistanceTracker>();
+            int Clean() => MissionCount("nocoins_50");
+
+            yield return WaitOnATrackWithoutCoins(() => Clean() >= 4, 5f);
+            One<CoinCounter>().Add(5);   // a combo payout or the coins of a Hunter: nobody touched a coin
+            yield return WaitOnATrackWithoutCoins(() => Clean() >= 6, 5f);
+            Assert.AreEqual((int)distance.CurrentDistance, Clean());
+
+            SpawnCoin(Player.CurrentLane, 0f).GetComponent<Collider>().enabled = true;
+            int coins = One<CoinCounter>().Coins;
+            yield return WaitOnAnEmptyTrack(() => One<CoinCounter>().Coins > coins, 2f);
+            Assert.Greater(One<CoinCounter>().Coins, coins, "The coin was not collected.");
+            float touched = distance.CurrentDistance;
+            int best = Clean();
+
+            yield return WaitOnATrackWithoutCoins(() => distance.CurrentDistance > touched + 3f, 5f);
+            Assert.AreEqual(best, Clean(), "It went on counting from before the coin.");
+
+            yield return WaitOnATrackWithoutCoins(() => Clean() > best, 5f);
+            Assert.AreEqual(best + 1, Clean());
+            Assert.AreEqual(best + 1f, distance.CurrentDistance - touched, 0.5f);
+        }
+
         // ---------- Helpers ----------
+
+        private static MissionBoard Missions => One<MissionTracker>().Board;
+
+        private static int MissionCount(string id) => Missions.Current.Single(m => m.mission.id == id).count;
+
+        private void GiveMissions(params string[] ids)
+            => Asset<MissionProgressData>().active = ids.Select(id => new MissionProgressData.Active { id = id }).ToList();
+
+        private IEnumerator WaitOnATrackWithoutCoins(Func<bool> condition, float seconds)
+            => WaitOnAnEmptyTrack(() =>
+            {
+                foreach (var coin in All<CoinCollectible>()) coin.GetComponent<Collider>().enabled = false;
+                return condition();
+            }, seconds);
 
         private static IHowlState Howl => One<HowlController>();
 
