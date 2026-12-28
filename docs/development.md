@@ -65,6 +65,8 @@ font or an icon there, not on each object.
 1. Create a **MagicVillageDash → Collection → Model Entry** with a unique `entryId`, an icon and the model prefab.
 2. Add it to `CollectionCatalog`.
 3. Make it obtainable, through a relic or an achievement reward.
+4. Choose its perk and amount (percentages as fractions, `0.2` is 20 %), or leave `None`. A new kind of perk goes at the end
+   of `DenPerkKind`, is read where it acts, and has its text in `DenPerkText` and in every language of `LocalizationTable1`.
 
 **Achievement**
 1. Create a condition, the achievement and its rewards. To unlock a structure, use **ErccDev → Collection → Rewards →
@@ -112,6 +114,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `InterstitialConsentTests` | Nothing reaches the ads SDK without consent |
 | `SaveOrderTests` | Saved objects keep their name, type and position |
 | `DenInventoryTests` | The den tray is owned minus placed |
+| `DenPerksTests` | Only built structures help, perks of a kind add up, each entry has its perk, and each perk a text in every language |
 | `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
 | `LocalizationTests` | Every text has a translation in every locale |
 | `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |
@@ -121,10 +124,10 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `GraphicsQualityTests` | Every graphics option has its own level on a phone and looks better than the one below, new players start at Medium |
 | `MainMenuSceneTests` (PlayMode) | The menu records, and opening and closing the settings |
 | `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
-| `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, and the new record toasts are translated and show a star and no number |
-| `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and its bars show the best run and the completed missions |
+| `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, the tray's perks fit in every language, and the new record toasts are translated and show a star and no number |
+| `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and show each perk without cutting it, and its bars show the best run and the completed missions |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
-| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, relics after a restart, the risk acts, the Howl and the missions |
+| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, relics after a restart, the risk acts, the Howl, the missions and the den perks |
 
 PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must derive from
 `GameSceneFixture`, which does this and closes the scene before restoring `SaveService`, because the game saves when it closes.
