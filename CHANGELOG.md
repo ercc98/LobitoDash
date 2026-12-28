@@ -38,6 +38,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   run reaches it from the forest or the river, and never from the snow or the desert.
 - Crashing is felt: a strong shake and vibration, a short slow motion, and one soft flash with a color fringe. Reduced motion
   leaves out the slow motion and the flash.
+- The Howl starts with a punch: the camera widens, the wolf stretches and a faint color fringe passes. Each obstacle it breaks
+  vibrates and pushes the camera a little. Reduced motion leaves only the vibration, the voice and the glow.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.

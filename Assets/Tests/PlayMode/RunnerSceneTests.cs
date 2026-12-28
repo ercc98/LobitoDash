@@ -13,6 +13,7 @@ using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
 using MagicVillageDash.Enemy;
+using MagicVillageDash.Feedback;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Howl;
 using MagicVillageDash.Missions;
@@ -1319,7 +1320,146 @@ namespace MagicVillageDash.Tests
             finally { UiMotionSettings.Reduced = reduced; }
         }
 
+        [UnityTest]
+        public IEnumerator Howl_StretchesTheWolfAndGivesItsScaleBack()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var before = WolfScale;
+
+            StartHowl();
+            float tallest = before.y;
+            yield return WaitOnAnEmptyTrack(() => { tallest = Mathf.Max(tallest, WolfScale.y); return false; }, 1f);
+
+            Assert.Greater(tallest, before.y * 1.05f);
+            Assert.AreEqual(before, WolfScale);
+            Assert.AreEqual(Vector3.one, One<PlayerController>().transform.localScale, "The collider was squashed.");
+        }
+
+        [UnityTest]
+        public IEnumerator SecondSquashOrDisable_KeepsTheOriginalScale()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var before = WolfScale;
+            var squash = One<PlayerController>().GetComponent<CharacterSquash>();
+
+            squash.Play(1.5f, 0.4f);
+            yield return WaitOnAnEmptyTrack(() => WolfScale.y > before.y * 1.1f, 0.4f);
+            Assert.Greater(WolfScale.y, before.y * 1.1f);
+            squash.Play(0.7f, 0.2f);   // in the middle of the first
+            Assert.AreEqual(before, WolfScale);
+            yield return WaitOnAnEmptyTrack(() => false, 0.4f);
+            Assert.AreEqual(before, WolfScale);
+
+            squash.Play(1.5f, 0.4f);
+            yield return WaitOnAnEmptyTrack(() => WolfScale.y > before.y * 1.1f, 0.4f);
+            squash.enabled = false;
+            Assert.AreEqual(before, WolfScale);
+            squash.Play(1.5f, 0.4f);
+            yield return null;
+            Assert.AreEqual(before, WolfScale);
+        }
+
+        [UnityTest]
+        public IEnumerator RunEndingInTheHowl_LeavesTheCrashAlone()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var before = WolfScale;
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => WolfScale.y > before.y * 1.05f, 0.4f);
+            Assert.Greater(WolfScale.y, before.y * 1.05f);
+
+            using var haptics = new HapticsRecorder();
+            GameEvents.RaiseGameOver();
+            Howl.ReportSmash();
+            Assert.AreEqual(before, WolfScale);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(before, WolfScale);
+            CollectionAssert.AreEqual(new[] { HapticPreset.Heavy }, haptics.Played);
+        }
+
+        [UnityTest]
+        public IEnumerator Smashes_VibrateOnceWhenTheyComeTogether()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            StartHowl();
+            using var haptics = new HapticsRecorder();
+
+            Howl.ReportSmash();
+            Howl.ReportSmash();
+            CollectionAssert.AreEqual(new[] { HapticPreset.Medium }, haptics.Played);
+
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            haptics.Played.Clear();
+            Howl.ReportSmash();
+            CollectionAssert.AreEqual(new[] { HapticPreset.Medium }, haptics.Played);
+        }
+
+        // At the lowest speed the Howl does not reach the ramp of the FOV, and at the highest the ramp is already at its end.
+        [UnityTest]
+        public IEnumerator HowlAndSmash_KickTheFovAndGiveItBack([Values] bool atMaxSpeed)
+        {
+            StartRun();
+            One<Enemies.EnemySpawnManager>().enabled = false;   // the Hunter kicks the FOV too
+            var speed = One<GameSpeedController>();
+            speed.SetSpeed(0f);   // stops the acceleration
+            speed.SetSpeed(atMaxSpeed ? speed.MaxSpeed : speed.BaseSpeed);
+            yield return WaitOnAnEmptyTrack(() => false, 3f);
+            float before = Fov;
+
+            StartHowl();
+            yield return WaitOnAnEmptyTrack(() => false, 0.12f);
+            Howl.ReportSmash();   // its small kick must not cut the big one
+            float peak = 0f, late = 0f;
+            float half = Time.time + 0.1f;
+            yield return WaitOnAnEmptyTrack(() =>
+            {
+                peak = Furthest(peak, Fov - before);
+                if (Time.time < half) late = Fov - before;
+                return false;
+            }, 0.6f);
+            Assert.That(peak, Is.InRange(5f, 8.05f));
+            Assert.Greater(late, 3f, "The smash cut the kick of the Howl.");
+            Assert.AreEqual(before, Fov, 0.05f);
+
+            Howl.ReportSmash();
+            peak = 0f;
+            yield return WaitOnAnEmptyTrack(() => { peak = Furthest(peak, Fov - before); return false; }, 0.4f);
+            Assert.That(peak, Is.InRange(0.5f, 2.05f));
+            Assert.AreEqual(before, Fov, 0.05f);
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotion_HowlsWithoutSquashOrKick()
+        {
+            bool reduced = UiMotionSettings.Reduced;
+            try
+            {
+                UiMotionSettings.Reduced = true;
+                StartRun();
+                yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+                var scale = WolfScale;
+                float fov = Fov;
+                using var haptics = new HapticsRecorder();
+
+                StartHowl();
+                yield return WaitOnAnEmptyTrack(() => WolfScale != scale || Mathf.Abs(Fov - fov) > 0.5f, 0.4f);
+
+                Assert.AreEqual(scale, WolfScale);
+                Assert.AreEqual(fov, Fov, 0.5f);
+                CollectionAssert.Contains(haptics.Played, HapticPreset.Medium);
+            }
+            finally { UiMotionSettings.Reduced = reduced; }
+        }
+
         // ---------- Helpers ----------
+
+        private static Vector3 WolfScale => One<PlayerController>().GetComponentInChildren<Animator>().transform.localScale;
 
         private static CanvasGroup Flash => All<CanvasGroup>().Single(g => g.name == "CrashFlash");
 
