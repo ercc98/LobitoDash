@@ -64,6 +64,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     SphereCast handles all hazard look-ahead → jump/dodge/eat; it raises `IHunterDuelSource.Juked`, and flees while the
     player howls), `EnemyController` (+`IEnemyCrashSource`),
     `EnemySpawnManager`, `EnemyFactory`, `EnemyDeathReward`, spawn-permission gating (`IEnemySpawnPermission`).
+    `EnemyController` pops its `CharacterSquash` on arrival and crash, and both win over a lane clash (`SquashFromClash`).
   - `Collectibles/` — `CoinFactory`, `CoinRailGenerator/Filler`, `CoinCollectible`, collected-coin variants.
     `CoinSegment` marks predefined coin lines on a chunk; chunks without one get the automatic full-length rail.
   - `Obstacles/` — `ObstacleHazard`, `ObstacleFactory`, rail generators, `IHazardReceiver`.
@@ -71,16 +72,21 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     classes, `NearMissTracker` and `RiskStreak`.
   - `Howl/` — `HowlController` (+`IHowlState`, rule in `HowlMeter`, numbers in `HowlSettings`): risk acts fill a bar, and a full bar
     howls, with a short grace after it. `CoinMagnet` and `HowlFeedback` sit on the player. React to `IHowlState`, don't time the
-    Howl elsewhere.
+    Howl elsewhere. `HowlFeedback` starts the Howl with an FOV kick, a `CharacterSquash` and `MMF_HowlStart` (chromatic
+    aberration, low because the HUD gets it too), and makes each smash felt.
   - `Missions/` — `MissionTracker` (+`IMissionService`, rule in `MissionBoard`): three active goals from `MissionCatalog`, saved in
     `MissionProgressData`. Loading the save overwrites that data, so the board keeps nothing of its own and is built from `Start` on.
   - `Score/` — `CoinCounter` (`Collect` = the player touched a coin, `Add` = any other coins), `DistanceTracker`, `RunScoreSystem` (persists high score/distance/coins
     via `GameDataService`; `Result` is the finished run and the records it beat). `BestRecordCelebrator` reacts to its new-best events (VFX, sound, optional toasts).
   - `Gameplay/` — `RunController` (run flow + player/enemy lane-clash reactions), `IHazardReceiver`, `GameEvents`.
+    `RunController` announces each lane clash through `ILaneClashSource` (`Swapped`, `Repelled`).
   - `Input/` — `RunnerSwipeController` + `IRunnerInputController` (glue to Foundation swipe input).
   - `Audio/` — `AudioManager` + `IAudioManager`, `SoundIds`, `SceneAudioStarter` (music/ambience for scenes with no run).
   - `Camera/` — `CameraShaker`, `SpeedCameraFov` (FOV widens with run speed; the only writer of the FOV, and `IFovKick` for short
     pushes). Cinemachine writes the runner's camera last: never move it with Feel's camera shake or zoom.
+  - `Feedback/` — `RunFeedback` makes the player's crash (once per run) and the lane clash felt; it only listens. `HitStop`
+    (+`IHitStop`) is the only owner of slow motion: never write a slow `timeScale` elsewhere. `CharacterSquash` is the only owner
+    of the scale of the visual child of the wolf and of the Hunter.
   - `VFX/` — `SpeedEmissionBySpeed` (particle emission ramps with run speed).
   - Scene changes: `Assets/Prefabs/SceneLoader.prefab` holds Foundation's `CurtainSceneLoader`, which ignores a request while
     another change is running. Always navigate through `SceneLoader.Instance.LoadSceneAsync`.
@@ -89,6 +95,8 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     run is lost), `RunningTime` (sets `timeScale` to 1 in scenes reached from a stopped run), `SettingsMenuUI`, `CoinComboUI`,
     `RiskPopupUI`, `HowlBarUI` (`Assets/UI/Prefabs/HowlBar.prefab`), `MissionListUI` (start and results), `MissionToast`,
     `HomeScreen` (the records on the main menu), the HUD counters (`Assets/UI/Prefabs/HudChip.prefab`), `BackButton` (On Click cannot call `ScreenNavigator.Back`), `DenEntryButton` (results and pause → den, badged when structures are unplaced), `DenSceneNav`.
+    `RiskPopupUI` pops its text with `MMF_RiskPunch`, harder with the streak (`RiskPunch`), and owns the label's scale. `HudPulse`
+    pulses the coin chip on `ICoinCounter.Touched` and the Howl bar when the Howl starts, and owns their scale.
     In `RunnerScene` one `ScreenNavigator` (`MenusCanvas`) drives `MenusCanvas`, `PauseCanvas` and `SettingsCanvas`. Keep the pause on
     an overlay canvas: camera effects freeze with the time and bend camera canvases.
     `UI/Gallery/` — the rewards/achievements gallery (shipped as `CollectionScene`): `RewardsGalleryController`
@@ -140,10 +148,11 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `AdMobScripts/` — `IAdConsent`/`AdConsent` (UMP consent, gathered before any ad request) and `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
     Google's test id, the production id is a scene override). `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
 - `Assets/Tests/EditMode/` — `ContentValidationTests` (achievement/collection/lane/biome wiring), `RunnerLogicTests`,
-  `RiskRulesTests`, `HowlMeterTests`, `MissionBoardTests`, `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `DenPerksTests`, `BiomeDirectorTests`, `BiomeAtmosphereTests`, `BiomeChunkTests`,
+  `RiskRulesTests`, `RiskPunchTests`, `HowlMeterTests`, `MissionBoardTests`, `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `DenPerksTests`, `BiomeDirectorTests`, `BiomeAtmosphereTests`, `BiomeChunkTests`,
   `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing), `RunnerHudTests` (only interactive HUD graphics catch touches), `UiThemeTests` (Toy theme, fonts cover every
-  language), `MainMenuTests`, `RunResultTests`, `SettingsTests`, `ThemedScenesTests` (every built scene) and `DenTrayEmptyHintTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests`, `GallerySceneTests` and `SceneCurtainTests` play
+  language), `MainMenuTests`, `RunResultTests`, `SettingsTests`, `ThemedScenesTests` (every built scene) and `DenTrayEmptyHintTests`. `Assets/Tests/PlayMode/` — `HitStopTests` loads no scene; `RunnerSceneTests`,
+  `HudPulseTests`, `MainMenuSceneTests`, `GallerySceneTests` and `SceneCurtainTests` play
   the real scenes on `GameSceneFixture` (temp save folder, data assets restored, no ads). Run both from the Test Runner.
 - `Assets/UI/` — the Toy look on Foundation's UI kit: `Resources/UiTheme` (with `UiPalette`, `UiStyle`, `UiArt`) and `Prefabs/`
   (variants of kit prefabs). Change colors, fonts and icons in the theme, not on each object. Fonts: Lilita One and Nunito Bold.
