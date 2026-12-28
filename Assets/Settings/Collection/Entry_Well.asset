@@ -20,3 +20,5 @@ MonoBehaviour:
   rewards:
   - {fileID: 11400000, guid: a2910655d1beebe4984440f3a548d64d, type: 2}
   modelPrefab: {fileID: 8892356786337168045, guid: 0dee115d5c503f241b6a0733b8713559, type: 3}
+  perk: 2
+  perkAmount: 1

@@ -19,3 +19,5 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: f3b9ec5555bd6364c8a3d1146b2cc55c, type: 3}
   rewards: []
   modelPrefab: {fileID: 6465800502410035107, guid: ae2d4252c6966834c8232c11cd355458, type: 3}
+  perk: 2
+  perkAmount: 1
