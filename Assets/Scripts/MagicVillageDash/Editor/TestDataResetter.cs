@@ -8,7 +8,7 @@ namespace MagicVillageDash.EditorTools
 {
     /// <summary>
     /// Dev-only utility to wipe persistent test data: clears the AchievementData,
-    /// CollectionProgressData, DenPlacementData and RunStatsData ScriptableObject assets
+    /// CollectionProgressData, DenPlacementData, MissionProgressData and RunStatsData ScriptableObject assets
     /// AND deletes the shared <c>playerdata.json</c> save file the runtime loads from.
     ///
     /// Menu: MagicVillageDash ▸ Test ▸ Reset Save Data
@@ -23,7 +23,7 @@ namespace MagicVillageDash.EditorTools
         {
             if (!EditorUtility.DisplayDialog(
                     "Reset Save Data",
-                    "This clears Achievements, Collection, Den placements and Run stats " +
+                    "This clears Achievements, Collection, Den placements, Missions and Run stats " +
                     "(both the SO assets and the on-disk playerdata.json).\n\nContinue?",
                     "Reset", "Cancel"))
                 return;
@@ -41,6 +41,7 @@ namespace MagicVillageDash.EditorTools
             foreach (var a in LoadAll<AchievementData>())      { a.ResetAll(); Dirty(a); }
             foreach (var c in LoadAll<CollectionProgressData>()){ c.Clear();    Dirty(c); }
             foreach (var d in LoadAll<DenPlacementData>())      { d.ResetAll(); Dirty(d); }
+            foreach (var m in LoadAll<MissionProgressData>())   { m.ResetAll(); Dirty(m); }
             foreach (var r in LoadAll<RunStatsData>())          { r.ResetAll(); Dirty(r); }
 
             AssetDatabase.SaveAssets();

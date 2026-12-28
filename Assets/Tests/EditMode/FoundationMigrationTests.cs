@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using ErccDev.Foundation.Core.Collection;
 using ErccDev.Foundation.Core.Save;
 using ErccDev.Foundation.Core.Services;
 using ErccDev.Foundation.Core.Tutorial;
 using MagicVillageDash.Data;
 using MagicVillageDash.EditorTools;
+using MagicVillageDash.Missions;
 using MagicVillageDash.Tutorial;
 using NUnit.Framework;
 using UnityEditor;
@@ -53,6 +55,8 @@ namespace MagicVillageDash.Tests
             if (Directory.Exists(_tempDir)) Directory.Delete(_tempDir, true);
         }
 
+        private MissionProgressData missions;   // of the last save set
+
         private T Make<T>() where T : ScriptableObject
         {
             var o = ScriptableObject.CreateInstance<T>();
@@ -64,11 +68,12 @@ namespace MagicVillageDash.Tests
         {
             profile = Make<PlayerProfileData>();
             settings = Make<SettingsData>();
+            missions = Make<MissionProgressData>();
             // Same order as GameDataService.BuildObjects(): saves are index-based.
             return new List<ScriptableObject>
             {
                 profile, Make<RunStatsData>(), settings, Make<AchievementData>(),
-                Make<CollectionProgressData>(), Make<DenPlacementData>()
+                Make<CollectionProgressData>(), Make<DenPlacementData>(), missions
             };
         }
 
@@ -90,6 +95,44 @@ namespace MagicVillageDash.Tests
 
             Assert.IsTrue(profile2.TutorialCompleted);
             Assert.AreEqual(0.3f, settings2.MusicVolume, 1e-4f);
+        }
+
+        // The whole path of an update: the file of 0.1.2 has six objects, saved by key.
+        [Test]
+        public void SaveFromBeforeTheMissions_KeepsEverythingAndGetsTheFirstThree()
+        {
+            var old = NewSaveSet(out var profile, out var settings);
+            old.RemoveAt(old.Count - 1);
+            Name(old);
+            profile.TutorialCompleted = true;
+            settings.MusicVolume = 0.3f;
+            var stats = (RunStatsData)old[1];
+            stats.RegisterRun(score: 900, distanceMeters: 120f, coins: 45);
+            ((CollectionProgressData)old[4]).Discover("tent");
+            ((DenPlacementData)old[5]).PlaceAt("slot", "tent");
+            SaveService.SaveAllSO(old, FileName);
+            StringAssert.DoesNotContain("MissionProgressData", File.ReadAllText(Path.Combine(_tempDir, FileName)));
+
+            var updated = NewSaveSet(out var profile2, out var settings2);
+            Name(updated);
+            SaveService.LoadAllSO(updated, FileName);
+
+            Assert.IsTrue(profile2.TutorialCompleted);
+            Assert.AreEqual(0.3f, settings2.MusicVolume, 1e-4f);
+            Assert.AreEqual(900, ((RunStatsData)updated[1]).bestScore);
+            Assert.IsTrue(((CollectionProgressData)updated[4]).IsDiscovered("tent"));
+            Assert.AreEqual("tent", ((DenPlacementData)updated[5]).EntryAt("slot"));
+
+            var catalog = AssetDatabase.LoadAssetAtPath<MissionCatalog>("Assets/Settings/Missions/MissionCatalog.asset");
+            var board = new MissionBoard(catalog, missions);
+            CollectionAssert.AreEqual(new[] { "close_5", "coins_100", "crash_3" }, board.Current.Select(m => m.mission.id));
+            Assert.AreEqual(0, missions.completed);
+        }
+
+        // Saves match by name and type.
+        private static void Name(List<ScriptableObject> set)
+        {
+            foreach (var o in set) o.name = o.GetType().Name;
         }
 
         [Test]

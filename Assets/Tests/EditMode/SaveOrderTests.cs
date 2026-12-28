@@ -19,6 +19,7 @@ namespace MagicVillageDash.Tests
             "AchievementData:MagicVillageDash.Data.AchievementData",
             "CollectionProgressData:ErccDev.Foundation.Core.Collection.CollectionProgressData",
             "DenPlacementData:MagicVillageDash.Data.DenPlacementData",
+            "MissionProgressData:MagicVillageDash.Data.MissionProgressData",
         };
 
         [Test]

@@ -54,3 +54,4 @@ MonoBehaviour:
   achievements: {fileID: 11400000, guid: c2d26c1c3c06d954bb8f4b4205ed8d89, type: 2}
   collectionProgress: {fileID: 11400000, guid: 5d16cedefcc542f4f8786733faa4ec48, type: 2}
   denPlacement: {fileID: 11400000, guid: 5a4466ad532d61541ad1f5f973b9f5c4, type: 2}
+  missionProgress: {fileID: 11400000, guid: 45b99fd9cfb689141926f651721129f5, type: 2}
