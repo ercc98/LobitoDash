@@ -67,6 +67,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 
 ### Fixed
 - The Hunter's camera shake and zoom had never been visible, because Cinemachine wrote over them.
+- The wolf and the Hunter no longer end up in the same lane when one changes lanes in a long frame, or goes to the lane that the
+  other is just leaving.
 - Placing a structure in the den no longer plays a second sound that ignored the volume settings.
 - An obstacle built into a chunk, such as a gap in a river bridge, comes back when the chunk is used again. One broken by
   the Hunter stayed gone.

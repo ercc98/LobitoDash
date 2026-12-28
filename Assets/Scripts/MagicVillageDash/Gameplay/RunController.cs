@@ -322,9 +322,11 @@ namespace MagicVillageDash.Runner
 
         private void DoSwap(ILaneMover mover, ILaneMover other, IMovementController otherController, int from, int to)
         {
-            if (to > mover.CurrentLane) otherController.TurnLeft();
-            else if (to < mover.CurrentLane) otherController.TurnRight();
-            else return; // the intruder is already there: nobody moves
+            if (other.CurrentLane != to) return; // it left on its own: nobody to move
+
+            // From the lane it came from: after a long frame the intruder is already in the new one.
+            if (to > from) otherController.TurnLeft();
+            else otherController.TurnRight();
 
             LaneClashed?.Invoke(LaneClash.Swapped);
         }
