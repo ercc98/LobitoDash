@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using ErccDev.Foundation.Core.Collection;
+using MagicVillageDash.Data;
+using MagicVillageDash.Den.Perks;
 using MagicVillageDash.Enemies;
 using MagicVillageDash.Enemy;
 using MagicVillageDash.Gameplay;
@@ -45,9 +48,19 @@ namespace MagicVillageDash.Risk
         [SerializeField, Min(0f)] private float castDistance = 14f;
         [SerializeField] private LayerMask hazardMask = 1 << 8;
 
+        [Header("Den perks")]
+        [SerializeField] private CollectionCatalog collectionCatalog;
+        [SerializeField] private DenPlacementData denPlacement;
+
         public event Action<RiskAct, int> Acted;
 
         public int Streak => streak.Current;
+
+        /// <summary>The close call window of this run, with the den's help.</summary>
+        public float CloseCallWindow => nearMisses.Window;
+
+        /// <summary>The streak time of this run, with the den's help.</summary>
+        public float StreakSeconds => streak.Seconds;
 
         private ILaneMover player;
         private Transform playerBody;
@@ -122,6 +135,8 @@ namespace MagicVillageDash.Risk
         private void OnGameStarted()
         {
             Clear();
+            nearMisses.Window = closeCallWindow + DenPerks.Total(DenPerkKind.CloseCallWindow, collectionCatalog, denPlacement);
+            streak.Seconds = streakSeconds + DenPerks.Total(DenPerkKind.StreakSeconds, collectionCatalog, denPlacement);
             running = true;
         }
 

@@ -27338,6 +27338,8 @@ MonoBehaviour:
   hazardMask:
     serializedVersion: 2
     m_Bits: 256
+  collectionCatalog: {fileID: 11400000, guid: d91c44294a06c8441bf4ccaf9230c3e1, type: 2}
+  denPlacement: {fileID: 11400000, guid: 5a4466ad532d61541ad1f5f973b9f5c4, type: 2}
 --- !u!4 &796993049
 Transform:
   m_ObjectHideFlags: 0
@@ -29086,6 +29088,7 @@ MonoBehaviour:
   coinCounterProvider: {fileID: 1511992652}
   distanceTrackerProvider: {fileID: 1273369897}
   collectionProvider: {fileID: 461405872}
+  missionServiceProvider: {fileID: 0}
   autoFindIfMissing: 1
 --- !u!4 &913926717
 Transform:
@@ -46188,6 +46191,8 @@ MonoBehaviour:
     graceSeconds: 1
     speedMultiplier: 1.25
     magnetRadius: 6
+  collectionCatalog: {fileID: 11400000, guid: d91c44294a06c8441bf4ccaf9230c3e1, type: 2}
+  denPlacement: {fileID: 11400000, guid: 5a4466ad532d61541ad1f5f973b9f5c4, type: 2}
 --- !u!4 &1646653029
 Transform:
   m_ObjectHideFlags: 0

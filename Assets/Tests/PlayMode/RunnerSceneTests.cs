@@ -948,7 +948,89 @@ namespace MagicVillageDash.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator AnEmptyDen_PlaysAsBefore()
+        {
+            StartRun();
+            yield return null;
+
+            var authored = typeof(HowlController).GetField("settings", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.AreEqual(authored.GetValue(One<HowlController>()), Howl.Settings);
+            Assert.AreEqual(0f, Howl.Fill);
+            Assert.AreEqual(.35f, One<RiskTracker>().CloseCallWindow, 1e-4f);
+            Assert.AreEqual(4f, One<RiskTracker>().StreakSeconds, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator BuiltCampfire_StartsWithAQuarterOfTheBar()
+        {
+            Build("campfire");
+            yield return Reload();   // as after building it in the den
+
+            StartRun();
+            yield return null;
+
+            Assert.AreEqual(.25f, Howl.Fill, 1e-4f);
+        }
+
+        [UnityTest]
+        public IEnumerator BuiltCampfire_GivesNothingInTheTutorial()
+        {
+            Build("campfire");
+            Asset<PlayerProfileData>().TutorialCompleted = false;
+            yield return Reload();
+
+            StartRun();
+            yield return null;
+
+            Assert.AreEqual(0f, Howl.Fill);
+        }
+
+        [UnityTest]
+        public IEnumerator SecondRun_HasTheSamePerks()
+        {
+            Build("campfire", "coin_hoarder", "pack_leader", "outlook_post", "marathon_wolf");
+            StartRun();
+            var first = Howl.Settings;
+            Assert.AreEqual(8f, first.magnetRadius, 1e-4f);
+            Assert.AreEqual(30f, first.crashCharge, 1e-4f);
+
+            GameEvents.RaiseGameOver();
+            GameEvents.RaiseGameStarted();
+
+            Assert.AreEqual(first, Howl.Settings);
+            Assert.AreEqual(.25f, Howl.Fill, 1e-4f);
+            Assert.AreEqual(.4f, One<RiskTracker>().CloseCallWindow, 1e-4f);
+            Assert.AreEqual(5f, One<RiskTracker>().StreakSeconds, 1e-4f);
+
+            Asset<DenPlacementData>().ResetAll();   // everything taken down
+            GameEvents.RaiseGameOver();
+            GameEvents.RaiseGameStarted();
+
+            Assert.AreEqual(0f, Howl.Fill);
+            Assert.AreEqual(6f, Howl.Settings.magnetRadius, 1e-4f);
+            Assert.AreEqual(.35f, One<RiskTracker>().CloseCallWindow, 1e-4f);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator BuiltOutlookAndBench_WidenTheRisk()
+        {
+            Build("outlook_post", "marathon_wolf");
+            StartRun();
+            yield return null;
+
+            Assert.AreEqual(.4f, One<RiskTracker>().CloseCallWindow, 1e-4f);
+            Assert.AreEqual(5f, One<RiskTracker>().StreakSeconds, 1e-4f);
+        }
+
         // ---------- Helpers ----------
+
+        /// <summary>Builds these structures in the den, one in each slot.</summary>
+        private void Build(params string[] entryIds)
+        {
+            for (int i = 0; i < entryIds.Length; i++) Asset<DenPlacementData>().PlaceAt($"Slot{i + 1}", entryIds[i]);
+        }
 
         private IEnumerator Reload()
         {

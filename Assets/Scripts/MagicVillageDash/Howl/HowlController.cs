@@ -1,5 +1,7 @@
 using System;
+using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Data;
+using MagicVillageDash.Den.Perks;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Risk;
 using MagicVillageDash.World;
@@ -17,25 +19,33 @@ namespace MagicVillageDash.Howl
         [SerializeField] private PlayerProfileData playerProfileData;
         [SerializeField] private HowlSettings settings = HowlSettings.Default;
 
+        [Header("Den perks")]
+        [SerializeField] private CollectionCatalog collectionCatalog;
+        [SerializeField] private DenPlacementData denPlacement;
+
         private IRiskSource riskSource;
         private IGameSpeedController gameSpeed;
         private HowlMeter meter;
+        private HowlSettings runSettings;   // the serialized numbers plus the den's help
         private bool running;
 
         public HowlPhase Phase => meter.Phase;
         public float Fill => meter.Fill;
-        public HowlSettings Settings => settings;
+        public HowlSettings Settings => runSettings;
         public bool IsHowling => Phase == HowlPhase.Howling;
         public bool IsShielded => Phase != HowlPhase.Charging;
 
         public event Action<HowlPhase> PhaseChanged;
         public event Action Smashed;
 
+        private bool InTutorial => playerProfileData && !playerProfileData.TutorialCompleted;
+
         void Awake()
         {
             riskSource = riskSourceProvider as IRiskSource ?? FindAnyObjectByType<RiskTracker>(FindObjectsInactive.Exclude);
             gameSpeed = gameSpeedProvider as IGameSpeedController ?? FindAnyObjectByType<GameSpeedController>(FindObjectsInactive.Exclude);
-            meter = new HowlMeter(settings);
+            runSettings = settings;
+            meter = new HowlMeter(runSettings);
             meter.PhaseChanged += OnPhaseChanged;
         }
 
@@ -60,7 +70,9 @@ namespace MagicVillageDash.Howl
 
         private void OnGameStarted()
         {
-            meter.Reset(settings);
+            runSettings = DenPerks.Apply(settings, collectionCatalog, denPlacement);   // from the base, so it never adds up twice
+            if (InTutorial) runSettings.startCharge = 0f;
+            meter.Reset(runSettings);
             running = true;
         }
 
@@ -72,13 +84,13 @@ namespace MagicVillageDash.Howl
 
         private void OnActed(RiskAct act, int points)
         {
-            if (!running || (playerProfileData && !playerProfileData.TutorialCompleted)) return;
+            if (!running || InTutorial) return;
             meter.Add(act);
         }
 
         private void OnPhaseChanged(HowlPhase phase)
         {
-            if (gameSpeed != null) gameSpeed.Multiplier = phase == HowlPhase.Howling ? settings.speedMultiplier : 1f;
+            if (gameSpeed != null) gameSpeed.Multiplier = phase == HowlPhase.Howling ? runSettings.speedMultiplier : 1f;
             PhaseChanged?.Invoke(phase);
         }
     }

@@ -56,6 +56,7 @@ namespace MagicVillageDash.Tests
             Asset<PlayerProfileData>().TutorialCompleted = true;
             Asset<CollectionProgressData>().Clear();
             Asset<MissionProgressData>().ResetAll();
+            Asset<DenPlacementData>().ResetAll();
             Stats.ResetAll();
 
             SceneManager.sceneLoaded += DenyAds;
@@ -78,6 +79,7 @@ namespace MagicVillageDash.Tests
 
             foreach (var (data, json) in _snapshots) JsonUtility.FromJsonOverwrite(json, data);
             Asset<CollectionProgressData>().Invalidate();
+            Asset<DenPlacementData>().Invalidate();
             _snapshots.Clear();
             Time.timeScale = 1f;
 
