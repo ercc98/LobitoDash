@@ -13,22 +13,24 @@ namespace MagicVillageDash.Tests
     public sealed class BiomeChunkTests
     {
         private const string Desert = "Assets/Settings/Biome/DesertLowPoly.asset";
+        private const string Swamp = "Assets/Settings/Biome/SwampLowPoly.asset";
         private const float LanesEdge = 3.5f, OverTheHead = 3f;
 
         [Test]
         public void Chunks_AreFortyUnitsLong()
         {
-            foreach (var chunk in ChunksOf(InstalledAnd(Desert)))
+            foreach (var chunk in ChunksOf(InstalledAnd(Desert, Swamp)))
                 Assert.AreEqual(40f, chunk.ChunkLength, chunk.name);
         }
 
         [Test]
         public void Chunks_HaveNoMissingPieces()
         {
-            CollectionAssert.IsEmpty(ChunksOf(InstalledAnd(Desert)).SelectMany(MissingPieces).Distinct());
+            CollectionAssert.IsEmpty(ChunksOf(InstalledAnd(Desert, Swamp)).SelectMany(MissingPieces).Distinct());
         }
 
         [TestCase(Desert)]
+        [TestCase(Swamp)]
         public void SideProps_StayOutOfTheLanes(string biome)
             => EachChunkOf(biome, chunk => CollectionAssert.IsEmpty(
                 SidesOf(chunk).SelectMany(side => side.GetComponentsInChildren<Renderer>())
@@ -36,6 +38,7 @@ namespace MagicVillageDash.Tests
                     .Select(r => $"{chunk.name}/{r.name} {r.bounds}")));
 
         [TestCase(Desert)]
+        [TestCase(Swamp)]
         public void Chunks_HaveNoColliderOnTheLanes(string biome)
             => EachChunkOf(biome, chunk => CollectionAssert.IsEmpty(
                 chunk.GetComponentsInChildren<Collider>()
@@ -92,7 +95,7 @@ namespace MagicVillageDash.Tests
                     .Concat((b.transitions ?? new BiomeTransitionOption[0]).SelectMany(t => t.connectorFactories ?? new ChunkFactory[0])))
                 .Select(f => f.prefab).Distinct().ToList();
 
-        private static IEnumerable<BiomeDefinition> InstalledAnd(string biome)
+        private static IEnumerable<BiomeDefinition> InstalledAnd(params string[] biomes)
         {
             var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/RunnerScene.unity");
             try
@@ -101,7 +104,7 @@ namespace MagicVillageDash.Tests
                 var list = new SerializedObject(installer).FindProperty("biomes");
                 return Enumerable.Range(0, list.arraySize)
                     .Select(i => (BiomeDefinition)list.GetArrayElementAtIndex(i).objectReferenceValue)
-                    .Append(Biome(biome)).Distinct().ToList();
+                    .Concat(biomes.Select(Biome)).Distinct().ToList();
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }

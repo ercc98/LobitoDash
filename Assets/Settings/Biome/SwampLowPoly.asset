@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea01d86eb8e42484faa809f436c214c8, type: 3}
+  m_Name: SwampLowPoly
+  m_EditorClassIdentifier: MagicVillageDash::MagicVillageDash.World.Biomes.BiomeDefinition
+  biomeId: Swamp
+  startFactories:
+  - {fileID: 2946758122755260563, guid: 0423da654425a1f41899d2198d78c055, type: 3}
+  loopFactories:
+  - {fileID: 2946758122755260563, guid: 0423da654425a1f41899d2198d78c055, type: 3}
+  - {fileID: 2946758122755260563, guid: 43250bdfef98d134e99e4808fc18a1f2, type: 3}
+  - {fileID: 2946758122755260563, guid: 81ad94161c8e6664db78d14f6eb4da0d, type: 3}
+  minBlockChunks: 7
+  maxBlockChunks: 9
+  transitions: []
+  atmosphere:
+    fogColor: {r: 0.6, g: 0.7, b: 0.5, a: 1}
+    fogDensity: 0.01
+    ambientColor: {r: 0.62, g: 0.7, b: 0.58, a: 1}
+    sunColor: {r: 0.75, g: 0.8, b: 0.62, a: 1}
+    sunIntensity: 0.8
+    skyTint: {r: 0.42, g: 0.5, b: 0.38, a: 0.5}
+    skyExposure: 0.8
+    mountainColor: {r: 1, g: 1, b: 0.8, a: 1}
