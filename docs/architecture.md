@@ -40,7 +40,7 @@ found, which is 0 inside a tutorial step. Leaving a run sets it to 0 until the n
 `RunningTime` takes it from there.
 
 When the player and the enemy want the same lane, `RunController` resolves it: they swap, or a defending character
-repels the intruder.
+repels the intruder. It announces the reaction through `ILaneClashSource.LaneClashed`: `Swapped` or `Repelled`.
 
 ## Risk acts
 
@@ -139,6 +139,7 @@ SpeedCameraFov (IFovKick) ───→ Cinemachine lens ──┴→ Cinemachine
 GameEvents.GameOver → RunFeedback ─→ ICameraShaker, HapticsService
                                   ├→ IHitStop (slow motion)
                                   └→ MMF_PlayerCrash → CrashFlash, chromatic aberration
+ILaneClashSource ───→ RunFeedback ─→ CharacterSquash (wolf), EnemyController.SquashFromClash, HapticsService
 ```
 
 - `RunFeedback` takes the moments of a run that no other object owns. It only listens, and plays the crash once per run. It
@@ -148,8 +149,10 @@ GameEvents.GameOver → RunFeedback ─→ ICameraShaker, HapticsService
 - `MMF_PlayerCrash` runs in real time. The flash is an overlay canvas under the toasts and the pause, and the aberration uses
   `MMChromaticAberrationShaker_URP` on `MMDefaultURPVolume(Clone)`.
 - With `UiMotionSettings.Reduced` only the shake and the vibration play.
-- **Squash:** `CharacterSquash` is the only owner of the scale of the wolf's visual child. A new squash gives the original
-  scale back before it starts, and so do the end of the run and disabling it.
+- **Squash:** `CharacterSquash` is the only owner of the scale of the visual child of the wolf and of the Hunter. A new
+  squash gives the original scale back before it starts, and so do the end of the run and disabling it.
+- **Lane clash:** nothing is felt after the crash. The Hunter refuses the squash of a clash while it pops on arrival and
+  once it has crashed (`EnemyController.SquashFromClash`).
 
 ## Input
 

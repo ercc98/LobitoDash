@@ -1537,7 +1537,212 @@ namespace MagicVillageDash.Tests
             finally { UiMotionSettings.Reduced = reduced; }
         }
 
+        [UnityTest]
+        public IEnumerator TakingTheLaneOfTheOther_IsOneSwapFeltByBoth([Values] bool byTheHunter)
+        {
+            StartRun();
+            yield return HunterBesideTheWolf();
+            var hunter = One<EnemyController>();
+            var clashes = ListenToClashes();
+            var wolf = WolfScale;
+            var hunterScale = HunterScale;
+            using var haptics = new HapticsRecorder();
+
+            if (byTheHunter) hunter.TurnRight();
+            else One<PlayerController>().TurnLeft();
+            float wolfLowest = wolf.y, hunterLowest = hunterScale.y;
+            yield return WaitOnAnEmptyTrack(() =>
+            {
+                wolfLowest = Mathf.Min(wolfLowest, WolfScale.y);
+                hunterLowest = Mathf.Min(hunterLowest, HunterScale.y);
+                return false;
+            }, 0.6f);
+
+            CollectionAssert.AreEqual(new[] { LaneClash.Swapped }, clashes);
+            CollectionAssert.AreEqual(new[] { HapticPreset.Light }, haptics.Played);
+            Assert.Less(wolfLowest, wolf.y * 0.95f, "The wolf did not squash.");
+            Assert.Less(hunterLowest, hunterScale.y * 0.95f, "The Hunter did not squash.");
+            Assert.AreEqual(wolf, WolfScale);
+            Assert.AreEqual(hunterScale, HunterScale);
+        }
+
+        [UnityTest]
+        public IEnumerator ShovingBackTheIntruder_IsOneStrongerClash([Values("Howl", "Brace", "Block")] string how)
+        {
+            StartRun();
+            yield return HunterBesideTheWolf();
+            var wolf = WolfScale;
+            var hunterScale = HunterScale;
+            if (how == "Howl") StartHowl();   // its squash is replaced by the one of the clash
+            if (how == "Block")
+            {
+                var run = new SerializedObject(One<RunController>());
+                run.FindProperty("behavior").enumValueIndex = (int)RunController.LaneBehavior.Block;
+                run.ApplyModifiedPropertiesWithoutUndo();
+            }
+            if (how == "Brace")
+            {
+                One<PlayerController>().Defend(true);
+                yield return WaitOnAnEmptyTrack(() => One<PlayerController>().IsDefending, 3f);
+            }
+            var clashes = ListenToClashes();
+            using var haptics = new HapticsRecorder();
+
+            One<EnemyController>().TurnRight();
+            float wolfLowest = wolf.y, hunterLowest = hunterScale.y;
+            yield return WaitOnAnEmptyTrack(() =>
+            {
+                if (clashes.Count > 0) wolfLowest = Mathf.Min(wolfLowest, WolfScale.y);
+                if (clashes.Count > 0) hunterLowest = Mathf.Min(hunterLowest, HunterScale.y);
+                return false;
+            }, 0.8f);
+
+            CollectionAssert.AreEqual(new[] { LaneClash.Repelled }, clashes);
+            CollectionAssert.AreEqual(new[] { HapticPreset.Medium }, haptics.Played);
+            Assert.Less(wolfLowest, wolf.y * 0.8f, "The wolf did not squash.");
+            Assert.Less(hunterLowest, hunterScale.y * 0.8f, "The Hunter did not squash.");
+            Assert.AreEqual(wolf, WolfScale);
+            Assert.AreEqual(hunterScale, HunterScale);
+        }
+
+        [UnityTest]
+        public IEnumerator LanesThatDoNotMeet_AreNoClash()
+        {
+            StartRun();
+            yield return HunterBesideTheWolf();
+            var clashes = ListenToClashes();
+
+            One<PlayerController>().TurnRight();   // away from it
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+            CollectionAssert.IsEmpty(clashes);
+
+            Player.SnapToLane(1);
+            One<EnemyController>().SelfLaneMover.SnapToLane(0);
+            One<PlayerController>().TurnLeft();
+            Player.SnapToLane(0);   // there before the reaction: nobody is moved
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+            CollectionAssert.IsEmpty(clashes);
+        }
+
+        [UnityTest]
+        public IEnumerator ClashInTheCrash_IsNotFelt()
+        {
+            StartRun();
+            yield return HunterBesideTheWolf();
+            var clashes = ListenToClashes();
+            var wolf = WolfScale;
+            var hunterScale = HunterScale;
+            using var haptics = new HapticsRecorder();
+
+            One<PlayerController>().TurnLeft();
+            GameEvents.RaiseGameOver();   // before the reaction
+            yield return WaitFor(() => clashes.Count > 0, 1f);
+            yield return null;
+            yield return null;
+
+            CollectionAssert.AreEqual(new[] { LaneClash.Swapped }, clashes);
+            CollectionAssert.AreEqual(new[] { HapticPreset.Heavy }, haptics.Played);
+            Assert.AreEqual(wolf, WolfScale);
+            Assert.AreEqual(hunterScale, HunterScale);
+        }
+
+        [UnityTest]
+        public IEnumerator HunterPop_WinsOverAClashAndSurvivesItsDeath()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            var hunter = One<EnemyController>();
+            var rest = Vector3.one * 2.5f;   // the scale of its wolf in the scene: it may be in its pop right now
+
+            float tallest = 0f;
+            yield return WaitOnAnEmptyTrack(() => { tallest = Mathf.Max(tallest, HunterScale.y); return false; }, 0.5f);
+            Assert.Greater(tallest, rest.y * 1.8f, "No pop on arrival.");
+            Assert.AreEqual(rest, HunterScale);
+
+            hunter.SquashFromClash(0.5f, 1f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.2f);
+            Assert.Less(HunterScale.y, rest.y * 0.9f);
+            hunter.OnHazardHit(Vector3.zero);   // dies in the middle of a squash
+            tallest = 0f;
+            float since = Time.time;
+            yield return WaitOnAnEmptyTrack(() =>
+            {
+                tallest = Mathf.Max(tallest, HunterScale.y);
+                hunter.SquashFromClash(0.5f, 1f);
+                return Time.time > since + 0.4f;
+            }, 0.5f);
+            Assert.Greater(tallest, rest.y * 1.8f, "The clash replaced the death.");
+            Assert.AreEqual(rest, HunterScale, "A clash squashed the dead Hunter.");
+
+            yield return WaitOnAnEmptyTrack(() => !hunter.isActiveAndEnabled, 5f);
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 40f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+            Assert.AreEqual(rest, HunterScale);
+        }
+
+        [UnityTest]
+        public IEnumerator HunterDisabledInASquash_GetsItsScaleBack()
+        {
+            StartRun();
+            yield return HunterBesideTheWolf();
+            var hunter = One<EnemyController>();
+            var visual = hunter.GetComponentInChildren<Animator>().transform;
+            var rest = visual.localScale;
+
+            hunter.SquashFromClash(0.5f, 1f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.2f);
+            Assert.Less(visual.localScale.y, rest.y * 0.9f);
+            hunter.gameObject.SetActive(false);
+
+            Assert.AreEqual(rest, visual.localScale);
+            Assert.AreEqual(Vector3.one, hunter.transform.localScale, "The collider was squashed.");
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotion_ClashesWithoutSquash()
+        {
+            bool reduced = UiMotionSettings.Reduced;
+            try
+            {
+                UiMotionSettings.Reduced = true;
+                StartRun();
+                yield return HunterBesideTheWolf();
+                var wolf = WolfScale;
+                var hunterScale = HunterScale;
+                using var haptics = new HapticsRecorder();
+
+                One<PlayerController>().TurnLeft();
+                yield return WaitOnAnEmptyTrack(() => WolfScale != wolf || HunterScale != hunterScale, 0.5f);
+
+                Assert.AreEqual(wolf, WolfScale);
+                Assert.AreEqual(hunterScale, HunterScale);
+                CollectionAssert.AreEqual(new[] { HapticPreset.Light }, haptics.Played);
+            }
+            finally { UiMotionSettings.Reduced = reduced; }
+        }
+
         // ---------- Helpers ----------
+
+        private static Vector3 HunterScale => One<EnemyController>().GetComponentInChildren<Animator>().transform.localScale;
+
+        private static List<LaneClash> ListenToClashes()
+        {
+            var clashes = new List<LaneClash>();
+            ((ILaneClashSource)One<RunController>()).LaneClashed += clashes.Add;
+            return clashes;
+        }
+
+        /// <summary>The Hunter on the left of a wolf in the middle, with its brain off so only the test moves it.</summary>
+        private IEnumerator HunterBesideTheWolf()
+        {
+            yield return WaitOnAnEmptyTrack(() => One<EnemyController>(), 10f);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);   // it may be stepping aside
+            One<EnemyAI>().enabled = false;
+            One<EnemyController>().SelfLaneMover.SnapToLane(0);
+            Player.SnapToLane(1);
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);   // the snap can be undone, and then it runs there
+            Assert.AreEqual(-Player.LaneWidth, One<EnemyController>().transform.position.x, 0.05f, "The Hunter is not in its lane.");
+        }
 
         private static Vector3 WolfScale => One<PlayerController>().GetComponentInChildren<Animator>().transform.localScale;
 

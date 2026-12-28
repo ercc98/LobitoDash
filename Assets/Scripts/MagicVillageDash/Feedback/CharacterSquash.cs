@@ -9,6 +9,7 @@ namespace MagicVillageDash.Feedback
     /// visual child, never on the object with the collider.
     /// </summary>
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-10)] // a character may squash itself from its own OnEnable
     public sealed class CharacterSquash : MonoBehaviour
     {
         [SerializeField] private Transform visual;
@@ -18,6 +19,7 @@ namespace MagicVillageDash.Feedback
         private const float MinHeight = 0.1f;
 
         private Vector3 original;
+        private AnimationCurve curve;
         private float stretch, seconds, time;
 
         public bool IsPlaying => seconds > 0f;
@@ -37,13 +39,14 @@ namespace MagicVillageDash.Feedback
 
         /// <summary>
         /// Above 1 stretches the height and below 1 flattens it, in seconds of game time. It replaces the current squash,
-        /// and does nothing with reduced motion.
+        /// and does nothing with reduced motion. <paramref name="over"/> takes the place of the shape for this one.
         /// </summary>
-        public void Play(float height, float duration)
+        public void Play(float height, float duration, AnimationCurve over = null)
         {
             if (!visual || UiMotionSettings.Reduced || duration <= 0f || !isActiveAndEnabled) return;
 
             Stop();
+            curve = over is { length: > 0 } ? over : shape;
             stretch = height - 1f;
             seconds = duration;
             time = 0f;
@@ -68,7 +71,7 @@ namespace MagicVillageDash.Feedback
                 return;
             }
 
-            float height = Mathf.Max(MinHeight, 1f + stretch * shape.Evaluate(time / seconds));
+            float height = Mathf.Max(MinHeight, 1f + stretch * curve.Evaluate(time / seconds));
             float width = 1f / Mathf.Sqrt(height);   // keeps the volume
             visual.localScale = Vector3.Scale(original, new Vector3(width, height, width));
         }
