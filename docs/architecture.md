@@ -113,6 +113,20 @@ overwrites that data. For the same reason `MissionTracker` builds it from `Start
   the forest, whose atmosphere is the one saved in the scene.
 - Each chunk is filled in order: obstacles, coins, relics. Coins need the safe lanes that obstacles leave.
 
+## Camera
+
+```
+CameraShaker (ICameraShaker) → Cinemachine noise ─┐
+SpeedCameraFov (IFovKick) ───→ Cinemachine lens ──┴→ CinemachineBrain → Main Camera
+```
+
+- **Feel feedbacks:** in `RunnerScene` the Brain writes the pose and the lens last, so a Feel feedback that moves the camera
+  or its FOV is never seen. The Hunter's `MMF_Start` and `MMF_End` call both components with an `MMF_Events` instead. The den
+  has no Cinemachine, and Feel's shake works there.
+- **FOV:** `SpeedCameraFov` is its only writer: the smoothed speed ramp plus the kick. A kick eases back to 0, a new one
+  replaces the last, and nothing happens with `UiMotionSettings.Reduced`.
+- **Shake:** `CameraShaker` keeps only the last shake, so a weak one cuts a strong one short.
+
 ## Input
 
 ```

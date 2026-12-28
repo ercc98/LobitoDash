@@ -79,7 +79,8 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `Gameplay/` — `RunController` (run flow + player/enemy lane-clash reactions), `IHazardReceiver`, `GameEvents`.
   - `Input/` — `RunnerSwipeController` + `IRunnerInputController` (glue to Foundation swipe input).
   - `Audio/` — `AudioManager` + `IAudioManager`, `SoundIds`, `SceneAudioStarter` (music/ambience for scenes with no run).
-  - `Camera/` — `CameraShaker`, `SpeedCameraFov` (FOV widens with run speed).
+  - `Camera/` — `CameraShaker`, `SpeedCameraFov` (FOV widens with run speed; the only writer of the FOV, and `IFovKick` for short
+    pushes). Cinemachine writes the runner's camera last: never move it with Feel's camera shake or zoom.
   - `VFX/` — `SpeedEmissionBySpeed` (particle emission ramps with run speed).
   - Scene changes: `Assets/Prefabs/SceneLoader.prefab` holds Foundation's `CurtainSceneLoader`, which ignores a request while
     another change is running. Always navigate through `SceneLoader.Instance.LoadSceneAsync`.
@@ -150,7 +151,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
 - `Assets/Scenes/` — enabled in the build: `IntroScene` (splash) → `MainMenuScene` (hub) → `RunnerScene` (gameplay),
   `DenScene` (meta-progression den, see below) and `CollectionScene` (gallery). `SampleScene` is listed but disabled;
   `DenScene_backup` is not in the build.
-- `Assets/Settings/` — tuning SOs (`Biome/`, `Achievements/`, `Collection/`, `Rewards/`, `Tutorial/`, `InputSystem/`).
+- `Assets/Settings/` — tuning SOs (`Biome/`, `Achievements/`, `Collection/`, `Rewards/`, `Tutorial/`, `InputSystem/`, `Feel/` for the camera shakes).
   `Assets/Data/` — the saved SOs and chunk spawn configs.
 - `docs/privacy.html` — the store privacy policy, served by GitHub Pages from **`main:/docs`**: edits only go live
   with a release. Keep it in step with the SDKs in use.
