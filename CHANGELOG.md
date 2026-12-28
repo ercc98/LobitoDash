@@ -30,8 +30,10 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Den perks: a structure built in the den gives the next runs a small help, such as part of the Howl bar at the start, a
   longer Howl or a wider close call window. The den tray and the gallery say what each one gives, and it stops helping
   when it is taken down. An empty den plays as before.
-- Each biome has its own atmosphere: sky, fog and light change smoothly when the wolf enters the river or the snow. The
-  forest looks as before.
+- Each biome has its own atmosphere: sky, fog, light and the color of the mountains change smoothly when the wolf enters the
+  river or the snow. The forest looks as before.
+- The desert, a new biome with cacti, dry trees, palms and a light sandstorm. The run reaches it from the forest or the river,
+  and never from the snow.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.

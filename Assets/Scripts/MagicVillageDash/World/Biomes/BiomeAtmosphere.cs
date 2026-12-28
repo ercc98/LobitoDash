@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MagicVillageDash.World.Biomes
 {
-    /// <summary>The sky, fog and light of a biome.</summary>
+    /// <summary>The sky, fog, light and mountains of a biome.</summary>
     [Serializable]
     public struct BiomeAtmosphere
     {
@@ -21,6 +21,10 @@ namespace MagicVillageDash.World.Biomes
         public Color skyTint;
         [Min(0f)] public float skyExposure;
 
+        [Header("Mountains")]
+        [Tooltip("Multiplies the painted mountains, which are teal. White leaves them as they are, and above 1 it makes them paler.")]
+        [ColorUsage(true, true)] public Color mountainColor;
+
         /// <summary>The look of the forest, which is the one saved in the scene.</summary>
         public static BiomeAtmosphere Default => new()
         {
@@ -31,6 +35,7 @@ namespace MagicVillageDash.World.Biomes
             sunIntensity = 1f,
             skyTint = new Color(.5f, .5f, .5f, .5f),
             skyExposure = 1f,
+            mountainColor = Color.white,
         };
 
         public static BiomeAtmosphere Lerp(BiomeAtmosphere a, BiomeAtmosphere b, float t) => new()
@@ -42,6 +47,7 @@ namespace MagicVillageDash.World.Biomes
             sunIntensity = Mathf.Lerp(a.sunIntensity, b.sunIntensity, t),
             skyTint = Color.Lerp(a.skyTint, b.skyTint, t),
             skyExposure = Mathf.Lerp(a.skyExposure, b.skyExposure, t),
+            mountainColor = Color.Lerp(a.mountainColor, b.mountainColor, t),
         };
     }
 }

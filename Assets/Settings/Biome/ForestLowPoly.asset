@@ -37,3 +37,17 @@ MonoBehaviour:
     connectorFactories: []
     minConnectorChunks: 0
     maxConnectorChunks: 0
+  - toBiome: {fileID: 11400000, guid: 7f58000c2759baa46ab2e337eb1ddfc4, type: 2}
+    weight: 0.5
+    connectorFactories: []
+    minConnectorChunks: 0
+    maxConnectorChunks: 0
+  atmosphere:
+    fogColor: {r: 0.5882353, g: 0.8941177, b: 0.98823535, a: 1}
+    fogDensity: 0.003
+    ambientColor: {r: 0.8018868, g: 0.8018868, b: 0.8018868, a: 1}
+    sunColor: {r: 0.8679245, g: 0.8679245, b: 0.8679245, a: 1}
+    sunIntensity: 1
+    skyTint: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+    skyExposure: 1
+    mountainColor: {r: 1, g: 1, b: 1, a: 1}

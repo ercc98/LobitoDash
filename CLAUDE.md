@@ -58,7 +58,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     shared `GameSpeedController` (`Multiplier` scales the speed for a while), plus `Biomes/` (`BiomeDirector`, `BiomeDefinition`,
     `BiomeTransitionOption`, `ChunkFactoryInstaller`, `BiomeTracker` (+`ICurrentBiome`), which announces the biome the player is in,
     and its two listeners: `BiomeAmbienceController` + `BiomeAmbience` for the particles, and `BiomeAtmosphereController`, which blends
-    sky, fog and light to `BiomeDefinition.atmosphere` with `AtmosphereBlend`) and `WorldReward3D`. `ChunkSpawnConfig` SOs switch between the
+    sky, fog, light and the color of the mountains to `BiomeDefinition.atmosphere` with `AtmosphereBlend`) and `WorldReward3D`. `ChunkSpawnConfig` SOs switch between the
     normal and tutorial setups; `DeathDrift` lets a dead object coast away with the world.
   - `Enemy/` — `EnemyAI` (the "Hunter": chases the player's lane with telegraphed moves; one forward
     SphereCast handles all hazard look-ahead → jump/dodge/eat; it raises `IHunterDuelSource.Juked`, and flees while the
@@ -139,7 +139,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `AdMobScripts/` — `IAdConsent`/`AdConsent` (UMP consent, gathered before any ad request) and `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
     Google's test id, the production id is a scene override). `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
 - `Assets/Tests/EditMode/` — `ContentValidationTests` (achievement/collection/lane/biome wiring), `RunnerLogicTests`,
-  `RiskRulesTests`, `HowlMeterTests`, `MissionBoardTests`, `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `DenPerksTests`, `BiomeDirectorTests`, `BiomeAtmosphereTests`,
+  `RiskRulesTests`, `HowlMeterTests`, `MissionBoardTests`, `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `DenPerksTests`, `BiomeDirectorTests`, `BiomeAtmosphereTests`, `BiomeChunkTests`,
   `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing), `RunnerHudTests` (only interactive HUD graphics catch touches), `UiThemeTests` (Toy theme, fonts cover every
   language), `MainMenuTests`, `RunResultTests`, `SettingsTests`, `ThemedScenesTests` (every built scene) and `DenTrayEmptyHintTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests`, `GallerySceneTests` and `SceneCurtainTests` play

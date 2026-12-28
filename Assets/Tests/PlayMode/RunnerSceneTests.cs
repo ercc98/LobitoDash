@@ -106,6 +106,7 @@ namespace MagicVillageDash.Tests
             Assert.IsTrue(Shows(CurrentBiome.atmosphere));
             Assert.AreNotSame(cloudDay, RenderSettings.skybox);
             Assert.AreEqual(tint, cloudDay.GetColor("_Tint"));
+            Assert.IsFalse(EditorUtility.IsPersistent(Mountains.sharedMaterial), "The tint changes the material of the package.");
         }
 
         [UnityTest]
@@ -1214,8 +1215,13 @@ namespace MagicVillageDash.Tests
             return Near(expected.fogColor, RenderSettings.fogColor) && Near(expected.fogDensity, RenderSettings.fogDensity)
                 && Near(expected.ambientColor, RenderSettings.ambientLight)
                 && Near(expected.sunColor, sun.color) && Near(expected.sunIntensity, sun.intensity)
-                && Near(expected.skyTint, sky.GetColor("_Tint")) && Near(expected.skyExposure, sky.GetFloat("_Exposure"));
+                && Near(expected.skyTint, sky.GetColor("_Tint")) && Near(expected.skyExposure, sky.GetFloat("_Exposure"))
+                && Near(expected.mountainColor, MountainColor) && Near(expected.mountainColor.a, MountainColor.a);
         }
+
+        private static SpriteRenderer Mountains => All<SpriteRenderer>().Single(s => s.name == "MountainsBackground");
+
+        private static Color MountainColor => Mountains.color * Mountains.sharedMaterial.GetColor("_Color");
 
         private static bool Near(Color a, Color b) => Near(a.r, b.r) && Near(a.g, b.g) && Near(a.b, b.b);
 
