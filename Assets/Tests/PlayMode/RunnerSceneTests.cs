@@ -710,6 +710,49 @@ namespace MagicVillageDash.Tests
             Assert.IsFalse(acts.Any(a => a.Item1 == RiskAct.Juke));
         }
 
+        [UnityTest]
+        public IEnumerator HowlBar_ShowsTheFillAndTheGrace()
+        {
+            SetHowlSeconds(0.5f);
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var bar = One<HowlBarUI>();
+            var group = bar.GetComponent<CanvasGroup>();
+            var fill = bar.GetComponentInChildren<UiProgressBar>().transform.Find("Fill").GetComponent<RectTransform>();
+            CollectionAssert.IsEmpty(bar.GetComponentsInChildren<Graphic>(true).Where(g => g.raycastTarget).Select(g => g.name));
+
+            RaiseAct(RiskAct.HunterCrash);
+            yield return null;
+            Assert.AreEqual(.25f, fill.anchorMax.x, 1e-3f);
+
+            for (int i = 0; i < 3; i++) RaiseAct(RiskAct.HunterCrash);
+            var dimmed = new HashSet<HowlPhase>();
+            yield return WaitOnAnEmptyTrack(() =>
+            {
+                if (group.alpha < 1f) dimmed.Add(Howl.Phase);
+                return Howl.Phase == HowlPhase.Charging;
+            }, 5f);
+
+            CollectionAssert.AreEqual(new[] { HowlPhase.Grace }, dimmed);
+            Assert.AreEqual(1f, group.alpha);
+        }
+
+        [UnityTest]
+        public IEnumerator HowlingWolf_GlowsUntilTheHowlEnds()
+        {
+            SetHowlSeconds(0.5f);
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var glow = One<HowlFeedback>().GetComponentsInChildren<ParticleSystem>(true).Single(p => p.name == "HowlGlow");
+            Assert.IsFalse(glow.isPlaying);
+
+            StartHowl();
+            Assert.IsTrue(glow.isPlaying);
+
+            yield return WaitOnAnEmptyTrack(() => !Howl.IsHowling, 3f);
+            Assert.IsFalse(glow.isEmitting);
+        }
+
         // ---------- Helpers ----------
 
         private static IHowlState Howl => One<HowlController>();
