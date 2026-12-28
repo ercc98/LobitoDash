@@ -78,6 +78,26 @@ its `settings`. The rest only read `IHowlState`: `IsHowling` for the power, `IsS
 - **Coins:** `CoinMagnet` moves the coins in range without changing their parent, so a recycled chunk still returns them.
 - **Speed:** `CurrentSpeed` includes the multiplier, and `ResetSpeed` clears it.
 
+## Missions
+
+```
+IRiskSource, IHowlState, ICoinCounter, IDistanceTracker → MissionTracker (MissionBoard) → IMissionService
+                                                                                           ├→ MissionListUI, MissionToast
+                                                                                           └→ AchievementManager
+```
+
+`MissionBoard` is the rule, a plain class over `MissionProgressData`. It keeps nothing of its own, because loading the save
+overwrites that data. For the same reason `MissionTracker` builds it from `Start` on, not in `Awake`.
+
+- **Replacing:** a completed mission stays ticked until the next run starts. Then its slot takes the next one of
+  `MissionCatalog` that is not active, and the list starts over at the end.
+- **Counting:** only between `GameStarted` and `GameOver`, tutorial included. A mission with `total` keeps its count between
+  runs, the others start over.
+- **Coins:** `ICoinCounter.Touched` tells the coins the player touches, the magnet's included. Only those restart the meters
+  without coins, while a combo payout or a Hunter's coins still count for "Collect 100 coins".
+- **Saving:** on each completion, at the game over and when a run is left. `Completed` is raised after the save, so
+  `AchievementManager` unlocks the structure without waiting for the game over.
+
 ## World streaming
 
 - `GameSpeedController` owns the speed, and the rest of the world reads it from there.
@@ -117,6 +137,6 @@ Discovering a `ModelCollectionEntry` makes it owned. `DenPlacementData` only rec
 
 ## Saving
 
-`GameDataService` writes six ScriptableObjects to one file, `playerdata.json`, in `Application.persistentDataPath`.
-Achievements, the collection and the den all save through it. The rules to keep player data safe are in
+`GameDataService` writes seven ScriptableObjects to one file, `playerdata.json`, in `Application.persistentDataPath`.
+Achievements, the collection, the den and the missions all save through it. The rules to keep player data safe are in
 [Saved data](development.md#saved-data).

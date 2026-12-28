@@ -24,6 +24,9 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The Howl: the same acts fill a bar (10, 15 and 25 out of 100), and a full bar makes the wolf howl for 5 seconds. The world
   runs 25% faster, obstacles break, coins of every lane fly to the wolf and the Hunter flees. One second of grace follows,
   with the bar blinking. The bar starts empty in each run and does not fill in the tutorial.
+- Missions: three short goals are always active, on the start and results screens. Some add up between runs and some must be
+  done in one. Completing one shows a toast, and the next run replaces it. The missions follow a list that starts over.
+- Two den structures and two achievements for completing missions: a wooden chair at 5 and a wooden table at 15.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
