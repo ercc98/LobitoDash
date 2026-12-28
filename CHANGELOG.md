@@ -43,6 +43,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The text of a risk act pops, and more with each step of the streak. Reduced motion shows it still.
 - A lane clash with the Hunter is felt: the wolf and the Hunter squash and the phone vibrates, more when the intruder is
   shoved back. Reduced motion leaves only the vibration.
+- The coin counter pulses with each coin picked up, and the Howl bar pulses when it fills. Reduced motion shows both still.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.

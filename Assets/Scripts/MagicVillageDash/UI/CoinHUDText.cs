@@ -9,6 +9,8 @@ namespace MagicVillageDash.UI
         [SerializeField] private TMP_Text label;
         [SerializeField] private CoinCounter coinCounterProvider;
         [SerializeField] private string format = "{0}";
+        [Tooltip("Answers each coin the player touches. Optional.")]
+        [SerializeField] private HudPulse pulse;
 
         ICoinCounter coinCounter;
 
@@ -21,10 +23,17 @@ namespace MagicVillageDash.UI
         void OnEnable()
         {
             coinCounter?.ResetCoins(coinCounter.Coins); // fuerza actualización
+            if (coinCounter != null) coinCounter.Touched += Pulse;
         }
 
         void OnDisable()
         {
+            if (coinCounter != null) coinCounter.Touched -= Pulse;
+        }
+
+        private void Pulse()
+        {
+            if (pulse) pulse.Play();
         }
 
         void Update()

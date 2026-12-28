@@ -141,6 +141,8 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
 | `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, the tray's perks fit in every language, and the new record toasts are translated and show a star and no number |
 | `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and show each perk without cutting it, and its bars show the best run and the completed missions |
+| `RiskPunchTests` | The risk text pops harder with each step of the streak, up to its cap |
+| `HudPulseTests` (PlayMode) | The coin chip pulses with touched coins only and the Howl bar when the Howl starts, pulses never add up, and reduced motion shows neither |
 | `HitStopTests` (PlayMode) | The slow motion gives the speed back, and a pause or any other writer of the time scale wins |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
 | `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, how the crash feels, records, relics after a restart, the risk acts, the Howl and how it feels, the missions and the den perks |

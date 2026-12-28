@@ -153,6 +153,10 @@ ILaneClashSource ───→ RunFeedback ─→ CharacterSquash (wolf), EnemyCo
   squash gives the original scale back before it starts, and so do the end of the run and disabling it.
 - **Lane clash:** nothing is felt after the crash. The Hunter refuses the squash of a clash while it pops on arrival and
   once it has crashed (`EnemyController.SquashFromClash`).
+- **HUD:** `HudPulse` plays one additive `MMF_Scale` on a HUD element. `CoinHUDText` pulses its chip on
+  `ICoinCounter.Touched`, so combos and resets stay still, and `HowlBarUI` pulses the bar on `PhaseChanged(Howling)`. It
+  restores the element's own scale before each pulse and on disable, ignores calls closer than 0.08 s, and does nothing
+  with `UiMotionSettings.Reduced`.
 
 ## Input
 
