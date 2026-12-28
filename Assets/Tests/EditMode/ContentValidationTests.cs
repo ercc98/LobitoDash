@@ -123,7 +123,65 @@ namespace MagicVillageDash.Tests
             CollectionAssert.AreEquivalent(reachable, References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes"));
         }
 
+        [Test]
+        public void InstalledBiomes_HaveTheirOwnIdAndAtmosphere()
+        {
+            var biomes = References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes");
+            CollectionAssert.AllItemsAreUnique(biomes.Select(b => b.biomeId), "Two biomes have the same id.");
+            CollectionAssert.AllItemsAreUnique(biomes.Select(b => b.atmosphere), "Two biomes look the same.");
+        }
+
+        [Test]
+        public void StartingBiome_KeepsTheLookOfTheScene()
+        {
+            var start = References<BiomeDefinition>(InRunner<BiomeDirector>().Single(), "startingBiome").Single();
+            Assert.AreEqual(BiomeAtmosphere.Default, start.atmosphere);
+
+            var saved = LookOfTheRunner();
+            Same(saved.fogColor, start.atmosphere.fogColor, "fog color");
+            Assert.AreEqual(saved.fogDensity, start.atmosphere.fogDensity, 1e-5f, "fog density");
+            Same(saved.ambientColor, start.atmosphere.ambientColor, "ambient");
+            Same(saved.sunColor, start.atmosphere.sunColor, "sun color");
+            Assert.AreEqual(saved.sunIntensity, start.atmosphere.sunIntensity, .001f, "sun intensity");
+            Same(saved.skyTint, start.atmosphere.skyTint, "sky tint");
+            Assert.AreEqual(saved.skyExposure, start.atmosphere.skyExposure, .001f, "sky exposure");
+        }
+
         // ---------- Helpers ----------
+
+        /// <summary>RenderSettings only reads the active scene, and a preview scene cannot be active.</summary>
+        private static BiomeAtmosphere LookOfTheRunner()
+        {
+            const string path = "Assets/Scenes/RunnerScene.unity";
+            var active = SceneManager.GetActiveScene();
+            var runner = SceneManager.GetSceneByPath(path);
+            bool wasOpen = runner.isLoaded;
+            if (!wasOpen) runner = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                SceneManager.SetActiveScene(runner);
+                return new BiomeAtmosphere
+                {
+                    fogColor = RenderSettings.fogColor,
+                    fogDensity = RenderSettings.fogDensity,
+                    ambientColor = RenderSettings.ambientLight,
+                    sunColor = RenderSettings.sun.color,
+                    sunIntensity = RenderSettings.sun.intensity,
+                    skyTint = RenderSettings.skybox.GetColor("_Tint"),
+                    skyExposure = RenderSettings.skybox.GetFloat("_Exposure"),
+                };
+            }
+            finally
+            {
+                SceneManager.SetActiveScene(active);
+                if (!wasOpen) EditorSceneManager.CloseScene(runner, true);
+            }
+        }
+
+        private static void Same(Color expected, Color actual, string what)
+        {
+            for (int i = 0; i < 4; i++) Assert.AreEqual(expected[i], actual[i], .001f, what);
+        }
 
         private static List<AchievementDefinition> Achievements()
         {

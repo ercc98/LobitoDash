@@ -57,9 +57,12 @@ font or an icon there, not on each object.
 **Obstacle.** Add a trigger collider and `ObstacleHazard` to a prefab, and spawn it through an `ObstacleFactory`.
 
 **Biome**
-1. Create a **MagicVillageDash → Biomes → Biome Definition** and assign its start and loop chunk factories.
-2. Add a transition to it from an existing biome.
-3. Add it to the `ChunkFactoryInstaller` list in `RunnerScene`. Without this its chunks cannot spawn.
+1. Create a **MagicVillageDash → Biomes → Biome Definition** with its own `biomeId`, and assign its start and loop chunk
+   factories.
+2. Set its atmosphere: fog, ambient light, sun, and the tint and exposure of the sky. A new biome has the forest's. Fog must
+   not hide an obstacle the player can still dodge, and its mode stays Exponential Squared so that builds keep the shader.
+3. Add a transition to it from an existing biome.
+4. Add it to the `ChunkFactoryInstaller` list in `RunnerScene`. Without this its chunks cannot spawn.
 
 **Den structure**
 1. Create a **MagicVillageDash → Collection → Model Entry** with a unique `entryId`, an icon and the model prefab.
@@ -107,7 +110,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `RunnerHudTests` | Only interactive HUD graphics catch touches, menus cover the HUD while open and let touches through while closed, the HUD and toasts use the theme, large numbers fit their chips, the pause button sounds once |
 | `ThemedScenesTests` | Every canvas and text of the built scenes uses the theme, the gallery card's states, the den tray, the back and collection buttons |
 | `DenTrayEmptyHintTests` | The den tray's hint shows only when it has no cell |
-| `ContentValidationTests` | No shared achievement conditions, rewards, titles or medals, every name, description and mission and record toast is in the translations, every structure is obtainable, one lane width, only reachable biomes are installed |
+| `ContentValidationTests` | No shared achievement conditions, rewards, titles or medals, every name, description and mission and record toast is in the translations, every structure is obtainable, one lane width, only reachable biomes are installed, each with its own id and atmosphere, and the first one looks like the scene |
 | `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
 | `HowlMeterTests` | The Howl's bar, phases and restart, the speed multiplier, and which way the Hunter flees |
 | `MissionBoardTests` | The rules of the missions: counting, completing, replacing, starting over, unknown missions |
@@ -117,6 +120,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `DenInventoryTests` | The den tray is owned minus placed |
 | `DenPerksTests` | Only built structures help, perks of a kind add up, each entry has its perk, and each perk a text in every language that keeps an amount with its unit |
 | `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
+| `BiomeAtmosphereTests` | A new biome looks like the forest, and a blend lands on its target and never jumps |
 | `LocalizationTests` | Every text has a translation in every locale |
 | `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |
 | `BrandTests` | The theme has the game title, and the app icon has its Android layers |

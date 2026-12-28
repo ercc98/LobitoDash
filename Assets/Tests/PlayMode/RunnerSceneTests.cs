@@ -56,28 +56,6 @@ namespace MagicVillageDash.Tests
         [TearDown]
         public void StopListening() => GameEvents.GameOver -= OnGameOver;
 
-        private readonly List<(BiomeDefinition biome, BiomeAtmosphere saved)> _changed = new();
-
-        [SetUp]
-        public void GiveBiomesTheirOwnAtmosphere()
-        {
-            foreach (var guid in AssetDatabase.FindAssets("t:BiomeDefinition", new[] { "Assets/Settings/Biome" }))
-            {
-                var biome = AssetDatabase.LoadAssetAtPath<BiomeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                _changed.Add((biome, biome.atmosphere));
-                if (biome.name == "ForestLowPoly") continue;
-                biome.atmosphere.fogDensity = .008f;
-                biome.atmosphere.skyTint = Color.red;
-            }
-        }
-
-        [TearDown]
-        public void RestoreAtmospheres()
-        {
-            foreach (var (biome, saved) in _changed) biome.atmosphere = saved;
-            _changed.Clear();
-        }
-
         [UnityTest]
         public IEnumerator Run_ReturnsEveryObstacleToItsOwnPool()
         {
