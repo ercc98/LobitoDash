@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using ErccDev.Foundation.Core.Haptics;
 using ErccDev.Foundation.Loader;
 using ErccDev.Foundation.UI.Screens;
 using ErccDev.Foundation.UI.UGUI;
@@ -1172,7 +1173,159 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(0f, CameraTurn(still), 0.001f, "The shake did not end.");
         }
 
+        [UnityTest]
+        public IEnumerator Crash_SlowsTheTimeAndGivesItBackBeforeTheResults()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            yield return Crash();
+
+            Assert.That(Time.timeScale, Is.GreaterThan(0f).And.LessThan(1f));
+            yield return WaitFor(() => Time.timeScale == 1f, 1.5f);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsNull(Navigator.Current, "The results opened during the slow motion.");
+
+            yield return WaitFor(() => Navigator.Current, 5f);
+            Assert.IsInstanceOf<ResultScreen>(Navigator.Current);
+            Assert.AreEqual(0f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator PausingInTheSlowMotion_DoesNotLeaveTheGameSlow()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            yield return Crash();
+            Assert.That(Time.timeScale, Is.GreaterThan(0f).And.LessThan(1f));
+
+            Pause.Pause();
+            yield return new WaitForSecondsRealtime(0.6f);   // longer than the slow motion
+            Assert.AreEqual(0f, Time.timeScale);
+
+            Navigator.Back();
+            yield return WaitFor(() => Time.timeScale == 1f, 1.5f);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator RestartingInTheSlowMotion_LeavesTheNewRunAtFullSpeed()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            yield return Crash();
+            Assert.That(Time.timeScale, Is.GreaterThan(0f).And.LessThan(1f));
+            var ended = One<SimpleGameMenus>();
+
+            Pause.Pause();
+            Click("Restart");
+            Click("Left");
+            for (float end = Time.realtimeSinceStartup + 8f; ended && Time.realtimeSinceStartup < end;)
+            {
+                Assert.AreEqual(0f, Time.timeScale);
+                yield return null;
+            }
+            Assert.IsFalse(ended, "The scene did not restart.");
+            yield return WaitFor(() => !SceneLoader.Instance.IsLoading, 8f);
+            Assert.AreEqual(0f, Time.timeScale);
+
+            StartRun();
+            for (float end = Time.realtimeSinceStartup + 0.5f; Time.realtimeSinceStartup < end;)
+            {
+                Assert.AreEqual(1f, Time.timeScale);
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Crash_FlashesOnceUnderTheMenusAndCatchesNoTouch()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreEqual(0f, Flash.alpha);
+            float peak = 0f;
+            Action watch = () => peak = Mathf.Max(peak, Flash.alpha);
+            GameEvents.GameOver += watch;   // the last listener: the flash is already on
+            try { yield return Crash(); }
+            finally { GameEvents.GameOver -= watch; }
+
+            Assert.That(peak, Is.GreaterThan(0f).And.LessThan(0.351f));
+            CollectionAssert.DoesNotContain(UiUnder(0.5f, 0.5f), Flash.name);
+            CollectionAssert.IsEmpty(Flash.GetComponentsInChildren<Graphic>(true).Where(g => g.raycastTarget));
+            Assert.Less(Flash.GetComponent<Canvas>().sortingOrder, All<PauseScreen>().Single().GetComponentInParent<Canvas>(true).sortingOrder);
+
+            float last = peak;
+            for (float end = Time.realtimeSinceStartup + 0.6f; Time.realtimeSinceStartup < end; last = Flash.alpha)
+            {
+                yield return null;
+                Assert.LessOrEqual(Flash.alpha, last, "The flash blinks.");
+            }
+            Assert.AreEqual(0f, Flash.alpha);
+        }
+
+        [UnityTest]
+        public IEnumerator Crash_VibratesHeavyOnlyOnce()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            using var haptics = new HapticsRecorder();
+            yield return Crash();
+            GameEvents.RaiseGameOver();   // a second obstacle in the same run
+
+            CollectionAssert.AreEqual(new[] { HapticPreset.Heavy }, haptics.Played);
+        }
+
+        [UnityTest]
+        public IEnumerator Crash_KeepsItsShakeWhenTheHunterShakesToo()
+        {
+            StartRun();
+            yield return new WaitForSeconds(0.2f);
+            var shaker = One<CameraShaker>();
+            yield return Crash();
+            float amplitude = ShakeAmplitude;
+            Assert.Greater(amplitude, 1f, "The Hunter's crash is as strong.");
+
+            float shaking = Time.time + 0.15f;
+            shaker.Shake(0.01f, 1f, 0.02f);   // an arrival or a crash of the Hunter
+            yield return null;
+            while (Time.time < shaking)
+            {
+                yield return null;
+                Assert.AreEqual(amplitude, ShakeAmplitude, "The Hunter cut the shake.");
+            }
+
+            yield return WaitFor(() => !shaker.IsShaking, 2f);
+            yield return null;
+            Assert.IsFalse(shaker.IsShaking);
+            Assert.AreEqual(0f, ShakeAmplitude);
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotion_CrashesWithoutSlowMotionOrFlash()
+        {
+            bool reduced = UiMotionSettings.Reduced;
+            try
+            {
+                UiMotionSettings.Reduced = true;
+                StartRun();
+                yield return new WaitForSeconds(0.2f);
+                using var haptics = new HapticsRecorder();
+                yield return Crash();
+
+                Assert.AreEqual(1f, Time.timeScale);
+                Assert.AreEqual(0f, Flash.alpha);
+                Assert.IsTrue(One<CameraShaker>().IsShaking);
+                CollectionAssert.AreEqual(new[] { HapticPreset.Heavy }, haptics.Played);
+            }
+            finally { UiMotionSettings.Reduced = reduced; }
+        }
+
         // ---------- Helpers ----------
+
+        private static CanvasGroup Flash => All<CanvasGroup>().Single(g => g.name == "CrashFlash");
+
+        /// <summary>Read from the Cinemachine noise, by name so the tests need no reference to Cinemachine.</summary>
+        private static float ShakeAmplitude
+            => new SerializedObject(One<CameraShaker>().GetComponent("CinemachineBasicMultiChannelPerlin")).FindProperty("AmplitudeGain").floatValue;
 
         private static IFovKick FovKick => One<SpeedCameraFov>();
 
