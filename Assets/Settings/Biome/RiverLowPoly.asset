@@ -37,6 +37,11 @@ MonoBehaviour:
     connectorFactories: []
     minConnectorChunks: 0
     maxConnectorChunks: 0
+  - toBiome: {fileID: 11400000, guid: 7f58000c2759baa46ab2e337eb1ddfc4, type: 2}
+    weight: 0.9
+    connectorFactories: []
+    minConnectorChunks: 0
+    maxConnectorChunks: 0
   atmosphere:
     fogColor: {r: 0.62, g: 0.88, b: 0.9, a: 1}
     fogDensity: 0.004

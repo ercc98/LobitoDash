@@ -158,6 +158,27 @@ namespace MagicVillageDash.Tests
             }
         }
 
+        [Test]
+        public void Desert_IsInstalled()
+            => CollectionAssert.Contains(References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes").Select(b => b.biomeId), "Desert");
+
+        [Test]
+        public void SnowAndDesert_AreNeverNeighbors()
+        {
+            var biomes = References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes").ToDictionary(b => b.biomeId);
+            CollectionAssert.IsSubsetOf(new[] { "IceForest", "Desert" }, biomes.Keys);
+            CollectionAssert.DoesNotContain(biomes["IceForest"].transitions.Select(t => t.toBiome), biomes["Desert"]);
+            CollectionAssert.DoesNotContain(biomes["Desert"].transitions.Select(t => t.toBiome), biomes["IceForest"]);
+        }
+
+        [Test]
+        public void EveryInstalledBiome_HasItsParticles()
+        {
+            var ambiences = References<BiomeAmbience>(InRunner<BiomeAmbienceController>().Single(), "ambiences");
+            foreach (var biome in References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes"))
+                Assert.AreEqual(1, ambiences.Count(a => a.Handles(biome)), biome.name);
+        }
+
         // ---------- Helpers ----------
 
         /// <summary>RenderSettings only reads the active scene, and a preview scene cannot be active.</summary>
