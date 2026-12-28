@@ -55,17 +55,25 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     (in `RunnerScene`, only on the start screen).
   - `Player/` — `PlayerController`.
   - `World/` — procedural streaming: `ChunkSpawner`, `ChunkFactory`, `ChunkRoot`, `WorldMover`,
-    shared `GameSpeedController`, plus `Biomes/` (`BiomeDirector`, `BiomeDefinition`,
+    shared `GameSpeedController` (`Multiplier` scales the speed for a while), plus `Biomes/` (`BiomeDirector`, `BiomeDefinition`,
     `BiomeTransitionOption`, `ChunkFactoryInstaller`, and `BiomeAmbienceController` + `BiomeAmbience`, which play
     the particles of the biome the player is in) and `WorldReward3D`. `ChunkSpawnConfig` SOs switch between the
     normal and tutorial setups; `DeathDrift` lets a dead object coast away with the world.
   - `Enemy/` — `EnemyAI` (the "Hunter": chases the player's lane with telegraphed moves; one forward
-    SphereCast handles all hazard look-ahead → jump/dodge/eat), `EnemyController` (+`IEnemyCrashSource`),
+    SphereCast handles all hazard look-ahead → jump/dodge/eat; it raises `IHunterDuelSource.Juked`, and flees while the
+    player howls), `EnemyController` (+`IEnemyCrashSource`),
     `EnemySpawnManager`, `EnemyFactory`, `EnemyDeathReward`, spawn-permission gating (`IEnemySpawnPermission`).
   - `Collectibles/` — `CoinFactory`, `CoinRailGenerator/Filler`, `CoinCollectible`, collected-coin variants.
     `CoinSegment` marks predefined coin lines on a chunk; chunks without one get the automatic full-length rail.
   - `Obstacles/` — `ObstacleHazard`, `ObstacleFactory`, rail generators, `IHazardReceiver`.
-  - `Score/` — `CoinCounter`, `DistanceTracker`, `RunScoreSystem` (persists high score/distance/coins
+  - `Risk/` — `RiskTracker` (+`IRiskSource`): announces and scores close calls, Hunter jukes and crashes. The rules are plain
+    classes, `NearMissTracker` and `RiskStreak`.
+  - `Howl/` — `HowlController` (+`IHowlState`, rule in `HowlMeter`, numbers in `HowlSettings`): risk acts fill a bar, and a full bar
+    howls, with a short grace after it. `CoinMagnet` and `HowlFeedback` sit on the player. React to `IHowlState`, don't time the
+    Howl elsewhere.
+  - `Missions/` — `MissionTracker` (+`IMissionService`, rule in `MissionBoard`): three active goals from `MissionCatalog`, saved in
+    `MissionProgressData`. Loading the save overwrites that data, so the board keeps nothing of its own and is built from `Start` on.
+  - `Score/` — `CoinCounter` (`Collect` = the player touched a coin, `Add` = any other coins), `DistanceTracker`, `RunScoreSystem` (persists high score/distance/coins
     via `GameDataService`; `Result` is the finished run and the records it beat). `BestRecordCelebrator` reacts to its new-best events (VFX, sound, optional toasts).
   - `Gameplay/` — `RunController` (run flow + player/enemy lane-clash reactions), `IHazardReceiver`, `GameEvents`.
   - `Input/` — `RunnerSwipeController` + `IRunnerInputController` (glue to Foundation swipe input).
@@ -77,6 +85,7 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
   - `UI/` — HUD texts (`Coin/Distance/Score`), `SimpleGameMenus` (start and results), `RunResultPresenter` (one star for
     each record beaten), `PauseMenuUI` (joins `IPauseService` to Foundation's `PauseScreen`), `PauseStats`, `RunQuestion` (asks before a
     run is lost), `RunningTime` (sets `timeScale` to 1 in scenes reached from a stopped run), `SettingsMenuUI`, `CoinComboUI`,
+    `RiskPopupUI`, `HowlBarUI` (`Assets/UI/Prefabs/HowlBar.prefab`), `MissionListUI` (start and results), `MissionToast`,
     `HomeScreen` (the records on the main menu), the HUD counters (`Assets/UI/Prefabs/HudChip.prefab`), `BackButton` (On Click cannot call `ScreenNavigator.Back`), `DenEntryButton` (results and pause → den, badged when structures are unplaced), `DenSceneNav`.
     In `RunnerScene` one `ScreenNavigator` (`MenusCanvas`) drives `MenusCanvas`, `PauseCanvas` and `SettingsCanvas`. Keep the pause on
     an overlay canvas: camera effects freeze with the time and bend camera canvases.
@@ -85,16 +94,16 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     `IAchievementService`/`ICollectionService` for owned-vs-locked state (achievements also show 0..1
     progress); `GalleryItemView` is the reused card; `GallerySceneNav` routes in/out. Read-only.
     **MagicVillageDash ▸ Build Rewards Gallery Scene** (`Editor/RewardsGallerySceneBuilder`) generates a separate
-    `RewardsGalleryScene.unity`, which is not in the build — it does not update `CollectionScene`; the design matches the cozy Wolfland style (parchment cards,
-    Fredoka/CherryBombOne fonts, gold earned-frames). **MagicVillageDash ▸ Create Sample Rewards &
+    `RewardsGalleryScene.unity`, which is not in the build — it does not update `CollectionScene`; its screen keeps the old Wolfland
+    style and uses the game's `GalleryItemCard` as it is. **MagicVillageDash ▸ Create Sample Rewards &
     Achievements** (`Editor/SampleRewardsBuilder`) authors new achievement→reward pairs whose 3D payoff
     is an IgnoreFolder prop, wiring them into both catalogs and the RunnerScene `AchievementManager`.
     **MagicVillageDash ▸ Generate Reward Icons** (`Editor/RewardIconGenerator`) bakes a transparent
     `<Prefab>_Icon.png` thumbnail for any prefab in `Prefabs/Rewards` missing one and assigns it to the
     matching collection entry (by shared name tokens) when that entry still uses the paw placeholder.
     **MagicVillageDash ▸ Test ▸ Reset Save Data** (`Editor/TestDataResetter`) wipes persistent test
-    state — clears the `AchievementData`/`CollectionProgressData`/`DenPlacementData`/`RunStatsData` SO
-    assets *and* deletes the shared `playerdata.json` in `persistentDataPath` (both are needed, else the
+    state — clears the `AchievementData`/`CollectionProgressData`/`DenPlacementData`/`MissionProgressData`/`RunStatsData`
+    SO assets *and* deletes the shared `playerdata.json` in `persistentDataPath` (both are needed, else the
     next load re-hydrates the assets). Sub-items reset just the SOs or just the JSON. Run with Play mode
     stopped, or `GameDataService`'s save-on-quit re-writes the file.
   - `Tutorial/` — swipe-driven `TutorialManager`, `TutorialOverlayUI`, `TutorialTriggerStep`, context builders.
@@ -104,9 +113,9 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     shared by the menu and the run. `SettingsData` is the only store: never use the kit's `AudioSettingRow` or `DeviceSettingRow`.
   - `Data/` — `GameDataService`, `PlayerProfileData`, `SettingsData`, `RunStatsData`, `AchievementData`, `DenPlacementData` (slot↔entry
     placements for the den; ownership lives in the collection, this only records *where* each owned
-    structure is built so the den rebuilds identically next session).
+    structure is built so the den rebuilds identically next session), `MissionProgressData`.
   - `Achievements/` — `AchievementManager` (on Foundation's `AchievementManagerBase`), `AchievementContextBuilder`,
-    `Conditions/` (coins/distance/score reached), `Rewards/` (`CoinReward`, `EventBusReward`); persisted via `GameDataService`.
+    `Conditions/` (coins/distance/score reached, missions completed), `Rewards/` (`CoinReward`, `EventBusReward`); persisted via `GameDataService`.
     `AchievementCatalog` (SO mirroring `CollectionCatalog`) lists every achievement so read-only UI (the gallery) can enumerate locked+unlocked.
   - `Collections/` — `CollectionManager` (on Foundation's `CollectionManagerBase`, lives as a prefab —
     `Assets/Prefabs/CollectionManager.prefab`), `CollectionShowcase`, `ModelCollectionEntry`,
@@ -120,13 +129,16 @@ There is **no** `Assets/Scripts/ErccDev/` folder anymore — that tooling now co
     `DenTrayCarouselUI` + `DenTrayItemView` (swipeable bottom tray of unplaced structures), `DenTrayEmptyHint` (says when it is empty),
     `DenInventory` (the single "tray = owned − placed" query, shared with `DenEntryButton`). Reward-agnostic
     and read-only against the collection; placement persists via `DenPlacementData`.
+  - `Den/Perks/` — `DenPerks` adds up the perks of the built structures (`perk`/`perkAmount` on each `ModelCollectionEntry`)
+    and `DenPerkText` writes them for the tray and the gallery. `HowlController` and `RiskTracker` read them on `GameStarted`,
+    from their serialized values. `DenPerkKind` is saved as a number in the entry assets: append only.
   - `Notifications/` — `NotificationManager` + `NotificationToastView` (game toasts on Foundation's
     `NotificationManagerBase`/`NotificationViewBase`; toasts never block raycasts), `NotificationTester` (dev-only harness). Achievement/Collection
     toasts come via Foundation's source bridges. Tintable toast art lives in `Assets/Images/Notifications/`.
   - `AdMobScripts/` — `IAdConsent`/`AdConsent` (UMP consent, gathered before any ad request) and `Interstitial` (one ad every `gamesPerAd` finished runs; the script's default unit id is
     Google's test id, the production id is a scene override). `FirebaseScripts/` — `FirebaseAnalyticsService`. `Boostrap/` — `LogoSceneController`.
 - `Assets/Tests/EditMode/` — `ContentValidationTests` (achievement/collection/lane/biome wiring), `RunnerLogicTests`,
-  `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `BiomeDirectorTests`,
+  `RiskRulesTests`, `HowlMeterTests`, `MissionBoardTests`, `ObstacleSafeLaneTests`, `InterstitialConsentTests`, `SaveOrderTests`, `DenInventoryTests`, `DenPerksTests`, `BiomeDirectorTests`,
   `LocalizationTests`, `FoundationMigrationTests` (legacy save loading, save reset, data assets keep their types,
   tutorial pausing), `RunnerHudTests` (only interactive HUD graphics catch touches), `UiThemeTests` (Toy theme, fonts cover every
   language), `MainMenuTests`, `RunResultTests`, `SettingsTests`, `ThemedScenesTests` (every built scene) and `DenTrayEmptyHintTests`. `Assets/Tests/PlayMode/` — `RunnerSceneTests`, `MainMenuSceneTests`, `GallerySceneTests` and `SceneCurtainTests` play
@@ -209,6 +221,7 @@ one source of ownership, not two:
   cleared and re-saved) — `DenPlacementController.TryPickUpAtPointer`.
 - Persistence rides `GameDataService`'s SO save list (`collectionProgress` + `denPlacement` wired on the
   `GameDataService` prefab). `CollectionCatalog` is the source of truth for the structures that exist so far.
+- **Perks.** A structure helps the run only while it is built. Its kind and amount are on its `ModelCollectionEntry`.
 
 ### Post-MVP Ideas
 - Visiting wolves that react to built structures and leave rewards
@@ -219,5 +232,9 @@ one source of ownership, not two:
 - Seasonal events (winter snow, holiday structures)
 - Den biome skins (Dark Forest, Sunny Meadow, Misty Mountains)
 
-### Placeable Structures (full list)
-Cave, Ancient Tree, Campfire, Meat Rack, Herb Garden, Log Bridge, Lookout Rock, Creek
+### Placeable Structures
+Built, with their perks: Campfire (+25 Howl at the start), Well (+1 s Howl), Tent (+0.5 s grace), Outlook Post (+0.05 s close
+call window), Barrel (+2 magnet radius), Trailside Bench (+1 s streak time), Hay Seat (+20 % charge from the Hunter acts), Swing
+(+20 % charge from close calls), Wooden Chair (+10 Howl at the start), Wooden Table (+1 s Howl).
+
+Not made yet: Cave, Ancient Tree, Meat Rack, Herb Garden, Log Bridge, Lookout Rock, Creek
