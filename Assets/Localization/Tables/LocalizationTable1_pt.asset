@@ -414,6 +414,38 @@ MonoBehaviour:
     m_Localized: Corra 500 metros
     m_Metadata:
       m_Items: []
+  - m_Id: 135208976717221888
+    m_Localized: Bom filhote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Localized: "Complete 5 miss\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Localized: "Batedor de confian\xE7a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Localized: "Complete 15 miss\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Localized: Cadeira de madeira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Localized: "Uma cadeira para quem conta hist\xF3rias \xE0 matilha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Localized: Mesa de madeira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Localized: Uma mesa onde cabe toda a matilha.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

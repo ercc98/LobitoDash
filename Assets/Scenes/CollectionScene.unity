@@ -1674,6 +1674,7 @@ MonoBehaviour:
   achievementCatalog: {fileID: 11400000, guid: 57533578418b15b458705ff1c936b2ea, type: 2}
   collectionCatalog: {fileID: 11400000, guid: d91c44294a06c8441bf4ccaf9230c3e1, type: 2}
   runStats: {fileID: 11400000, guid: 0732f1a47ec684b448de93a10c0a9f12, type: 2}
+  missionProgress: {fileID: 11400000, guid: 45b99fd9cfb689141926f651721129f5, type: 2}
   achievementServiceProvider: {fileID: 326729696}
   collectionServiceProvider: {fileID: 1435247768}
   itemPrefab: {fileID: 2121356517665920523, guid: 088eb5252eeea0644b10690bf2cf4f0a, type: 3}

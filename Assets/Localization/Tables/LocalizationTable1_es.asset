@@ -414,6 +414,38 @@ MonoBehaviour:
     m_Localized: Corre 500 metros
     m_Metadata:
       m_Items: []
+  - m_Id: 135208976717221888
+    m_Localized: Buen cachorro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Localized: Completa 5 misiones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Localized: Explorador de confianza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Localized: Completa 15 misiones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Localized: Silla de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Localized: Una silla para quien cuenta historias a la manada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Localized: Mesa de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Localized: Una mesa donde cabe toda la manada.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

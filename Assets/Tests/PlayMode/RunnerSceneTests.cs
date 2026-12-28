@@ -884,6 +884,21 @@ namespace MagicVillageDash.Tests
         }
 
         [UnityTest]
+        public IEnumerator MissionsCompleted_UnlocksItsStructure()
+        {
+            GiveMissions("close_5", "coins_100", "crash_3");
+            Asset<MissionProgressData>().active[0] = new MissionProgressData.Active { id = "close_5", count = 4 };
+            Asset<MissionProgressData>().completed = 4;
+            StartRun();
+            yield return null;
+            Assert.IsFalse(One<CollectionManager>().IsDiscovered("mission_5"));
+
+            RaiseAct(RiskAct.CloseCall);
+            Assert.IsTrue(One<CollectionManager>().IsDiscovered("mission_5"), "It waits for the game over.");
+            Assert.IsFalse(One<CollectionManager>().IsDiscovered("mission_15"));
+        }
+
+        [UnityTest]
         public IEnumerator CompletedMission_ShowsAToast()
         {
             yield return InEnglish(Steps());

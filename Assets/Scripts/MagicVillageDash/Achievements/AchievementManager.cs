@@ -2,6 +2,7 @@ using UnityEngine;
 using ErccDev.Foundation.Core.Achievements;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Data;
+using MagicVillageDash.Missions;
 using MagicVillageDash.Score;
 
 namespace MagicVillageDash.Achievements
@@ -9,7 +10,7 @@ namespace MagicVillageDash.Achievements
     /// <summary>
     /// Game-side achievement engine. Subclasses Foundation's <see cref="AchievementManagerBase"/>
     /// (all content lives in the SO definitions) and re-evaluates pending conditions when something
-    /// relevant happens: coins change mid-run, and the run ends. Hidden popups/SFX hook into
+    /// relevant happens: coins change or a mission is completed mid-run, and the run ends. Hidden popups/SFX hook into
     /// <see cref="AchievementManagerBase.OnUnlocked"/>.
     ///
     /// Persistence is routed through <see cref="AchievementData"/> in GameDataService's save list
@@ -21,6 +22,7 @@ namespace MagicVillageDash.Achievements
         [SerializeField] private AchievementData achievementData;
 
         private ICoinCounter _coinCounter;
+        private IMissionService _missions;
 
         protected override void Awake()
         {
@@ -29,6 +31,7 @@ namespace MagicVillageDash.Achievements
             base.Awake();   // base.Awake() calls LoadProgress() below
 
             _coinCounter = FindAnyObjectByType<CoinCounter>(FindObjectsInactive.Exclude);
+            _missions = FindAnyObjectByType<MissionTracker>(FindObjectsInactive.Exclude);
         }
 
         // ---------- Persistence routed through the SO save system ----------
@@ -63,6 +66,7 @@ namespace MagicVillageDash.Achievements
         {
             GameEvents.GameOver += Evaluate;
             if (_coinCounter != null) _coinCounter.CoinsChanged += OnCoinsChanged;
+            if (_missions != null) _missions.Completed += OnMissionCompleted;
             OnUnlocked += HandleUnlocked;
         }
 
@@ -70,10 +74,13 @@ namespace MagicVillageDash.Achievements
         {
             GameEvents.GameOver -= Evaluate;
             if (_coinCounter != null) _coinCounter.CoinsChanged -= OnCoinsChanged;
+            if (_missions != null) _missions.Completed -= OnMissionCompleted;
             OnUnlocked -= HandleUnlocked;
         }
 
         private void OnCoinsChanged(int _) => Evaluate();
+
+        private void OnMissionCompleted(MissionDefinition _) => Evaluate();
 
         private void HandleUnlocked(AchievementDefinition def)
         {

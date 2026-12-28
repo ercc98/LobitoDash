@@ -16,7 +16,7 @@ namespace MagicVillageDash.UI.Gallery
     /// locked. Read-only — it asks the live services (<see cref="IAchievementService"/> /
     /// <see cref="ICollectionService"/>) for ownership and never mutates progress.
     ///
-    /// Two sections share one prefab: achievements (with 0..1 progress, taken from the best run) and
+    /// Two sections share one prefab: achievements (with 0..1 progress, taken from the best run or the completed missions) and
     /// collection rewards (owned-or-not). Either catalog can be left empty to show just the other.
     /// </summary>
     public sealed class RewardsGalleryController : MonoBehaviour
@@ -28,6 +28,8 @@ namespace MagicVillageDash.UI.Gallery
         [Header("Records")]
         [Tooltip("Fills the bars of the single-run achievements: no run is in progress here.")]
         [SerializeField] private RunStatsData runStats;
+        [Tooltip("Fills the bars of the achievements that count missions.")]
+        [SerializeField] private MissionProgressData missionProgress;
 
         [Header("Services (resolved at runtime if left empty)")]
         [SerializeField] private MonoBehaviour achievementServiceProvider;   // IAchievementService
@@ -93,6 +95,7 @@ namespace MagicVillageDash.UI.Gallery
         private float Progress(AchievementDefinition def)
         {
             if (runStats != null && def.condition is IBestRunProgress best) return best.BestProgress01(runStats);
+            if (missionProgress != null && def.condition is IMissionCountProgress missions) return missions.SavedProgress01(missionProgress);
             return _achievements != null ? _achievements.GetProgress01(def.achievementId) : -1f;
         }
 

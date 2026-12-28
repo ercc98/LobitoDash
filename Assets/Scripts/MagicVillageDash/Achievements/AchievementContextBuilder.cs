@@ -4,6 +4,7 @@ using ErccDev.Foundation.Core.Services;
 using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Score;
 using MagicVillageDash.Collections;
+using MagicVillageDash.Missions;
 
 namespace MagicVillageDash.Achievements
 {
@@ -20,6 +21,7 @@ namespace MagicVillageDash.Achievements
         [SerializeField] private MonoBehaviour coinCounterProvider;      // ICoinCounter
         [SerializeField] private MonoBehaviour distanceTrackerProvider;  // IDistanceTracker
         [SerializeField] private MonoBehaviour collectionProvider;       // ICollectionService (CollectionManager)
+        [SerializeField] private MonoBehaviour missionServiceProvider;   // IMissionService
 
         [Header("Optional Auto-Find (fallback)")]
         [SerializeField] private bool autoFindIfMissing = true;
@@ -32,6 +34,7 @@ namespace MagicVillageDash.Achievements
             var coins = coinCounterProvider     as ICoinCounter;
             var dist  = distanceTrackerProvider as IDistanceTracker;
             var coll  = collectionProvider      as ICollectionService;
+            var miss  = missionServiceProvider  as IMissionService;
 
             if (autoFindIfMissing)
             {
@@ -39,6 +42,7 @@ namespace MagicVillageDash.Achievements
                 coins ??= FindAnyObjectByType<CoinCounter>(FindObjectsInactive.Exclude);
                 dist  ??= FindAnyObjectByType<DistanceTracker>(FindObjectsInactive.Exclude);
                 coll  ??= FindAnyObjectByType<CollectionManager>(FindObjectsInactive.Exclude);
+                miss  ??= FindAnyObjectByType<MissionTracker>(FindObjectsInactive.Exclude);
             }
 
 #if UNITY_EDITOR
@@ -46,13 +50,15 @@ namespace MagicVillageDash.Achievements
             if (coins == null) Debug.LogWarning("[AchievementContextBuilder] Missing ICoinCounter (assign coinCounterProvider).", this);
             if (dist  == null) Debug.LogWarning("[AchievementContextBuilder] Missing IDistanceTracker (assign distanceTrackerProvider).", this);
             if (coll  == null) Debug.LogWarning("[AchievementContextBuilder] Missing ICollectionService — UnlockCollectionEntry rewards won't grant.", this);
+            if (miss  == null) Debug.LogWarning("[AchievementContextBuilder] Missing IMissionService (assign missionServiceProvider).", this);
 #endif
 
             return new GameContext()
                 .Add<IRunScoreSystem>(score)
                 .Add<ICoinCounter>(coins)
                 .Add<IDistanceTracker>(dist)
-                .Add<ICollectionService>(coll);
+                .Add<ICollectionService>(coll)
+                .Add<IMissionService>(miss);
         }
 
         // ---------- IServiceContext (delegates to the lazily-built map) ----------

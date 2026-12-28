@@ -1,6 +1,7 @@
 #if UNITY_EDITOR   // the fixture reads the data assets through AssetDatabase
 using System.Collections;
 using System.Linq;
+using MagicVillageDash.Data;
 using MagicVillageDash.UI.Gallery;
 using NUnit.Framework;
 using TMPro;
@@ -43,6 +44,7 @@ namespace MagicVillageDash.Tests
         public IEnumerator Achievements_ShowTheBestRun()
         {
             Stats.RegisterRun(score: 0, distanceMeters: 0f, coins: 50);
+            Asset<MissionProgressData>().completed = 3;
             yield return Load(FirstScene);
             yield return null;
 
@@ -50,10 +52,12 @@ namespace MagicVillageDash.Tests
             string Progress(int index) => cards.Single(c => c.transform.GetSiblingIndex() == index)
                 .GetComponentsInChildren<TMP_Text>().Single(t => t.name == "ProgressText").text;
 
-            Assert.AreEqual(15, cards.Length, "Seven achievements and eight structures.");
+            Assert.AreEqual(19, cards.Length, "Nine achievements and ten structures.");
             Assert.AreEqual("50%", Progress(0));   // 100 coins
             Assert.AreEqual("10%", Progress(1));   // 500 coins
             Assert.AreEqual("0%", Progress(3));    // 100 meters
+            Assert.AreEqual("60%", Progress(7));   // 5 missions
+            Assert.AreEqual("20%", Progress(8));   // 15 missions
         }
 
         // The grid once shrank to one column.

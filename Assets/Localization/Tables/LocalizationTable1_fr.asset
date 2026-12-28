@@ -414,6 +414,38 @@ MonoBehaviour:
     m_Localized: "Cours 500 m\xE8tres"
     m_Metadata:
       m_Items: []
+  - m_Id: 135208976717221888
+    m_Localized: Bon louveteau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Localized: Accomplis 5 missions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Localized: "\xC9claireur de confiance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Localized: Accomplis 15 missions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Localized: Chaise en bois
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Localized: Une chaise pour le conteur de la meute.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Localized: Table en bois
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Localized: "Une table o\xF9 toute la meute tient."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

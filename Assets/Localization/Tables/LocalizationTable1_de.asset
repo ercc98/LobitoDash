@@ -414,6 +414,38 @@ MonoBehaviour:
     m_Localized: Laufe 500 Meter
     m_Metadata:
       m_Items: []
+  - m_Id: 135208976717221888
+    m_Localized: Braver Welpe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553536
+    m_Localized: "Erf\xFClle 5 Missionen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553537
+    m_Localized: "Verl\xE4sslicher Sp\xE4her"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553538
+    m_Localized: "Erf\xFClle 15 Missionen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553539
+    m_Localized: Holzstuhl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553540
+    m_Localized: "Ein Stuhl f\xFCr den Geschichtenerz\xE4hler des Rudels."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553541
+    m_Localized: Holztisch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135208976767553542
+    m_Localized: Ein Tisch, an dem das ganze Rudel Platz hat.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
