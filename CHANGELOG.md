@@ -34,6 +34,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   river or the snow. The forest looks as before.
 - The desert, a new biome with cacti, dry trees, palms and a light sandstorm. The run reaches it from the forest or the river,
   and never from the snow.
+- The swamp, a new biome with dead trees, giant mushrooms, fallen logs, puddles and bubbles, under a thick green fog. The
+  run reaches it from the forest or the river, and never from the snow or the desert.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.

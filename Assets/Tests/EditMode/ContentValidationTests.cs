@@ -172,6 +172,21 @@ namespace MagicVillageDash.Tests
         }
 
         [Test]
+        public void Swamp_IsInstalled()
+            => CollectionAssert.Contains(References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes").Select(b => b.biomeId), "Swamp");
+
+        [Test]
+        public void Swamp_OnlyTouchesForestAndRiver()
+        {
+            var biomes = References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes");
+            var fromSwamp = biomes.Where(b => b.biomeId == "Swamp").SelectMany(b => b.transitions).Select(t => t.toBiome.biomeId);
+            var toSwamp = biomes.Where(b => b.transitions.Any(t => t.toBiome && t.toBiome.biomeId == "Swamp")).Select(b => b.biomeId);
+
+            CollectionAssert.AreEquivalent(new[] { "Forest", "River" }, fromSwamp);
+            CollectionAssert.AreEquivalent(new[] { "Forest", "River" }, toSwamp);
+        }
+
+        [Test]
         public void EveryInstalledBiome_HasItsParticles()
         {
             var ambiences = References<BiomeAmbience>(InRunner<BiomeAmbienceController>().Single(), "ambiences");

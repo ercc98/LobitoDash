@@ -62,7 +62,8 @@ font or an icon there, not on each object.
 2. Set its atmosphere: fog, ambient light, sun, the tint and exposure of the sky, and the color of the mountains. A new biome
    has the forest's. Fog must not hide an obstacle the player can still dodge, and its mode stays Exponential Squared so that
    builds keep the shader. The mountain color multiplies a teal picture: red above 1 makes it sandy, all above 1 pale.
-3. Add a transition to it from an existing biome. The snow and the desert are never neighbors.
+3. Add a transition to it from an existing biome. The snow and the desert are never neighbors, and the
+   swamp connects only with the forest and the river.
 4. Add it to the `ChunkFactoryInstaller` list in `RunnerScene`. Without this its chunks cannot spawn.
 5. Give it particles: a system under `BiomeParticleSystem` with `BiomeAmbience` and **Play On Awake** off, listed in
    `BiomeAmbienceController`. They must not hide the obstacles.
@@ -70,7 +71,7 @@ font or an icon there, not on each object.
 For its chunks, copy the snow ones: 40 units long, with nothing on the sides reaching the lanes. The terrain tiles paint the
 path and its edge through the UVs, so a new ground is a small palette texture and not a flat color. `DesertPalette` is the
 example: `DesertPath` and `DesertSand` share it with another offset. New materials go in `Assets/Images/Path`, never in the
-licensed packs.
+licensed packs. A puddle of the swamp is a flat disc with `SwampWater`, beyond |x| = 6 and without collider.
 
 **Den structure**
 1. Create a **MagicVillageDash → Collection → Model Entry** with a unique `entryId`, an icon and the model prefab.
@@ -118,7 +119,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `RunnerHudTests` | Only interactive HUD graphics catch touches, menus cover the HUD while open and let touches through while closed, the HUD and toasts use the theme, large numbers fit their chips, the pause button sounds once |
 | `ThemedScenesTests` | Every canvas and text of the built scenes uses the theme, the gallery card's states, the den tray, the back and collection buttons |
 | `DenTrayEmptyHintTests` | The den tray's hint shows only when it has no cell |
-| `ContentValidationTests` | No shared achievement conditions, rewards, titles or medals, every name, description and mission and record toast is in the translations, every structure is obtainable, one lane width, only reachable biomes are installed, each with its own id, atmosphere and particles, the first one looks like the scene, and the snow and the desert are never neighbors |
+| `ContentValidationTests` | No shared achievement conditions, rewards, titles or medals, every name, description and mission and record toast is in the translations, every structure is obtainable, one lane width, only reachable biomes are installed, each with its own id, atmosphere and particles, the first one looks like the scene, the snow and the desert are never neighbors, and the swamp touches only the forest and the river |
 | `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
 | `HowlMeterTests` | The Howl's bar, phases and restart, the speed multiplier, and which way the Hunter flees |
 | `MissionBoardTests` | The rules of the missions: counting, completing, replacing, starting over, unknown missions |
@@ -128,7 +129,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `DenInventoryTests` | The den tray is owned minus placed |
 | `DenPerksTests` | Only built structures help, perks of a kind add up, each entry has its perk, and each perk a text in every language that keeps an amount with its unit |
 | `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
-| `BiomeChunkTests` | Every chunk is 40 units long and has no missing piece, and no side prop or collider of the desert reaches the lanes |
+| `BiomeChunkTests` | Every chunk is 40 units long and has no missing piece, and no side prop or collider of the desert or the swamp reaches the lanes |
 | `BiomeAtmosphereTests` | A new biome looks like the forest, and a blend lands on its target and never jumps |
 | `LocalizationTests` | Every text has a translation in every locale |
 | `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |
