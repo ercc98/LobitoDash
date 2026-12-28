@@ -145,6 +145,17 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(saved.sunIntensity, start.atmosphere.sunIntensity, .001f, "sun intensity");
             Same(saved.skyTint, start.atmosphere.skyTint, "sky tint");
             Assert.AreEqual(saved.skyExposure, start.atmosphere.skyExposure, .001f, "sky exposure");
+            Same(saved.mountainColor, start.atmosphere.mountainColor, "mountains");
+        }
+
+        [Test]
+        public void InstalledBiomes_ShowTheMountains()
+        {
+            foreach (var biome in References<BiomeDefinition>(InRunner<ChunkFactoryInstaller>().Single(), "biomes"))
+            {
+                Assert.AreEqual(1f, biome.atmosphere.mountainColor.a, biome.name);
+                Assert.Greater(biome.atmosphere.mountainColor.maxColorComponent, .1f, biome.name);
+            }
         }
 
         // ---------- Helpers ----------
@@ -160,6 +171,8 @@ namespace MagicVillageDash.Tests
             try
             {
                 SceneManager.SetActiveScene(runner);
+                var mountains = runner.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SpriteRenderer>(true))
+                    .Single(s => s.name == "MountainsBackground");
                 return new BiomeAtmosphere
                 {
                     fogColor = RenderSettings.fogColor,
@@ -169,6 +182,7 @@ namespace MagicVillageDash.Tests
                     sunIntensity = RenderSettings.sun.intensity,
                     skyTint = RenderSettings.skybox.GetColor("_Tint"),
                     skyExposure = RenderSettings.skybox.GetFloat("_Exposure"),
+                    mountainColor = mountains.color * mountains.sharedMaterial.GetColor("_Color"),
                 };
             }
             finally

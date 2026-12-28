@@ -21,12 +21,14 @@ namespace MagicVillageDash.Tests
             var target = BiomeAtmosphere.Default;
             target.fogDensity = .01f;
             target.fogColor = Color.red;
+            target.mountainColor = Color.black;
             var blend = new AtmosphereBlend(BiomeAtmosphere.Default);
 
             blend.Begin(target, 3f);
             blend.Step(1.5f);
             Assert.IsTrue(blend.IsBlending);
             Assert.AreEqual(.0065f, blend.Current.fogDensity, 1e-5f);
+            Assert.AreEqual(.5f, blend.Current.mountainColor.g, 1e-5f);
 
             blend.Step(5f);
             Assert.IsFalse(blend.IsBlending);

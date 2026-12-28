@@ -45,3 +45,4 @@ MonoBehaviour:
     sunIntensity: 1
     skyTint: {r: 0.5, g: 0.52, b: 0.52, a: 0.5}
     skyExposure: 1
+    mountainColor: {r: 1, g: 1, b: 1, a: 1}

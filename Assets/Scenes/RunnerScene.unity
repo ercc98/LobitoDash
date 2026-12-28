@@ -39221,6 +39221,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MagicVillageDash::MagicVillageDash.World.Biomes.BiomeAtmosphereController
   currentBiomeProvider: {fileID: 1517870791}
   sun: {fileID: 28972696}
+  mountains: {fileID: 607921066}
   blendSeconds: 3
 --- !u!114 &1517870791
 MonoBehaviour:

@@ -59,8 +59,9 @@ font or an icon there, not on each object.
 **Biome**
 1. Create a **MagicVillageDash → Biomes → Biome Definition** with its own `biomeId`, and assign its start and loop chunk
    factories.
-2. Set its atmosphere: fog, ambient light, sun, and the tint and exposure of the sky. A new biome has the forest's. Fog must
-   not hide an obstacle the player can still dodge, and its mode stays Exponential Squared so that builds keep the shader.
+2. Set its atmosphere: fog, ambient light, sun, the tint and exposure of the sky, and the color of the mountains. A new biome
+   has the forest's. Fog must not hide an obstacle the player can still dodge, and its mode stays Exponential Squared so that
+   builds keep the shader. The mountain color multiplies a teal picture: red above 1 makes it sandy, all above 1 pale.
 3. Add a transition to it from an existing biome.
 4. Add it to the `ChunkFactoryInstaller` list in `RunnerScene`. Without this its chunks cannot spawn.
 
