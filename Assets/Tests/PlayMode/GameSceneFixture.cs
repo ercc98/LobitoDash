@@ -7,6 +7,7 @@ using System.Linq;
 using ErccDev.Foundation.Core.Collection;
 using ErccDev.Foundation.Core.Save;
 using ErccDev.Foundation.Loader;
+using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.AdMobScripts;
 using MagicVillageDash.Data;
 using NUnit.Framework;
@@ -56,6 +57,7 @@ namespace MagicVillageDash.Tests
             Asset<PlayerProfileData>().TutorialCompleted = true;
             Asset<CollectionProgressData>().Clear();
             Asset<MissionProgressData>().ResetAll();
+            Asset<DenPlacementData>().ResetAll();
             Stats.ResetAll();
 
             SceneManager.sceneLoaded += DenyAds;
@@ -78,6 +80,7 @@ namespace MagicVillageDash.Tests
 
             foreach (var (data, json) in _snapshots) JsonUtility.FromJsonOverwrite(json, data);
             Asset<CollectionProgressData>().Invalidate();
+            Asset<DenPlacementData>().Invalidate();
             _snapshots.Clear();
             Time.timeScale = 1f;
 
@@ -95,6 +98,19 @@ namespace MagicVillageDash.Tests
         protected static IEnumerator WaitFor(Func<bool> condition, float seconds)
         {
             for (float end = Time.realtimeSinceStartup + seconds; !condition() && Time.realtimeSinceStartup < end;) yield return null;
+        }
+
+        /// <summary>Lays the kit's canvases out as on the narrowest phone, 360 units wide, whatever the size of the Game view.</summary>
+        protected static IEnumerator AtPhoneScale()
+        {
+            foreach (var scaler in Object.FindObjectsByType<UiCanvasScaler>(FindObjectsSortMode.None))
+            {
+                var canvas = scaler.GetComponent<Canvas>();
+                scaler.enabled = false;   // it would set the scale of the desktop again
+                canvas.scaleFactor = canvas.renderingDisplaySize.x / 360f;
+            }
+            yield return null;
+            yield return null;   // the layout follows the new width
         }
 
         // sceneLoaded runs after Awake and before Start, where the ad asks for consent.

@@ -57,7 +57,44 @@ namespace MagicVillageDash.Tests
             yield return null;
 
             CollectionAssert.Contains(Texts<DenTrayItemView>(), "Lagerfeuer");
+            CollectionAssert.Contains(Texts<DenTrayItemView>(), "Starte mit 25 Geheul");
         }
+
+        [UnityTest]
+        public IEnumerator EveryPerk_FitsItsTrayCell([Values("en", "es", "pt", "fr", "de")] string language)
+        {
+            LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(language);
+            Asset<DenPlacementData>().ResetAll();
+            foreach (var id in new[] { "campfire", "well", "tent", "outlook_post", "coin_hoarder", "marathon_wolf", "pack_leader", "swing", "mission_5", "mission_15" })
+                Asset<CollectionProgressData>().Discover(id);
+            yield return Load("DenScene");
+            yield return AtPhoneScale();
+
+            var cells = Object.FindObjectsByType<DenTrayItemView>(FindObjectsSortMode.None);
+            Assert.AreEqual(10, cells.Length);
+            foreach (var cell in cells)
+            {
+                var texts = cell.GetComponentsInChildren<TMP_Text>();
+                var name = texts.Single(t => t.name == "Name");
+                var perk = texts.Single(t => t.name == "Perk");
+                name.ForceMeshUpdate();
+                perk.ForceMeshUpdate();
+
+                Assert.AreEqual(112f, ((RectTransform)cell.transform).rect.width, 0.5f);
+                Assert.GreaterOrEqual(perk.fontSizeMin, 10f, "Too small to read on a phone.");
+                Assert.IsFalse(perk.isTextTruncated, perk.text);
+                Assert.IsFalse(perk.raycastTarget);
+                Assert.LessOrEqual(Top(cell, perk), Bottom(cell, name) + 0.5f, "The perk is on the name.");
+                Assert.LessOrEqual(Top(cell, name), Bottom(cell, cell.transform.Find("Button")) + 0.5f, "The name is on the button.");
+            }
+        }
+
+        private static float Top(Component cell, Component part) => Area(cell, part).max.y;
+
+        private static float Bottom(Component cell, Component part) => Area(cell, part).min.y;
+
+        private static Bounds Area(Component cell, Component part)
+            => RectTransformUtility.CalculateRelativeRectTransformBounds(cell.transform, part.transform);
 
         [UnityTest]
         public IEnumerator TheToasts()

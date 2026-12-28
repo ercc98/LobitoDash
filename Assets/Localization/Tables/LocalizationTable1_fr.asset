@@ -446,6 +446,38 @@ MonoBehaviour:
     m_Localized: "Une table o\xF9 toute la meute tient."
     m_Metadata:
       m_Items: []
+  - m_Id: 135218336017190912
+    m_Localized: Commence avec {0} de Hurlement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218339108392960
+    m_Localized: "Le Hurlement dure {0}\_s de plus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218341943742464
+    m_Localized: "{0}\_s de protection en plus apr\xE8s le Hurlement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218344795869184
+    m_Localized: "{0}\_s de plus pour esquiver de justesse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218347719299072
+    m_Localized: "Le Hurlement attire les pi\xE8ces de {0} plus loin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218350516899840
+    m_Localized: "Les s\xE9ries durent {0}\_s de plus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218353293529088
+    m_Localized: "Le Chasseur remplit le Hurlement de {0}\_% en plus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218356107907072
+    m_Localized: "Esquiver de justesse remplit le Hurlement de {0}\_% en plus"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

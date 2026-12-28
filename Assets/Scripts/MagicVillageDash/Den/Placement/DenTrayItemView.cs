@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using MagicVillageDash.Collections;
+using MagicVillageDash.Den.Perks;
 using MagicVillageDash.Localization;
 using TMPro;
 
@@ -18,6 +19,8 @@ namespace MagicVillageDash.Den.Placement
         [SerializeField] private Button button;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text textName;
+        [Tooltip("What the structure gives the run once it is built.")]
+        [SerializeField] private TMP_Text textPerk;
         [Tooltip("Optional: shown when this cell has no item to display (tray smaller than the row).")]
         [SerializeField] private GameObject emptyState;
 
@@ -42,6 +45,7 @@ namespace MagicVillageDash.Den.Placement
                 icon.sprite = has ? entry.icon : null;
             }
             if(textName != null) textName.text = has ? ContentText.Translate(entry.title) : "";
+            if (textPerk != null) textPerk.text = DenPerkText.Describe(entry);
             if (emptyState != null) emptyState.SetActive(!has);
             if (button != null) button.interactable = has;
         }

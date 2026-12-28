@@ -446,6 +446,38 @@ MonoBehaviour:
     m_Localized: A table where the whole pack fits.
     m_Metadata:
       m_Items: []
+  - m_Id: 135218336017190912
+    m_Localized: Start with {0} Howl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218339108392960
+    m_Localized: "Howl lasts {0}\_s longer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218341943742464
+    m_Localized: "{0}\_s more protection after the Howl"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218344795869184
+    m_Localized: "{0}\_s more for a close call"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218347719299072
+    m_Localized: Howl pulls coins from {0} further
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218350516899840
+    m_Localized: "Streaks last {0}\_s longer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218353293529088
+    m_Localized: Hunter fills the Howl {0}% more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218356107907072
+    m_Localized: Close calls fill the Howl {0}% more
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

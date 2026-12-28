@@ -446,6 +446,38 @@ MonoBehaviour:
     m_Localized: Ein Tisch, an dem das ganze Rudel Platz hat.
     m_Metadata:
       m_Items: []
+  - m_Id: 135218336017190912
+    m_Localized: Starte mit {0} Geheul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218339108392960
+    m_Localized: "Das Geheul dauert {0}\_s l\xE4nger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218341943742464
+    m_Localized: "{0}\_s mehr Schutz nach dem Geheul"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218344795869184
+    m_Localized: "{0}\_s mehr f\xFCr knappes Ausweichen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218347719299072
+    m_Localized: "Geheul zieht M\xFCnzen {0} weiter an"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218350516899840
+    m_Localized: "Serien halten {0}\_s l\xE4nger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218353293529088
+    m_Localized: "J\xE4ger f\xFCllt das Geheul {0}\_% mehr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218356107907072
+    m_Localized: "Knappes Ausweichen f\xFCllt das Geheul {0}\_% mehr"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -125,10 +125,16 @@ Achievement unlocked ─┐
                       ├→ CollectionProgressData (owned) ─┐
 Relic picked up ──────┘                                  ├→ den tray = owned − placed
                          DenPlacementData (placed) ──────┘
+                                     └→ DenPerks (with each entry's perk) → HowlController, RiskTracker
 ```
 
 Discovering a `ModelCollectionEntry` makes it owned. `DenPlacementData` only records which entry is in which slot.
 `CollectionCatalog` and `AchievementCatalog` list everything that exists, so the gallery can show locked items too.
+
+**Perks.** Each entry says what it gives the run (`perk`, `perkAmount`), and only the built ones count. `DenPerks` adds up
+those of a kind. On `GameStarted`, `HowlController` makes the run's `HowlSettings` and `RiskTracker` its window and streak
+time, always from their serialized values, so nothing piles up between runs. `IHowlState.Settings` is the run's copy.
+There is no start charge in the tutorial. `DenPerkText` writes a perk for the den tray and the gallery.
 
 ## Ads and consent
 

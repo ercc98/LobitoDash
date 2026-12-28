@@ -1,5 +1,6 @@
 using UnityEngine;
 using ErccDev.Foundation.Core.Collection;
+using MagicVillageDash.Den.Perks;
 
 namespace MagicVillageDash.Collections
 {
@@ -17,5 +18,11 @@ namespace MagicVillageDash.Collections
     {
         [Header("Unlocked Model")]
         public GameObject modelPrefab;   // shown in the den/gallery once discovered
+
+        [Header("Den Perk")]
+        [Tooltip("What this structure gives the run while it is built in the den.")]
+        public DenPerkKind perk;
+        [Tooltip("Percentages as fractions: 0.2 is 20 %.")]
+        public float perkAmount;
     }
 }

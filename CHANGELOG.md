@@ -27,6 +27,9 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Missions: three short goals are always active, on the start and results screens. Some add up between runs and some must be
   done in one. Completing one shows a toast, and the next run replaces it. The missions follow a list that starts over.
 - Two den structures and two achievements for completing missions: a wooden chair at 5 and a wooden table at 15.
+- Den perks: a structure built in the den gives the next runs a small help, such as part of the Howl bar at the start, a
+  longer Howl or a wider close call window. The den tray and the gallery say what each one gives, and it stops helping
+  when it is taken down. An empty den plays as before.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
