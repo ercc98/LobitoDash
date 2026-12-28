@@ -446,6 +446,38 @@ MonoBehaviour:
     m_Localized: Uma mesa onde cabe toda a matilha.
     m_Metadata:
       m_Items: []
+  - m_Id: 135218336017190912
+    m_Localized: "Come\xE7a com {0} de Uivo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218339108392960
+    m_Localized: "O Uivo dura {0}\_s a mais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218341943742464
+    m_Localized: "Mais {0}\_s de prote\xE7\xE3o ap\xF3s o Uivo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218344795869184
+    m_Localized: "Mais {0}\_s para escapar por pouco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218347719299072
+    m_Localized: O Uivo atrai moedas de {0} mais longe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218350516899840
+    m_Localized: "As sequ\xEAncias duram {0}\_s a mais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218353293529088
+    m_Localized: "O Ca\xE7ador enche o Uivo {0}% a mais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218356107907072
+    m_Localized: Escapar por pouco enche o Uivo {0}% a mais
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

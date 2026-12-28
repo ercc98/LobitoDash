@@ -60,6 +60,61 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual("20%", Progress(8));   // 15 missions
         }
 
+        // A reason to earn them: the locked ones say it too.
+        [UnityTest]
+        public IEnumerator GalleryCard_ShowsThePerk()
+        {
+            yield return InLanguage("en", Steps());
+
+            IEnumerator Steps()
+            {
+                yield return Load(FirstScene);
+                yield return null;
+
+                var cards = Object.FindObjectsByType<GalleryItemView>(FindObjectsSortMode.None);
+                var campfire = cards.Single(c => Text(c, "Title").text == "Campfire");
+                Assert.AreEqual("Start with 25 Howl", Text(campfire, "Perk").text);
+                Assert.IsTrue(Text(campfire, "Perk").isActiveAndEnabled);
+                Assert.IsFalse(Text(campfire, "Perk").raycastTarget);
+                Assert.AreEqual(10, cards.Count(c => Text(c, "Perk").gameObject.activeSelf), "The structures, and no achievement.");
+
+                campfire.Bind(null, "Cave", "A home", owned: false, hidden: true, perk: "Start with 25 Howl");
+                Assert.IsFalse(Text(campfire, "Perk").gameObject.activeSelf, "A hidden entry gives nothing away.");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EveryPerk_FitsItsCard([Values("en", "es", "pt", "fr", "de")] string language)
+        {
+            yield return InLanguage(language, Steps());
+
+            IEnumerator Steps()
+            {
+                yield return Load(FirstScene);
+                yield return null;
+
+                var perks = Object.FindObjectsByType<GalleryItemView>(FindObjectsSortMode.None)
+                    .Select(c => Text(c, "Perk")).Where(t => t.gameObject.activeSelf).ToArray();
+                Assert.AreEqual(10, perks.Length);
+                foreach (var perk in perks)
+                {
+                    perk.ForceMeshUpdate();
+                    Assert.IsFalse(perk.isTextTruncated, perk.text);
+                }
+            }
+        }
+
+        private static TMP_Text Text(GalleryItemView card, string name)
+            => card.GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == name);
+
+        private static IEnumerator InLanguage(string code, IEnumerator steps)
+        {
+            var previous = LocalizationSettings.SelectedLocale;
+            LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(code);
+            try { while (steps.MoveNext()) yield return steps.Current; }
+            finally { LocalizationSettings.SelectedLocale = previous; }
+        }
+
         // The grid once shrank to one column.
         [UnityTest]
         public IEnumerator TheCards_StandInColumns()

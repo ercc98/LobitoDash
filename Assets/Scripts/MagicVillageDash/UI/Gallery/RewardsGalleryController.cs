@@ -6,6 +6,7 @@ using ErccDev.Foundation.Core.Collection;
 using MagicVillageDash.Achievements;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
+using MagicVillageDash.Den.Perks;
 using MagicVillageDash.Localization;
 
 namespace MagicVillageDash.UI.Gallery
@@ -84,7 +85,8 @@ namespace MagicVillageDash.UI.Gallery
                     if (def == null) continue;
                     bool owned = _collection != null && _collection.IsDiscovered(def.entryId);
 
-                    Spawn().Bind(def.icon, ContentText.Translate(def.title), ContentText.Translate(def.description), owned, def.hidden);
+                    Spawn().Bind(def.icon, ContentText.Translate(def.title), ContentText.Translate(def.description), owned, def.hidden,
+                                 perk: DenPerkText.Describe(def as ModelCollectionEntry));
                     total++; if (owned) earned++;
                 }
 

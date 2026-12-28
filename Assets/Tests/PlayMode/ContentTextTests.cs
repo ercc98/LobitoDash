@@ -57,6 +57,28 @@ namespace MagicVillageDash.Tests
             yield return null;
 
             CollectionAssert.Contains(Texts<DenTrayItemView>(), "Lagerfeuer");
+            CollectionAssert.Contains(Texts<DenTrayItemView>(), "Starte mit 25 Geheul");
+        }
+
+        [UnityTest]
+        public IEnumerator EveryPerk_FitsItsTrayCell([Values("en", "es", "pt", "fr", "de")] string language)
+        {
+            LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale(language);
+            Asset<DenPlacementData>().ResetAll();
+            foreach (var id in new[] { "campfire", "well", "tent", "outlook_post", "coin_hoarder", "marathon_wolf", "pack_leader", "swing", "mission_5", "mission_15" })
+                Asset<CollectionProgressData>().Discover(id);
+            yield return Load("DenScene");
+            yield return null;
+
+            var perks = Object.FindObjectsByType<DenTrayItemView>(FindObjectsSortMode.None)
+                .Select(c => c.GetComponentsInChildren<TMP_Text>().Single(t => t.name == "Perk")).ToArray();
+            Assert.AreEqual(10, perks.Length);
+            foreach (var perk in perks)
+            {
+                perk.ForceMeshUpdate();
+                Assert.IsFalse(perk.isTextTruncated, perk.text);
+                Assert.IsFalse(perk.raycastTarget);
+            }
         }
 
         [UnityTest]

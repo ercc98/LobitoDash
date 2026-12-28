@@ -17,6 +17,8 @@ namespace MagicVillageDash.UI.Gallery
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text descriptionText;
+        [Tooltip("What a structure gives the run while it is built in the den. Hidden with nothing to say.")]
+        [SerializeField] private TMP_Text perkText;
 
         [Header("Earned state")]
         [Tooltip("Gold frame / ribbon shown once the entry is earned. Hidden while locked.")]
@@ -47,10 +49,10 @@ namespace MagicVillageDash.UI.Gallery
         /// <summary>
         /// Renders one entry. <paramref name="hidden"/> keeps secret entries faceless until earned;
         /// <paramref name="progress01"/> below 0 means "no progress bar" (collection rewards), otherwise
-        /// it drives the fill while locked.
+        /// it drives the fill while locked. <paramref name="perk"/> shows owned or not: a reason to earn it.
         /// </summary>
         public void Bind(Sprite sprite, string title, string description, bool owned,
-                         bool hidden = false, float progress01 = -1f)
+                         bool hidden = false, float progress01 = -1f, string perk = null)
         {
             bool reveal = owned || !hidden;
 
@@ -66,6 +68,13 @@ namespace MagicVillageDash.UI.Gallery
 
             if (descriptionText != null)
                 descriptionText.text = reveal ? description : hiddenDescription.GetLocalizedString();
+
+            if (perkText != null)
+            {
+                bool showPerk = reveal && !string.IsNullOrEmpty(perk);
+                perkText.text = showPerk ? perk : "";
+                perkText.gameObject.SetActive(showPerk);
+            }
 
             if (earnedFrame != null)
                 earnedFrame.SetActive(owned);

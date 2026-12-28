@@ -446,6 +446,38 @@ MonoBehaviour:
     m_Localized: Una mesa donde cabe toda la manada.
     m_Metadata:
       m_Items: []
+  - m_Id: 135218336017190912
+    m_Localized: Empieza con {0} de Aullido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218339108392960
+    m_Localized: "El Aullido dura {0}\_s m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218341943742464
+    m_Localized: "{0}\_s m\xE1s de protecci\xF3n tras el Aullido"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218344795869184
+    m_Localized: "{0}\_s m\xE1s para escapar por poco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218347719299072
+    m_Localized: "El Aullido atrae monedas desde {0} m\xE1s lejos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218350516899840
+    m_Localized: "Las rachas duran {0}\_s m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218353293529088
+    m_Localized: "El Cazador llena el Aullido un {0}\_% m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135218356107907072
+    m_Localized: "Escapar por poco llena el Aullido un {0}\_% m\xE1s"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
