@@ -15,6 +15,8 @@ namespace MagicVillageDash.UI
         [SerializeField] private CanvasGroup group;
         [SerializeField, Min(0f)] private float blinksPerSecond = 4f;
         [SerializeField, Range(0f, 1f)] private float blinkAlpha = 0.25f;
+        [Tooltip("Played when the Howl starts, which is when the bar fills. Optional.")]
+        [SerializeField] private HudPulse fullPulse;
 
         private IHowlState howl;
         private float graceStart;
@@ -60,6 +62,7 @@ namespace MagicVillageDash.UI
         {
             graceStart = Time.time;
             Refresh();
+            if (phase == HowlPhase.Howling && fullPulse) fullPulse.Play();
         }
 
         /// <summary>The only place that sets the alpha, so the order of the events does not matter.</summary>
