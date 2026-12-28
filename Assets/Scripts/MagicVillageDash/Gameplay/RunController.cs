@@ -21,7 +21,7 @@ using UnityEngine;
 
 namespace MagicVillageDash.Runner
 {
-    public sealed class RunController : GameSessionController
+    public sealed class RunController : GameSessionController, ILaneClashSource
     {
         public enum LaneBehavior { Yield, Block, Swap }
         [Header("Dependencies")]
@@ -67,6 +67,8 @@ namespace MagicVillageDash.Runner
         [SerializeField] private LaneBehavior behavior = LaneBehavior.Swap;
         [SerializeField] private float reactDelay = 0.06f;
         [SerializeField] private bool oneReactionAtATime = true;
+        public event Action<LaneClash> LaneClashed;
+
         private bool haveEnemySpawned = false;
         private Coroutine reactionRoutine;
         private Coroutine enemySpawnRoutine;
@@ -285,6 +287,7 @@ namespace MagicVillageDash.Runner
             mover.SnapToLane(from);                 // intruder repelled, defender untouched
             cameraShaker?.Shake(1.0f, 1.0f, 0.25f); // clash feedback
             SpawnHitVfx(mover, other);
+            LaneClashed?.Invoke(LaneClash.Repelled);
         }
 
         private void DoYield(ILaneMover mover, ILaneMover other, IMovementController otherController, int from, int to)
@@ -314,12 +317,16 @@ namespace MagicVillageDash.Runner
             other.SnapToLane(other.CurrentLane);
             cameraShaker?.Shake(1.0f, 1.0f, 0.25f);
             SpawnHitVfx(mover, other);
+            LaneClashed?.Invoke(LaneClash.Repelled);
         }
 
         private void DoSwap(ILaneMover mover, ILaneMover other, IMovementController otherController, int from, int to)
         {
             if (to > mover.CurrentLane) otherController.TurnLeft();
             else if (to < mover.CurrentLane) otherController.TurnRight();
+            else return; // the intruder is already there: nobody moves
+
+            LaneClashed?.Invoke(LaneClash.Swapped);
         }
         
         #endregion

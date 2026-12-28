@@ -41,6 +41,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - The Howl starts with a punch: the camera widens, the wolf stretches and a faint color fringe passes. Each obstacle it breaks
   vibrates and pushes the camera a little. Reduced motion leaves only the vibration, the voice and the glow.
 - The text of a risk act pops, and more with each step of the streak. Reduced motion shows it still.
+- A lane clash with the Hunter is felt: the wolf and the Hunter squash and the phone vibrates, more when the intruder is
+  shoved back. Reduced motion leaves only the vibration.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
@@ -60,6 +62,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
 - The camera shakes and pushes in when the Hunter arrives, and more when it crashes. Its lens distortion is lighter, so the
   HUD stays readable.
+- Reduced motion leaves out the stretch of the Hunter when it arrives and crashes.
 
 ### Fixed
 - The Hunter's camera shake and zoom had never been visible, because Cinemachine wrote over them.

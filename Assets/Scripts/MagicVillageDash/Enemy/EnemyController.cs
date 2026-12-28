@@ -5,6 +5,7 @@ using MagicVillageDash.Gameplay;
 using MagicVillageDash.Audio;
 using MagicVillageDash.Character;
 using MagicVillageDash.Character.CharacterAnimator;
+using MagicVillageDash.Feedback;
 using MagicVillageDash.Runner;
 using MagicVillageDash.World;
 using MoreMountains.Feedbacks;
@@ -24,6 +25,12 @@ namespace MagicVillageDash.Enemy
         [SerializeField] private MMF_Player MMFStart;
         [SerializeField] private MMF_Player MMFEnd;
 
+        [Header("Squash")]
+        [SerializeField] private CharacterSquash squash;
+        [Tooltip("Pop when it arrives and when it crashes: height, where 1 is the original, and seconds.")]
+        [SerializeField] private Vector2 popStretch = new(2.5f, 0.2f);
+        [SerializeField] private AnimationCurve popShape = new(new Keyframe(0f, 0f), new Keyframe(0.3f, 1f), new Keyframe(1f, 0f));
+
         [Header("Safety")]
         [Tooltip("Failsafe: if something goes wrong, collisions auto-reenable after this many seconds.")]
         [SerializeField] private float collisionsFailSafe = 1.0f;
@@ -31,6 +38,9 @@ namespace MagicVillageDash.Enemy
         private CharacterController selfCharacterController;
         private Coroutine collisionsTimeoutCo;
         private Coroutine collisionsSelfCCTimeoutCo;
+
+        private float popEnd;
+        private bool crashed;
 
         public ILaneMover player;
         public ILaneMover SelfLaneMover => selfLaneMover;
@@ -63,6 +73,21 @@ namespace MagicVillageDash.Enemy
             BeginNonCollidingSelfCCWindow();
             AudioManager.Instance?.Play("Bark", SoundCategory.Voice);
             MMFStart?.PlayFeedbacks();
+            crashed = false;
+            Pop();
+        }
+
+        private void Pop()
+        {
+            popEnd = Time.time + popStretch.y;
+            if (squash) squash.Play(popStretch.x, popStretch.y, popShape);
+        }
+
+        /// <summary>The squash of a lane clash. The pop of the arrival and the death both win over it.</summary>
+        public void SquashFromClash(float height, float seconds)
+        {
+            if (crashed || Time.time < popEnd) return;
+            if (squash) squash.Play(height, seconds);
         }
 
         private void BeginNonCollidingSelfCCWindow()
@@ -121,6 +146,7 @@ namespace MagicVillageDash.Enemy
 
         protected override void OnHazardHitInternal(Vector3 hazardHitPosition)
         {
+            crashed = true;
             OnCrashed?.Invoke(); // brain observes this and stands down — body doesn't know it exists
             OnReward?.Invoke(coinsOnDeath, transform.position + rewardOffset);
             StartCoroutine(WaitForDie(0.5f));
@@ -129,6 +155,7 @@ namespace MagicVillageDash.Enemy
         private IEnumerator WaitForDie(float t)
         {
             MMFEnd?.PlayFeedbacks();
+            Pop();
             if (deathDrift != null) yield return deathDrift.Drift(); // attach → wait → detach
             yield return new WaitForSeconds(t);            
             Ondied?.Invoke(this);
