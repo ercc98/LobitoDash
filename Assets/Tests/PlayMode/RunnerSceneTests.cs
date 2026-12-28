@@ -7,6 +7,7 @@ using System.Reflection;
 using ErccDev.Foundation.Loader;
 using ErccDev.Foundation.UI.Screens;
 using ErccDev.Foundation.UI.UGUI;
+using MagicVillageDash.Cameras;
 using MagicVillageDash.Collectibles;
 using MagicVillageDash.Collections;
 using MagicVillageDash.Data;
@@ -1068,7 +1069,124 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(5f, One<RiskTracker>().StreakSeconds, 1e-4f);
         }
 
+        [UnityTest]
+        public IEnumerator FovKick_IsSeenAndEndsWhereItStarted([Values(8f, -4f)] float degrees)
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            float before = Fov;
+
+            FovKick.Kick(degrees, 0.3f);
+            float peak = 0f;
+            yield return WaitOnAnEmptyTrack(() => { peak = Furthest(peak, Fov - before); return false; }, 0.5f);
+
+            Assert.That(peak / degrees, Is.InRange(0.5f, 1.001f));
+            Assert.AreEqual(before, Fov, 0.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator TwoFovKicks_DoNotAddUp()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            float before = Fov;
+
+            float peak = 0f;
+            Func<bool> watch = () => { peak = Furthest(peak, Fov - before); return false; };
+            FovKick.Kick(8f, 0.4f);
+            yield return WaitOnAnEmptyTrack(watch, 0.1f);
+            FovKick.Kick(8f, 0.4f);
+            yield return WaitOnAnEmptyTrack(watch, 0.6f);
+
+            Assert.That(peak, Is.InRange(4f, 8.01f));
+            Assert.AreEqual(before, Fov, 0.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator FovKicks_LeaveTheSpeedRampAlone()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            var speed = One<GameSpeedController>();
+            speed.SetSpeed(speed.MaxSpeed);
+
+            for (int i = 0; i < 10; i++)
+            {
+                FovKick.Kick(-8f, 0.2f);
+                yield return WaitOnAnEmptyTrack(() => false, 0.2f);
+            }
+            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+
+            float maxFov = new SerializedObject(One<SpeedCameraFov>()).FindProperty("maxFov").floatValue;
+            Assert.AreEqual(maxFov, Fov, 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator ReducedMotion_HasNoFovKick()
+        {
+            bool reduced = UiMotionSettings.Reduced;
+            try
+            {
+                UiMotionSettings.Reduced = true;
+                StartRun();
+                yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+                float before = Fov;
+
+                FovKick.Kick(8f, 0.3f);
+                yield return WaitOnAnEmptyTrack(() => Mathf.Abs(Fov - before) > 0.001f, 0.5f);
+
+                Assert.AreEqual(before, Fov, 0.001f);
+            }
+            finally { UiMotionSettings.Reduced = reduced; }
+        }
+
+        [UnityTest]
+        public IEnumerator Hunter_ShakesTheCameraWhenItArrivesAndHarderWhenItCrashes()
+        {
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            float fov = Fov;
+            var still = Camera.main.transform.eulerAngles;
+
+            float kick = 0f, turn = 0f;
+            Func<bool> watch = () =>
+            {
+                kick = Furthest(kick, Fov - fov);
+                turn = Mathf.Max(turn, CameraTurn(still));
+                return false;
+            };
+            yield return WaitOnAnEmptyTrack(() => watch() || One<EnemyController>(), 10f);
+            yield return WaitOnAnEmptyTrack(watch, 0.4f);
+            float arrivalKick = kick, arrivalTurn = turn;
+            Assert.Less(arrivalKick, -1f);
+            Assert.Greater(arrivalTurn, 0.01f);
+            Assert.AreEqual(fov, Fov, 0.001f);
+            Assert.AreEqual(0f, CameraTurn(still), 0.001f, "The shake did not end.");
+
+            kick = turn = 0f;
+            One<EnemyController>().OnHazardHit(Vector3.zero);
+            yield return WaitOnAnEmptyTrack(watch, 0.4f);
+            Assert.Less(kick, arrivalKick - 0.5f);
+            Assert.Greater(turn, arrivalTurn);
+            Assert.AreEqual(fov, Fov, 0.001f);
+            Assert.AreEqual(0f, CameraTurn(still), 0.001f, "The shake did not end.");
+        }
+
         // ---------- Helpers ----------
+
+        private static IFovKick FovKick => One<SpeedCameraFov>();
+
+        /// <summary>What the player sees: Cinemachine has the last word on the camera.</summary>
+        private static float Fov => Camera.main.fieldOfView;
+
+        /// <summary>Degrees. A shake turns less than Quaternion.Angle can tell.</summary>
+        private static float CameraTurn(Vector3 from)
+        {
+            var now = Camera.main.transform.eulerAngles;
+            return Mathf.Abs(Mathf.DeltaAngle(from.x, now.x)) + Mathf.Abs(Mathf.DeltaAngle(from.y, now.y));
+        }
+
+        private static float Furthest(float a, float b) => Mathf.Abs(b) > Mathf.Abs(a) ? b : a;
 
         /// <summary>Builds these structures in the den, one in each slot.</summary>
         private void Build(params string[] entryIds)

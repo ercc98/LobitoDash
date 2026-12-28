@@ -53,8 +53,12 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Foundation's curtain covers scene changes. Easy Transition is no longer needed to open the project.
 - Updated ErccDev Foundation from 2.3.0 to 2.9.0. Audio and the shared events and services are now separate assemblies.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
+- The camera shakes and pushes in when the Hunter arrives, and more when it crashes. Its lens distortion is lighter, so the
+  HUD stays readable.
 
 ### Fixed
+- The Hunter's camera shake and zoom had never been visible, because Cinemachine wrote over them.
+- Placing a structure in the den no longer plays a second sound that ignored the volume settings.
 - An obstacle built into a chunk, such as a gap in a river bridge, comes back when the chunk is used again. One broken by
   the Hunter stayed gone.
 - The graphics options changed little more than distant detail and textures on a phone, where the shadow and antialiasing
