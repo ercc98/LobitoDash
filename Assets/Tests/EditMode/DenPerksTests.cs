@@ -140,6 +140,17 @@ namespace MagicVillageDash.Tests
         }
 
         [Test]
+        public void Amounts_DoNotWrapAwayFromTheirUnit()
+        {
+            var keys = System.Enum.GetValues(typeof(DenPerkKind)).Cast<DenPerkKind>().Select(DenPerkText.Key).Where(k => k != null).ToList();
+            var collection = LocalizationEditorSettings.GetStringTableCollection("LocalizationTable1");
+
+            foreach (var table in collection.StringTables)
+            foreach (var key in keys)
+                StringAssert.DoesNotMatch(@"\{0\} (s\b|%)", table.GetEntry(key).LocalizedValue, table.LocaleIdentifier.Code);
+        }
+
+        [Test]
         public void AStructureWithoutAPerk_HasNoText()
         {
             var plain = ScriptableObject.CreateInstance<ModelCollectionEntry>();

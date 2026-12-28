@@ -451,15 +451,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 135218339108392960
-    m_Localized: Howl lasts {0} s longer
+    m_Localized: "Howl lasts {0}\_s longer"
     m_Metadata:
       m_Items: []
   - m_Id: 135218341943742464
-    m_Localized: '{0} s more protection after the Howl'
+    m_Localized: "{0}\_s more protection after the Howl"
     m_Metadata:
       m_Items: []
   - m_Id: 135218344795869184
-    m_Localized: '{0} s more for a close call'
+    m_Localized: "{0}\_s more for a close call"
     m_Metadata:
       m_Items: []
   - m_Id: 135218347719299072
@@ -467,7 +467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 135218350516899840
-    m_Localized: Streaks last {0} s longer
+    m_Localized: "Streaks last {0}\_s longer"
     m_Metadata:
       m_Items: []
   - m_Id: 135218353293529088

@@ -66,7 +66,8 @@ font or an icon there, not on each object.
 2. Add it to `CollectionCatalog`.
 3. Make it obtainable, through a relic or an achievement reward.
 4. Choose its perk and amount (percentages as fractions, `0.2` is 20 %), or leave `None`. A new kind of perk goes at the end
-   of `DenPerkKind`, is read where it acts, and has its text in `DenPerkText` and in every language of `LocalizationTable1`.
+   of `DenPerkKind`, is read where it acts, and has its text in `DenPerkText` and in every language of `LocalizationTable1`,
+   with a non-breaking space between an amount and its unit.
 
 **Achievement**
 1. Create a condition, the achievement and its rewards. To unlock a structure, use **ErccDev → Collection → Rewards →
@@ -114,7 +115,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `InterstitialConsentTests` | Nothing reaches the ads SDK without consent |
 | `SaveOrderTests` | Saved objects keep their name, type and position |
 | `DenInventoryTests` | The den tray is owned minus placed |
-| `DenPerksTests` | Only built structures help, perks of a kind add up, each entry has its perk, and each perk a text in every language |
+| `DenPerksTests` | Only built structures help, perks of a kind add up, each entry has its perk, and each perk a text in every language that keeps an amount with its unit |
 | `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
 | `LocalizationTests` | Every text has a translation in every locale |
 | `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |

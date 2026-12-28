@@ -91,17 +91,39 @@ namespace MagicVillageDash.Tests
             IEnumerator Steps()
             {
                 yield return Load(FirstScene);
-                yield return null;
+                yield return AtPhoneScale();
 
-                var perks = Object.FindObjectsByType<GalleryItemView>(FindObjectsSortMode.None)
-                    .Select(c => Text(c, "Perk")).Where(t => t.gameObject.activeSelf).ToArray();
-                Assert.AreEqual(10, perks.Length);
-                foreach (var perk in perks)
+                var cards = Object.FindObjectsByType<GalleryItemView>(FindObjectsSortMode.None);
+                Assert.AreEqual(10, cards.Count(c => Text(c, "Perk").gameObject.activeSelf));
+                foreach (var card in cards)
                 {
+                    var rect = (RectTransform)card.transform;
+                    Assert.AreEqual(96f, rect.rect.width, 0.5f, "Three columns on the narrowest phone.");
+
+                    var name = Text(card, "Title");
+                    name.ForceMeshUpdate();
+                    Assert.IsFalse(name.isTextTruncated, name.text);
+                    Assert.LessOrEqual(Area(rect, name.transform).yMax, Area(rect, card.transform.Find("Body/Icon")).yMin + 0.5f, "The name is on the icon.");
+
+                    var perk = Text(card, "Perk");
+                    if (!perk.gameObject.activeSelf)
+                    {
+                        var bar = card.transform.Find("Body/ProgressBar");
+                        Assert.LessOrEqual(Area(rect, bar).yMax, Area(rect, name.transform).yMin + 0.5f, "The bar is on the name.");
+                        continue;
+                    }
                     perk.ForceMeshUpdate();
+                    Assert.GreaterOrEqual(perk.fontSizeMin, 10f, "Too small to read on a phone.");
                     Assert.IsFalse(perk.isTextTruncated, perk.text);
+                    Assert.LessOrEqual(Area(rect, perk.transform).yMax, Area(rect, name.transform).yMin + 0.5f, "The perk is on the name.");
                 }
             }
+        }
+
+        private static Rect Area(RectTransform card, Transform part)
+        {
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(card, part);
+            return new Rect(bounds.min, bounds.size);
         }
 
         private static TMP_Text Text(GalleryItemView card, string name)
