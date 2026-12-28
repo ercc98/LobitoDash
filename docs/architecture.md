@@ -29,7 +29,7 @@ Change scenes with `SceneLoader.Instance.LoadSceneAsync(name)`, which covers the
 1. `SimpleGameMenus.OnPressStart` raises `GameEvents.GameStarted`.
 2. `RunController` resets the counters and starts `ChunkSpawner`. If the tutorial is pending it starts `TutorialManager`;
    otherwise it spawns the enemy and activates the player's input.
-3. `PlayerController` raises `GameEvents.GameOver` when the player hits an `ObstacleHazard`.
+3. `PlayerController` raises `GameEvents.GameOver` when the player hits an `ObstacleHazard`. `RunFeedback` makes it felt.
 4. `RunController` stops the world, and `RunScoreSystem.CommitIfBest` saves new records. `AchievementManager` evaluates
    its conditions and `Interstitial` counts the finished run.
 5. `SimpleGameMenus` offers the interstitial, then opens the results. `RunResultPresenter` fills them from
@@ -126,6 +126,22 @@ SpeedCameraFov (IFovKick) ───→ Cinemachine lens ──┴→ Cinemachine
 - **FOV:** `SpeedCameraFov` is its only writer: the smoothed speed ramp plus the kick. A kick eases back to 0, a new one
   replaces the last, and nothing happens with `UiMotionSettings.Reduced`.
 - **Shake:** `CameraShaker` keeps only the last shake, so a weak one cuts a strong one short.
+
+## Run feedback
+
+```
+GameEvents.GameOver → RunFeedback ─→ ICameraShaker, HapticsService
+                                  ├→ IHitStop (slow motion)
+                                  └→ MMF_PlayerCrash → CrashFlash, chromatic aberration
+```
+
+- `RunFeedback` takes the moments of a run that no other object owns. It only listens, and plays the crash once per run. It
+  repeats the shake of the crash in each frame until it ends, so a Hunter that arrives meanwhile does not cut it.
+- **Slow motion:** `HitStop` is its only owner. It starts only at full speed, counts real seconds, and stops writing as soon
+  as someone else changes `timeScale`. While the time is stopped it waits, because the pause gives back the slow value.
+- `MMF_PlayerCrash` runs in real time. The flash is an overlay canvas under the toasts and the pause, and the aberration uses
+  `MMChromaticAberrationShaker_URP` on `MMDefaultURPVolume(Clone)`.
+- With `UiMotionSettings.Reduced` only the shake and the vibration play.
 
 ## Input
 
