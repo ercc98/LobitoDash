@@ -7,6 +7,8 @@
         "MagicVillageDash",
         "ErccDev.Foundation",
         "ErccDev.Foundation.Save",
+        "ErccDev.Foundation.Haptics",
+        "ErccDev.Foundation.Cameras",
         "ErccDev.Foundation.Tutorial",
         "ErccDev.Foundation.Loader",
         "ErccDev.Foundation.Loader.UGUI",

@@ -36,6 +36,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   and never from the snow.
 - The swamp, a new biome with dead trees, giant mushrooms, fallen logs, puddles and bubbles, under a thick green fog. The
   run reaches it from the forest or the river, and never from the snow or the desert.
+- Crashing is felt: a strong shake and vibration, a short slow motion, and one soft flash with a color fringe. Reduced motion
+  leaves out the slow motion and the flash.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.

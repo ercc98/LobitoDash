@@ -141,8 +141,9 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `BestRunProgressTests` | The progress of the single-run achievements, taken from the best run |
 | `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, the tray's perks fit in every language, and the new record toasts are translated and show a star and no number |
 | `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and show each perk without cutting it, and its bars show the best run and the completed missions |
+| `HitStopTests` (PlayMode) | The slow motion gives the speed back, and a pause or any other writer of the time scale wins |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
-| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, relics after a restart, the risk acts, the Howl, the missions and the den perks |
+| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, how the crash feels, records, relics after a restart, the risk acts, the Howl, the missions and the den perks |
 
 PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must derive from
 `GameSceneFixture`, which does this and closes the scene before restoring `SaveService`, because the game saves when it closes.
