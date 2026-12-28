@@ -3,10 +3,12 @@ using System.Linq;
 using ErccDev.Foundation.UI.Screens;
 using ErccDev.Foundation.UI.UGUI;
 using MagicVillageDash.Character.Interaction;
+using MagicVillageDash.Localization;
 using MagicVillageDash.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Localization;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -133,6 +135,24 @@ namespace MagicVillageDash.Tests
         {
             var text = One<RiskPopupUI>().GetComponentInChildren<TMP_Text>(true);
             Assert.AreEqual("LilitaOne-Regular SDF Outline", text.fontSharedMaterial.name);
+        }
+
+        // The canvas matches the width, so every portrait phone is as wide as the reference.
+        [Test]
+        public void TheRiskText_FitsTheScreenAtItsStrongestPunch()
+        {
+            var popup = One<RiskPopupUI>();
+            var label = popup.GetComponentInChildren<TMP_Text>(true);
+            float screen = Canvas("HUDCanvas").GetComponent<CanvasScaler>().referenceResolution.x;
+            label.enableAutoSizing = false;
+            label.fontSize = label.fontSizeMax;
+
+            foreach (var table in LocalizationEditorSettings.GetStringTableCollection(ContentText.Table).StringTables)
+            foreach (var act in new[] { "Close call!", "Juked!", "Crash!" })
+            {
+                var shown = $"{table.GetEntry(act).Value} x5";
+                Assert.LessOrEqual(label.GetPreferredValues(shown).x * popup.Punch.PunchFor(5), screen, shown);
+            }
         }
 
         // PauseServiceBehaviour plays the sound: a cue on the button would sound twice.

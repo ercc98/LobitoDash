@@ -40,6 +40,7 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
   leaves out the slow motion and the flash.
 - The Howl starts with a punch: the camera widens, the wolf stretches and a faint color fringe passes. Each obstacle it breaks
   vibrates and pushes the camera a little. Reduced motion leaves only the vibration, the voice and the glow.
+- The text of a risk act pops, and more with each step of the streak. Reduced motion shows it still.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
