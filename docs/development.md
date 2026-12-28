@@ -43,7 +43,8 @@ font or an icon there, not on each object.
   store: do not use the kit's `AudioSettingRow` or `DeviceSettingRow`, which save to `PlayerPrefs`. `SettingsApplier`
   applies it at boot and after each change, and mirrors the vibration switch into `HapticsService.Enabled`.
 - `UiPoseLayout` moves and re-activates what it lists. A piece that code hides must not be in its list.
-- `Assets/UI/Prefabs/HudChip.prefab` is the chip for a number with an icon.
+- `Assets/UI/Prefabs/HudChip.prefab` is the chip for a number with an icon, and `HowlBar.prefab` the bar of the Howl. Its paw
+  is the theme's `paw` art.
 - Text drawn over the world uses the `LilitaOne-Regular SDF Outline` material. Assign it after `ThemedText`, which resets
   the material when it changes the font.
 - The fonts are static atlases. After adding a language or a new letter, run `UiThemeTests`. Lilita One has no capital ẞ.
@@ -100,6 +101,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `DenTrayEmptyHintTests` | The den tray's hint shows only when it has no cell |
 | `ContentValidationTests` | No shared achievement conditions, rewards, titles or medals, every name, description and record toast is in the translations, every structure is obtainable, one lane width, only reachable biomes are installed |
 | `RunnerLogicTests` | The Hunter sees hazards in time, obstacles return to their own pool |
+| `HowlMeterTests` | The Howl's bar, phases and restart, the speed multiplier, and which way the Hunter flees |
 | `ObstacleSafeLaneTests` | Every chunk keeps a lane without obstacles |
 | `InterstitialConsentTests` | Nothing reaches the ads SDK without consent |
 | `SaveOrderTests` | Saved objects keep their name, type and position |
@@ -116,7 +118,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `ContentTextTests` (PlayMode) | The gallery, the den tray and the toasts translate the names of achievements and structures, and the new record toasts are translated and show a star and no number |
 | `GallerySceneTests` (PlayMode) | The gallery speaks the player's language, its cards stand in columns and its bars show the best run |
 | `SceneCurtainTests` (PlayMode) | Scene changes finish with time stopped, and a second request is ignored |
-| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, and relics after a restart |
+| `RunnerSceneTests` (PlayMode) | A real run: obstacle pools, start, pause and its questions, game over, records, relics after a restart, the risk acts and the Howl |
 
 PlayMode tests save to a temp folder, restore `Assets/Data` and deny ad consent before the ad starts. A new one that loads a game scene must derive from
 `GameSceneFixture`, which does this and closes the scene before restoring `SaveService`, because the game saves when it closes.

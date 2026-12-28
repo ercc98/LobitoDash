@@ -21,6 +21,9 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Taking risks pays points: escaping an obstacle at the last moment (25), making the Hunter jump to the wrong side (50) and
   making it crash (100). Acts less than 4 seconds apart multiply them, up to x5. Each one shows a translated text, sounds
   and vibrates.
+- The Howl: the same acts fill a bar (10, 15 and 25 out of 100), and a full bar makes the wolf howl for 5 seconds. The world
+  runs 25% faster, obstacles break, coins of every lane fly to the wolf and the Hunter flees. One second of grace follows,
+  with the bar blinking. The bar starts empty in each run and does not fill in the tutorial.
 
 ### Changed
 - The main menu is rebuilt with Foundation's UI kit, and its buttons are translated. Back closes the settings.
@@ -40,6 +43,8 @@ versions match `bundleVersion` in the project settings. For anything before 0.1.
 - Music and ambience come back after an audio device change or an interruption, such as a call.
 
 ### Fixed
+- An obstacle built into a chunk, such as a gap in a river bridge, comes back when the chunk is used again. One broken by
+  the Hunter stayed gone.
 - The graphics options changed little more than distant detail and textures on a phone, where the shadow and antialiasing
   values were ignored.
 - Pausing during a tutorial step and resuming no longer lets the step run.
