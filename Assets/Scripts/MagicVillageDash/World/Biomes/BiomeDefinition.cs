@@ -20,6 +20,9 @@ namespace MagicVillageDash.World.Biomes
         [Tooltip("Weighted list of possible next biomes when the block ends.")]
         public BiomeTransitionOption[] transitions;
 
+        [Header("Atmosphere")]
+        public BiomeAtmosphere atmosphere = BiomeAtmosphere.Default;
+
         public int PickBlockSize()
         {
             var min = Mathf.Max(1, minBlockChunks);

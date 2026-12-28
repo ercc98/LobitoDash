@@ -6,42 +6,32 @@ namespace MagicVillageDash.World.Biomes
     public sealed class BiomeAmbienceController : MonoBehaviour
     {
         [Header("Refs")]
-        [SerializeField] private Transform player;
-        [SerializeField] private Vector3 playerOffset = new(0, 0, 10); // where to sample the biome (relative to player)
-        [SerializeField] private MonoBehaviour chunkQueryProvider; // IActiveChunkQuery
+        [SerializeField] private MonoBehaviour currentBiomeProvider; // ICurrentBiome
         [SerializeField] private BiomeAmbience[] ambiences;
 
-        private IActiveChunkQuery chunkQuery;
-        private BiomeDefinition currentBiome;
-        private ChunkRoot currentChunk;
+        private ICurrentBiome currentBiome;
 
         private void Awake()
         {
-            chunkQuery = chunkQueryProvider as IActiveChunkQuery;
-            if (chunkQuery == null)
-                Debug.LogError($"{nameof(BiomeAmbienceController)}: chunkQueryProvider must implement IActiveChunkQuery.");
+            currentBiome = currentBiomeProvider as ICurrentBiome;
+            if (currentBiome == null)
+                Debug.LogError($"{nameof(BiomeAmbienceController)}: currentBiomeProvider must implement ICurrentBiome.");
         }
 
-        private void Update()
+        private void OnEnable()
         {
-            if (chunkQuery == null || player == null) return;
+            if (currentBiome == null) return;
+            currentBiome.Changed += SwitchTo;
+            if (currentBiome.Current != null) SwitchTo(currentBiome.Current);
+        }
 
-            float z = player.position.z + playerOffset.z;
-
-            // Fast path: still inside the same chunk → no scan, no work.
-            if (currentChunk != null && currentChunk.gameObject.activeInHierarchy && Contains(currentChunk, z))
-                return;
-
-            var chunk = chunkQuery.GetChunkContaining(z);
-            if (chunk == null) return;
-
-            currentChunk = chunk;
-            if (chunk.Biome != currentBiome) SwitchTo(chunk.Biome);
+        private void OnDisable()
+        {
+            if (currentBiome != null) currentBiome.Changed -= SwitchTo;
         }
 
         private void SwitchTo(BiomeDefinition biome)
         {
-            currentBiome = biome;
             for (int i = 0; i < ambiences.Length; i++)
             {
                 var a = ambiences[i];
@@ -49,12 +39,6 @@ namespace MagicVillageDash.World.Biomes
                 if (a.Handles(biome)) a.Activate();
                 else a.Deactivate();
             }
-        }
-
-        private static bool Contains(ChunkRoot c, float worldZ)
-        {
-            float start = c.transform.position.z;
-            return worldZ >= start && worldZ < start + c.ChunkLength;
         }
     }
 }

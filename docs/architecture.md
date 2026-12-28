@@ -105,6 +105,11 @@ overwrites that data. For the same reason `MissionTracker` builds it from `Start
 - `BiomeDirector` picks the next chunk: connectors first, then one start chunk, then a block of loop chunks, then a
   weighted transition to another biome.
 - `ChunkFactoryInstaller` creates one pooled factory per prefab, only for the biomes in its list.
+- `BiomeTracker` (`ICurrentBiome`) announces the biome the player enters, sampled 30 units ahead. It is not the one being
+  spawned, which is `IBiomeDirector.CurrentBiome`. `BiomeAmbienceController` plays its particles and
+  `BiomeAtmosphereController` blends sky, fog and light to its `BiomeAtmosphere` in 3 seconds of game time.
+- The atmosphere is written to `RenderSettings`, the sun and a copy of the skybox, so no asset changes. Loading the scene
+  again brings back the forest, whose atmosphere is the one saved in the scene.
 - Each chunk is filled in order: obstacles, coins, relics. Coins need the safe lanes that obstacles leave.
 
 ## Input
