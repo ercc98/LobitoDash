@@ -128,7 +128,7 @@ Run them from **Window → General → Test Runner**, in both the EditMode and P
 | `DenInventoryTests` | The den tray is owned minus placed |
 | `DenPerksTests` | Only built structures help, perks of a kind add up, each entry has its perk, and each perk a text in every language that keeps an amount with its unit |
 | `BiomeDirectorTests` | Biome order, connectors without obstacles, no biome follows itself |
-| `BiomeChunkTests` | Every chunk is 40 units long and has no missing piece, and no prop or collider on the sides of the desert reaches the lanes |
+| `BiomeChunkTests` | Every chunk is 40 units long and has no missing piece, and no side prop or collider of the desert reaches the lanes |
 | `BiomeAtmosphereTests` | A new biome looks like the forest, and a blend lands on its target and never jumps |
 | `LocalizationTests` | Every text has a translation in every locale |
 | `UiThemeTests` | The project theme is Toy, its fonts have every letter of every language |

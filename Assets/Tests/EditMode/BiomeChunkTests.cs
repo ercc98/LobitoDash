@@ -36,9 +36,9 @@ namespace MagicVillageDash.Tests
                     .Select(r => $"{chunk.name}/{r.name} {r.bounds}")));
 
         [TestCase(Desert)]
-        public void Sides_HaveNoColliderOnTheLanes(string biome)
+        public void Chunks_HaveNoColliderOnTheLanes(string biome)
             => EachChunkOf(biome, chunk => CollectionAssert.IsEmpty(
-                SidesOf(chunk).SelectMany(side => side.GetComponentsInChildren<Collider>())
+                chunk.GetComponentsInChildren<Collider>()
                     .Where(c => c.enabled && OnTheLanes(c.bounds))
                     .Select(c => $"{chunk.name}/{c.name} {c.bounds}")));
 
