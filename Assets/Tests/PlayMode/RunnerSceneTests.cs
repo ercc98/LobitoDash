@@ -1615,12 +1615,49 @@ namespace MagicVillageDash.Tests
             One<PlayerController>().TurnRight();   // away from it
             yield return WaitOnAnEmptyTrack(() => false, 0.5f);
             CollectionAssert.IsEmpty(clashes);
+        }
 
-            Player.SnapToLane(1);
-            One<EnemyController>().SelfLaneMover.SnapToLane(0);
-            One<PlayerController>().TurnLeft();
-            Player.SnapToLane(0);   // there before the reaction: nobody is moved
-            yield return WaitOnAnEmptyTrack(() => false, 0.5f);
+        [UnityTest]
+        public IEnumerator ArrivingBeforeTheReaction_StillSwaps([Values] bool byTheHunter)
+        {
+            StartRun();
+            yield return HunterBesideTheWolf();
+            var hunter = One<EnemyController>();
+            var clashes = ListenToClashes();
+
+            // As in a long frame: the one that takes the lane is there before the other reacts.
+            if (byTheHunter)
+            {
+                hunter.TurnRight();
+                hunter.SelfLaneMover.SnapToLane(1);
+            }
+            else
+            {
+                One<PlayerController>().TurnLeft();
+                Player.SnapToLane(0);
+            }
+            yield return WaitOnAnEmptyTrack(() => false, 0.6f);
+
+            Assert.AreEqual(0, Player.CurrentLane, "The wolf.");
+            Assert.AreEqual(1, hunter.SelfLaneMover.CurrentLane, "The Hunter.");
+            CollectionAssert.AreEqual(new[] { LaneClash.Swapped }, clashes);
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingTheLaneBeforeTheReaction_IsNotBroughtBack()
+        {
+            StartRun();
+            yield return HunterBesideTheWolf();
+            var hunter = One<EnemyController>();
+            var clashes = ListenToClashes();
+
+            One<PlayerController>().TurnRight();
+            hunter.TurnRight();     // to the lane that the wolf is leaving
+            Player.SnapToLane(2);   // out of it before the reaction
+            yield return WaitOnAnEmptyTrack(() => false, 0.6f);
+
+            Assert.AreEqual(2, Player.CurrentLane, "The wolf.");
+            Assert.AreEqual(1, hunter.SelfLaneMover.CurrentLane, "The Hunter.");
             CollectionAssert.IsEmpty(clashes);
         }
 
