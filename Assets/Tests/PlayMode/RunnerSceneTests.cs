@@ -14,6 +14,7 @@ using MagicVillageDash.Enemy;
 using MagicVillageDash.Gameplay;
 using MagicVillageDash.Howl;
 using MagicVillageDash.Missions;
+using MagicVillageDash.Notifications;
 using MagicVillageDash.Obstacles;
 using MagicVillageDash.Pause;
 using MagicVillageDash.Player;
@@ -851,7 +852,86 @@ namespace MagicVillageDash.Tests
             Assert.AreEqual(best + 1f, distance.CurrentDistance - touched, 0.5f);
         }
 
+        [UnityTest]
+        public IEnumerator StartAndResults_ShowThreeMissions()
+        {
+            yield return InEnglish(Steps());
+
+            IEnumerator Steps()
+            {
+                GiveMissions("close_5", "coins_100", "crash_3");
+                Asset<MissionProgressData>().active[0] = new MissionProgressData.Active { id = "close_5", count = 2 };
+                yield return Reload();
+                CollectionAssert.AreEqual(new[]
+                {
+                    "Escape 5 obstacles at the last moment 2/5", "Collect 100 coins in a run 0/100", "Make the Hunter crash 3 times 0/3"
+                }, ShownMissions());
+
+                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("de");   // the settings open over this screen
+                StringAssert.StartsWith("Weiche 5 Hindernissen im letzten Moment aus", ShownMissions()[0]);
+                LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("en");
+
+                StartRun();
+                One<CoinCounter>().Add(100);
+                RaiseAct(RiskAct.CloseCall);
+                GameEvents.RaiseGameOver();
+                yield return WaitFor(() => Navigator.Current is ResultScreen, 5f);
+                CollectionAssert.AreEqual(new[]
+                {
+                    "Escape 5 obstacles at the last moment 3/5", "Collect 100 coins in a run (done)", "Make the Hunter crash 3 times 0/3"
+                }, ShownMissions());
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CompletedMission_ShowsAToast()
+        {
+            yield return InEnglish(Steps());
+
+            IEnumerator Steps()
+            {
+                StartRun();
+                One<CoinCounter>().Add(99);
+                var toast = One<NotificationToastView>();
+                string Shown() => string.Join("|", toast.GetComponentsInChildren<TMP_Text>().Select(t => t.text));
+
+                RaiseAct(RiskAct.CloseCall);
+                Assert.AreEqual(0f, toast.GetComponent<CanvasGroup>().alpha);
+
+                One<CoinCounter>().Add(1);
+                yield return WaitOnAnEmptyTrack(() => Shown().Contains("Mission complete!"), 10f);   // the achievement of 100 coins may go first
+                StringAssert.Contains("Mission complete!", Shown());
+                StringAssert.Contains("Collect 100 coins in a run", Shown());
+                Assert.AreEqual(1f, toast.GetComponent<CanvasGroup>().alpha);
+            }
+        }
+
         // ---------- Helpers ----------
+
+        private IEnumerator Reload()
+        {
+            GameDataService._instance.SaveAll();   // the scene loads the file when it wakes
+            yield return Load(FirstScene);
+        }
+
+        private static IEnumerator InEnglish(IEnumerator steps)
+        {
+            var language = LocalizationSettings.SelectedLocale;
+            LocalizationSettings.SelectedLocale = LocalizationSettings.AvailableLocales.GetLocale("en");
+            try { while (steps.MoveNext()) yield return steps.Current; }
+            finally { LocalizationSettings.SelectedLocale = language; }
+        }
+
+        private static string[] ShownMissions()
+        {
+            var rows = Navigator.Current.GetComponentsInChildren<MissionRowView>();
+            CollectionAssert.IsEmpty(rows.SelectMany(r => r.GetComponentsInChildren<Graphic>(true)).Where(g => g.raycastTarget).Select(g => g.name));
+            return rows.Select(row =>
+            {
+                string text = string.Join(" ", row.GetComponentsInChildren<TMP_Text>().Select(t => t.text));
+                return row.transform.Find("Tick").gameObject.activeSelf ? text + " (done)" : text;
+            }).ToArray();
+        }
 
         private static MissionBoard Missions => One<MissionTracker>().Board;
 

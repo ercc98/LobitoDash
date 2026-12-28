@@ -1047,6 +1047,10 @@ PrefabInstance:
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: 1368158385472422774, guid: a55d2e083fb5dae43a45bf9aab9d4316, type: 2}
+    - target: {fileID: 3855693106761636975, guid: 9bac90a2657e7ea49a906f75aa0d95bb, type: 3}
+      propertyPath: missionServiceProvider
+      value: 
+      objectReference: {fileID: 1858513496}
     - target: {fileID: 4746521035642315223, guid: 9bac90a2657e7ea49a906f75aa0d95bb, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -47972,6 +47976,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1858513497}
   - component: {fileID: 1858513496}
+  - component: {fileID: 1858513498}
   m_Layer: 0
   m_Name: MissionTracker
   m_TagString: Untagged
@@ -48012,6 +48017,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1858513498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858513495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15464f80c1cfaec469f0162b2792318c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MagicVillageDash::MagicVillageDash.UI.MissionToast
+  missionServiceProvider: {fileID: 1858513496}
+  icon: {fileID: 21300000, guid: 049e145ba838f7b4db356629876a7241, type: 3}
+  duration: 2.5
 --- !u!1 &1859448875
 GameObject:
   m_ObjectHideFlags: 0
@@ -49800,6 +49820,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3893948649896831793, guid: e861d1fb9013d9747945fe3ae335e5a3, type: 3}
+      propertyPath: missionServiceProvider
+      value: 
+      objectReference: {fileID: 1858513496}
     - target: {fileID: 7146264781722315590, guid: e861d1fb9013d9747945fe3ae335e5a3, type: 3}
       propertyPath: m_Name
       value: StartScreen

@@ -362,6 +362,58 @@ MonoBehaviour:
     m_Localized: "\xA1Choque!"
     m_Metadata:
       m_Items: []
+  - m_Id: 135204089606475776
+    m_Localized: "\xA1Misi\xF3n cumplida!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750464
+    m_Localized: "Esquiva 5 obst\xE1culos en el \xFAltimo momento"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750465
+    m_Localized: Consigue 100 monedas en una carrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750466
+    m_Localized: Haz que el Cazador choque 3 veces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750467
+    m_Localized: "A\xFAlla en una carrera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750468
+    m_Localized: Corre 200 metros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750469
+    m_Localized: Burla al Cazador 3 veces en una carrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750470
+    m_Localized: "Rompe 10 obst\xE1culos mientras a\xFAllas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750471
+    m_Localized: Corre 50 metros sin tocar una moneda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750472
+    m_Localized: "Esquiva 5 obst\xE1culos en el \xFAltimo momento en una carrera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750473
+    m_Localized: "A\xFAlla 3 veces en una carrera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750474
+    m_Localized: Haz que el Cazador choque 3 veces en una carrera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135204089698750475
+    m_Localized: Corre 500 metros
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
