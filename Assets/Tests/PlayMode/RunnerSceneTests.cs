@@ -740,6 +740,33 @@ namespace MagicVillageDash.Tests
         }
 
         [UnityTest]
+        public IEnumerator HowlBar_ShowsOnlyDuringARun()
+        {
+            SetHowlSeconds(0.5f);
+            var group = One<HowlBarUI>().GetComponent<CanvasGroup>();
+            Assert.AreEqual(0f, group.alpha, "Before the run.");
+
+            StartRun();
+            yield return WaitOnAnEmptyTrack(() => false, 0.3f);
+            Assert.AreEqual(1f, group.alpha);
+
+            foreach (var phase in new[] { HowlPhase.Howling, HowlPhase.Grace })
+            {
+                StartHowl();
+                yield return WaitFor(() => Howl.Phase == phase, 3f);   // the wolf is shielded, no obstacle ends the run
+                Assert.AreEqual(phase, Howl.Phase);
+
+                GameEvents.RaiseGameOver();
+                Assert.AreEqual(0f, group.alpha, $"A game over in {phase}.");
+                yield return null;
+                Assert.AreEqual(0f, group.alpha, $"A frame after a game over in {phase}.");
+
+                GameEvents.RaiseGameStarted();
+                Assert.AreEqual(1f, group.alpha, "The next run.");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator HowlingWolf_GlowsUntilTheHowlEnds()
         {
             SetHowlSeconds(0.5f);
