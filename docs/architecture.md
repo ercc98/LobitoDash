@@ -77,6 +77,9 @@ its `settings`. The rest only read `IHowlState`: `IsHowling` for the power, `IsS
   away from its lane without an arrow, and a chase already announced is called off. Those moves are never jukes.
 - **Coins:** `CoinMagnet` moves the coins in range without changing their parent, so a recycled chunk still returns them.
 - **Speed:** `CurrentSpeed` includes the multiplier, and `ResetSpeed` clears it.
+- **Feedback:** `HowlFeedback` starts the Howl with an `IFovKick`, a `CharacterSquash` and `MMF_HowlStart` (chromatic
+  aberration, kept low because the HUD gets it too). Each `Smashed` vibrates and kicks a little, in the grace too, but close
+  ones count as one, and the small kick waits for the big one to end.
 
 ## Missions
 
@@ -142,6 +145,8 @@ GameEvents.GameOver → RunFeedback ─→ ICameraShaker, HapticsService
 - `MMF_PlayerCrash` runs in real time. The flash is an overlay canvas under the toasts and the pause, and the aberration uses
   `MMChromaticAberrationShaker_URP` on `MMDefaultURPVolume(Clone)`.
 - With `UiMotionSettings.Reduced` only the shake and the vibration play.
+- **Squash:** `CharacterSquash` is the only owner of the scale of the wolf's visual child. A new squash gives the original
+  scale back before it starts, and so do the end of the run and disabling it.
 
 ## Input
 
